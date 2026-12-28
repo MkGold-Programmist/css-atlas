@@ -1,0 +1,190 @@
+.taskline {
+  padding: 16px 21px;
+  margin-bottom: 11px;
+  gap: 17px;
+  border-radius: 15px;
+}
+.taskline small {
+  display: block;
+}
+.taskicon,
+.medal {
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  width: 44px;
+  height: 44px;
+  color: var(--accent);
+  border-radius: 13px;
+  flex: none;
+}
+.taskicon.passed {
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+}
+.taskline .points {
+  min-width: 80px;
+  justify-content: end;
+}
+.banner {
+  padding: 36px 42px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background:
+    radial-gradient(circle at 82% 50%, #8453ea40, transparent 34%),
+    linear-gradient(120deg, var(--box), var(--art));
+}
+.kicker {
+  color: var(--accent);
+  font-weight: 620;
+}
+.banner h1 {
+  margin-bottom: 7px;
+}
+.banner p {
+  margin: 0 0 15px;
+}
+progress {
+  display: block;
+  appearance: none;
+  background: var(--track);
+  width: 100%;
+  height: 8px;
+  border: none;
+  border-radius: 1em;
+  overflow: hidden;
+}
+progress::-webkit-progress-bar {
+  background: var(--track);
+}
+progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #9668fa, #658fff);
+  border-radius: 1em;
+}
+.banner progress {
+  margin-bottom: 22px;
+}
+.orbit {
+  display: grid;
+  place-items: center;
+  width: 222px;
+  aspect-ratio: 1;
+  margin-right: 8%;
+  border: 1px dashed #ac90ff8a;
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  outline: 1px solid #b89bff4d;
+  outline-offset: 26px;
+}
+.orbit div {
+  width: 130px;
+  height: 130px;
+  background: linear-gradient(135deg, #ccacff, #7342ff);
+  box-shadow:
+    0 9px #5736b5,
+    0 18px 42px #7e4af975;
+  display: grid;
+  place-items: center;
+  border-radius: 36px;
+}
+.orbit svg {
+  width: 85px;
+  height: 85px;
+  color: white;
+}
+.lessons .lesson,
+.award {
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+}
+.lesson .row {
+  margin-bottom: 22px;
+}
+.lesson .taskline {
+  margin: auto 0 0;
+  padding: 12px;
+  background: var(--bg);
+  gap: 10px;
+}
+.lesson .taskline .badge {
+  display: none;
+}
+.awards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 32px;
+}
+.award p {
+  flex: 1;
+  font-size: 0.95rem;
+}
+.medal {
+  width: 54px;
+  height: 54px;
+  margin-bottom: 18px;
+  color: var(--muted);
+  background: var(--hover);
+}
+.medal svg {
+  width: 27px;
+  height: 27px;
+}
+.unlocked .medal {
+  background: linear-gradient(135deg, #ffdb82, #ffae51);
+  color: #763804;
+}
+.unlocked {
+  border-color: #e5aa504d;
+}
+.award progress {
+  margin-top: 9px;
+  height: 6px;
+}
+.page .subtle {
+  margin-top: 30px;
+}
+.question {
+  border: 1px solid var(--line);
+  background: var(--box);
+  padding: 18px 22px;
+  border-radius: 14px;
+  width: 100%;
+  margin: 12px 0;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 16px;
+}
+.question span {
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 6px 11px;
+}
+.question code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.question:hover {
+  border-color: var(--accent);
+}
+.question.right {
+  color: var(--green);
+  border-color: currentColor;
+}
+.question.wrong {
+  color: var(--red);
+  border-color: currentColor;
+}
+.question:disabled {
+  cursor: default;
+}
+.quiz {
+  max-width: 880px;
+  margin: auto;
+}
+.paneltop .icon {
+  font-size: 0.78rem;
+}

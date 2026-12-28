@@ -1,0 +1,86 @@
+.lab,
+.lessons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 22px 0;
+}
+.paneltop {
+  padding: 9px 15px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.91rem;
+  font-weight: 560;
+  gap: 6px;
+}
+.paneltop button {
+  padding: 6px 10px;
+  border-radius: 9px;
+}
+.selected {
+  background: var(--soft);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.cm-editor {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.cm-editor.cm-focused {
+  outline: none !important;
+}
+.cm-editor .cm-scroller {
+  font-family: Consolas, monospace;
+}
+iframe {
+  color-scheme: light;
+  border: none;
+  display: block;
+  width: 100%;
+  height: 298px;
+  background:
+    radial-gradient(circle, var(--dot) 1px, transparent 1.1px) center/16px 16px,
+    var(--art);
+}
+.notice,
+.feedback {
+  padding: 18px;
+  background: var(--soft);
+  border-radius: 14px;
+}
+.feedback {
+  margin: 20px 0;
+}
+.success {
+  background: color-mix(in srgb, var(--green) 6%, var(--box));
+}
+.feedback h3,
+.check {
+  margin: 10px 0;
+}
+.check {
+  align-items: baseline;
+}
+.check svg {
+  align-self: flex-start;
+  margin-top: 3px;
+}
+.lucide-circle-check,
+.passed,
+.success h3 {
+  color: var(--green);
+}
+.lucide-circle-x {
+  color: var(--red);
+}
+.check p {
+  margin: 4px 0;
+}
+details {
+  margin: 25px 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--accent);
+}

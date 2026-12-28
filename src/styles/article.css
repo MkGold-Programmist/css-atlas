@@ -1,0 +1,58 @@
+.page {
+  padding-top: 45px;
+  overflow-wrap: anywhere;
+}
+.page h1 {
+  margin: 18px 0;
+}
+.page h2 {
+  margin: 34px 0 16px;
+}
+.toolbar h2 {
+  margin: 0;
+}
+.page p {
+  margin: 13px 0 20px;
+}
+.page .lead {
+  font-size: 1.12rem;
+  max-width: 850px;
+  margin-bottom: 24px;
+}
+.btn,
+.chip {
+  display: inline-flex;
+}
+.chip {
+  height: auto;
+  min-height: 36px;
+  padding: 7px 12px;
+  gap: 7px;
+  border-radius: 9px;
+  white-space: normal;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+.chip svg {
+  width: 15px;
+}
+pre {
+  color: var(--accent);
+  font-size: 1rem;
+  line-height: 1.65;
+  padding: 20px;
+  white-space: pre-wrap;
+  tab-size: 2;
+}
+.meta {
+  padding: 18px 22px;
+}
+.meta b {
+  display: block;
+  color: var(--fg);
+  font-weight: 590;
+}
+.meta p {
+  margin: 0;
+  font-size: 0.93rem;
+}

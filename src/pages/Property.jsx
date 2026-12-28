@@ -1,0 +1,168 @@
+import { Save, Badge } from "../components/common/Controls";
+import { BookOpen, ArrowLeftRight, Target, ExternalLink } from "lucide-react";
+import { ValuePicker } from "../components/lessons/ValuePicker";
+import { LessonWorkbench } from "../components/lessons/LessonWorkbench";
+import { optionsFor } from "../utils/lessonOptions";
+import { articleURL, taskURL } from "../utils/routes";
+import { buildLesson, training } from "../utils/lesson";
+import { TaskLine } from "../components/common/TaskLine";
+import { statusName } from "../data/catalog";
+import { explain } from "../data/explanations";
+import { combinations } from "../data/combinations";
+import { RecipeCard } from "../components/combinations/RecipeCard";
+import { related } from "../data/tasks";
+
+function Reference({ a }) {
+  return (
+    <details className="reference">
+      <summary>Синтаксис и справка</summary>
+      <pre>{a.s}</pre>
+      {explain[a.n] && <p>{explain[a.n]}</p>}
+      <div className="meta">
+        <p>
+          Начальное значение{" "}
+          <b>
+            {Array.isArray(a.i)
+              ? a.i.join(", ")
+              : a.i && a.i !== "seeProse"
+                ? a.i
+                : "см. спецификацию"}
+          </b>
+        </p>
+        <p>
+          Наследование{" "}
+          <b>
+            {a.h === true
+              ? "Да"
+              : a.h === false
+                ? "Нет"
+                : "Зависит от свойства"}
+          </b>
+        </p>
+        <p>
+          Статус <b>{statusName[a.status] || a.status || "См. MDN"}</b>
+        </p>
+      </div>
+      {a.url && (
+        <a className="btn" href={a.url} target="_blank" rel="noreferrer">
+          Документация MDN <ExternalLink />
+        </a>
+      )}
+    </details>
+  );
+}
+export function Property({ a, query }) {
+  const value = new URLSearchParams(query).get("value");
+  const selected = optionsFor(a).all.includes(value);
+  const lesson = selected ? buildLesson(a, value) : null;
+  const exercise = lesson && training(lesson);
+  const recipes = selected
+    ? combinations.filter(
+        (r) =>
+          r.topics.includes(a.n) &&
+          (a.n !== "display" ||
+            (value.includes("flex") && r.id === "tags") ||
+            (value.includes("grid") && r.id === "grid")),
+      )
+    : [];
+  const matches = lesson
+    ? related(a).filter(
+        (t) =>
+          t.solution.includes(a.n + ": " + value + ";") ||
+          t.solution.includes(a.n + ":" + value + ";"),
+      )
+    : [];
+  return (
+    <div className="page property-page">
+      <div className="row">
+        <a className="crumb" href="#/?type=properties">
+          Свойства
+        </a>
+        <span className="dim">/</span>
+        {selected ? (
+          <a className="crumb" href={articleURL(a)}>
+            {a.n}
+          </a>
+        ) : (
+          <span className="dim">{a.n === "display" ? "Раскладка" : a.cat}</span>
+        )}
+        <Badge level={a.level} />
+        <Save a={a} />
+      </div>
+      <h1 className="mono">
+        {a.n}
+        {selected && (
+          <>
+            : <em>{value}</em>
+          </>
+        )}
+      </h1>
+      <p className="lead">{lesson ? lesson.primary.help : a.desc + "."}</p>
+      {!selected ? (
+        <>
+          {value && (
+            <p className="notice">
+              Это значение недоступно в текущем браузере. Выберите вариант из
+              списка.
+            </p>
+          )}
+          <ValuePicker a={a} />
+        </>
+      ) : (
+        <>
+          <div className="row">
+            <a href={taskURL(exercise)} className="btn primary">
+              <Target />
+              {lesson.supported ? "Тренироваться" : "Пройти тест"}
+            </a>
+            <a className="btn" href={articleURL(a)}>
+              <ArrowLeftRight />
+              Сменить значение
+            </a>
+            <button
+              className="chip"
+              onClick={() =>
+                document.getElementById("practice").scrollIntoView()
+              }
+            >
+              <BookOpen />
+              Все задания по значению
+            </button>
+          </div>
+          {lesson.supported ? (
+            <section id="example">
+              <LessonWorkbench key={value} lesson={lesson} />
+            </section>
+          ) : (
+            <>
+              <p className="notice">
+                Браузер не поддерживает это объявление. Можно изучить синтаксис
+                и проверить себя без живого примера.
+              </p>
+              <pre>{exercise.answer}</pre>
+            </>
+          )}
+          <section id="practice">
+            <h2>Практика по значению</h2>
+            <TaskLine t={exercise} />
+            {exercise.continuation && <TaskLine t={exercise.continuation} />}
+            {matches.map((t) => (
+              <TaskLine t={t} key={t.id} />
+            ))}
+          </section>
+          {recipes.length > 0 && (
+            <>
+              <h2>Готовые комбинации</h2>
+              <div className="grid">
+                {recipes.map((r) => (
+                  <RecipeCard key={r.id} recipe={r} />
+                ))}
+              </div>
+            </>
+          )}
+        </>
+      )}
+      <Reference a={a} />
+    </div>
+  );
+}

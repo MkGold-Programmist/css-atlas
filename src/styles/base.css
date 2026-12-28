@@ -1,0 +1,289 @@
+@font-face {
+  font-family: Inter;
+  src: url(/inter-latin-wght-normal.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url(/inter-cyrillic-wght-normal.woff2);
+  font-weight: 100 900;
+  unicode-range: U+0400-045F, U+0490-0491, U+2116;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --bg: #0d0e16;
+  --fg: #f6f6ff;
+  --muted: #afb1c5;
+  --line: #2a2b3b;
+  --box: #171824;
+  --field: #1a1b28;
+  --accent: #b59aff;
+  --violet: #8857ff;
+  --soft: #a986ff1b;
+  --hover: #232437;
+  --track: #303146;
+  --art: #1c1e30;
+  --dot: #8d87bb36;
+  --green: #64deba;
+  --gold: #ffcb69;
+  --red: #ff9f99;
+  --shadow: 0 12px 40px #0002;
+  --halo: #7142d832;
+}
+:root.light {
+  color-scheme: light;
+  --bg: #f8f9fe;
+  --fg: #171833;
+  --muted: #596077;
+  --line: #dddfee;
+  --box: #fff;
+  --field: #fff;
+  --accent: #6942d9;
+  --violet: #6942d9;
+  --soft: #774aee10;
+  --hover: #eff0fc;
+  --track: #ececf8;
+  --art: #f1efff;
+  --dot: #6f51ae30;
+  --green: #04755a;
+  --gold: #955400;
+  --red: #ae362c;
+  --shadow: 0 12px 36px #47466e12;
+  --halo: #ae94ff42;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    1rem/1.55 Inter,
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+html {
+  scroll-padding-top: 24px;
+}
+a,
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+input,
+button,
+select {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+button,
+a,
+select {
+  cursor: pointer;
+  transition:
+    color 0.18s,
+    background-color 0.18s,
+    border-color 0.18s;
+}
+button:hover,
+a:hover,
+.active,
+.selected,
+.crumb {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.85;
+  flex: none;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.18;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: clamp(2.5rem, 4vw, 3.6rem);
+  font-weight: 720;
+}
+h2 {
+  font-size: 1.75rem;
+  font-weight: 680;
+}
+h3 {
+  font-size: 1.3rem;
+  font-weight: 650;
+}
+h2 span {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 5px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 0.87rem;
+  font-weight: 550;
+  padding: 5px 9px;
+  border-radius: 8px;
+  letter-spacing: 0;
+}
+p,
+.dim,
+small,
+footer {
+  color: var(--muted);
+}
+small {
+  font-size: 0.86rem;
+}
+em {
+  font-style: normal;
+  color: var(--accent);
+}
+.mono,
+code,
+pre,
+article h3 {
+  font-family: Consolas, "Courier New", monospace;
+}
+.wrap {
+  width: min(1200px, 89%);
+  margin: auto;
+}
+main {
+  min-height: 75vh;
+}
+.bar,
+nav,
+nav a,
+.tools,
+.brand,
+button,
+.xp,
+.row,
+.tabs,
+.search,
+.filters,
+.views,
+.toolbar,
+.select,
+.badge,
+.btn,
+.chip,
+.paneltop,
+.taskline,
+.points,
+.check,
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.row,
+.filters,
+.toolbar {
+  flex-wrap: wrap;
+}
+button,
+.icon,
+.btn {
+  justify-content: center;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 90%, var(--box));
+}
+.bar {
+  height: 78px;
+  justify-content: space-between;
+  font-size: 0.94rem;
+  font-weight: 520;
+}
+.brand {
+  font-size: 1.45rem;
+  font-weight: 760;
+  letter-spacing: -1px;
+  white-space: nowrap;
+  color: var(--fg);
+}
+nav {
+  height: 100%;
+  gap: clamp(16px, 1.85vw, 30px);
+  color: var(--muted);
+}
+nav a {
+  white-space: nowrap;
+  height: 100%;
+  position: relative;
+  gap: 7px;
+}
+nav a.active:after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 5px;
+  inset-inline: 0;
+}
+nav svg {
+  width: 17px;
+}
+.tools {
+  gap: 9px;
+}
+.xp {
+  font-size: 0.88rem;
+  gap: 7px;
+  color: var(--gold);
+  padding: 7px 12px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--gold) 9%, transparent);
+  font-weight: 620;
+  white-space: nowrap;
+  margin-right: 6px;
+}
+.icon {
+  display: inline-flex;
+  align-items: center;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.icon.active,
+.icon:hover {
+  color: var(--accent);
+  background: var(--soft);
+}
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 70px;
+}
+footer .brand {
+  font-size: 1.15rem;
+  margin-right: auto;
+}
+footer .bar {
+  font-size: 0.875rem;
+  gap: 22px;
+}

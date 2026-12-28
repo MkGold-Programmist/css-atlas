@@ -1,0 +1,108 @@
+import { combinations } from "../data/combinations.js";
+import { RecipeCard } from "../components/combinations/RecipeCard.jsx";
+
+import { Target, ExternalLink } from "lucide-react";
+import { Badge, Save } from "../components/common/Controls.jsx";
+import { TaskLine } from "../components/common/TaskLine.jsx";
+import { Playground } from "../components/editor/Playground.jsx";
+import { byName, types, db } from "../data/catalog.js";
+import { tasks, related } from "../data/tasks.js";
+import { explain } from "../data/explanations.js";
+import { articleURL } from "../utils/routes.js";
+import { sample } from "../utils/samples.js";
+import { quiz } from "../utils/exercises.js";
+
+export function Article({ a }) {
+  const [html, code] = sample(a);
+  const recipes = combinations.filter((r) => r.topics.includes(a.n));
+  const practice = [...related(a), quiz(a)].filter(Boolean);
+  const theme = tasks.filter((t) =>
+    t.topics.some((n) => byName(n)?.cat === a.cat),
+  );
+  return (
+    <div className="page">
+      <div className="row">
+        <a className="crumb" href={"#/?type=" + a.type}>
+          {types[a.type]}
+        </a>
+        <span className="dim">/ {a.n}</span>
+        <Badge level={a.level} />
+        <Save a={a} />
+      </div>
+      <h1 className="mono">{a.n}</h1>
+      <p className="lead">{a.desc}.</p>
+      <div className="row">
+        <a
+          className="btn primary"
+          href="#practice"
+          onClick={(e) => {
+            e.preventDefault();
+            document
+              .getElementById("practice")
+              .scrollIntoView({ behavior: "smooth" });
+          }}
+        >
+          <Target />К задачам {practice.length || ""}
+        </a>
+        {a.url && (
+          <a className="btn" target="_blank" rel="noreferrer" href={a.url}>
+            MDN <ExternalLink />
+          </a>
+        )}
+      </div>
+      {a.s && (
+        <>
+          <h2>Синтаксис и значения</h2>
+          <pre>{a.s}</pre>
+        </>
+      )}
+      {explain[a.n] && <p>{explain[a.n]}</p>}
+      {code && (
+        <>
+          <h2>Живой пример</h2>
+          <Playground storageKey={a.id} initialHTML={html} initialCSS={code} />
+        </>
+      )}
+      <section id="practice">
+        <h2>{practice.length ? "Практика по теме" : "Практика раздела"}</h2>
+        {practice.length ? (
+          practice.map((t) => <TaskLine key={t.id} t={t} />)
+        ) : (
+          <>
+            <p>
+              Для этой записи пока нет отдельной проверки. Попробуйте близкие
+              темы.
+            </p>
+            {theme.slice(0, 3).map((t) => (
+              <TaskLine key={t.id} t={t} />
+            ))}
+            <a className="btn" href="#/practice">
+              Все задачи
+            </a>
+          </>
+        )}
+      </section>
+      {recipes.length > 0 && (
+        <section className="related-recipes">
+          <h2>Комбинации с {a.n}</h2>
+          <div className="grid">
+            {recipes.map((recipe) => (
+              <RecipeCard key={recipe.id} recipe={recipe} />
+            ))}
+          </div>
+        </section>
+      )}
+      <h2>Читайте также</h2>
+      <div className="row">
+        {db
+          .filter((x) => x !== a && x.cat === a.cat)
+          .slice(0, 6)
+          .map((x) => (
+            <a className="chip" key={x.id} href={articleURL(x)}>
+              {x.n}
+            </a>
+          ))}
+      </div>
+    </div>
+  );
+}

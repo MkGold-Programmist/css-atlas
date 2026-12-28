@@ -1,0 +1,74 @@
+import {
+  Trophy,
+  Zap,
+  Rocket,
+  Palette,
+  Crown,
+  Gem,
+  Compass,
+  Boxes,
+} from "lucide-react";
+import { useApp } from "../context/AppContext.js";
+import { Progress } from "../components/common/Controls.jsx";
+import { TaskLine } from "../components/common/TaskLine.jsx";
+import { experience, achievements, medals } from "../data/achievements.js";
+import { findTask } from "../utils/exercises.js";
+
+const symbols = [Rocket, Zap, Gem, Compass, Palette, Boxes, Crown, Trophy];
+export function Awards() {
+  const { done } = useApp();
+  const recent = done.slice(-5).reverse().map(findTask).filter(Boolean);
+  return (
+    <div className="page">
+      <div className="row">
+        <a href="#/practice" className="crumb">
+          Практика
+        </a>
+        <span className="points">
+          <Zap />
+          {experience(done)} XP
+        </span>
+      </div>
+      <h1>Мои достижения</h1>
+      <p className="lead">
+        Открыто {medals(done).length} из {achievements.length}. Решено задач —{" "}
+        {done.length}.
+      </p>
+      <div className="awards">
+        {achievements.map(([name, desc, count, max], i) => {
+          let Icon = symbols[i],
+            n = Math.min(count(done), max);
+          return (
+            <section
+              key={name}
+              className={"panel award " + (n === max ? "unlocked" : "")}
+            >
+              <span className="medal">
+                <Icon />
+              </span>
+              <h3>{name}</h3>
+              <p>{desc}</p>
+              <small>{n === max ? "Получено" : n + " из " + max}</small>
+              <Progress max={max} value={n} />
+            </section>
+          );
+        })}
+      </div>
+      {recent.length ? (
+        <>
+          <h2>Недавние решения</h2>
+          {recent.map((t) => (
+            <TaskLine key={t.id} t={t} />
+          ))}
+        </>
+      ) : (
+        <a className="btn primary" href="#/practice">
+          Перейти к задачам
+        </a>
+      )}
+      <p className="subtle">
+        Прогресс, закладки и черновики хранятся в этом браузере.
+      </p>
+    </div>
+  );
+}
