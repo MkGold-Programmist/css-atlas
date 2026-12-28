@@ -1,3 +1,5 @@
+import { legacyName } from "./legacy.js";
+import { rareSubject } from "./rareProperties.js";
 import { data as reference } from "./reference.js";
 import { examples } from "./examples.js";
 import { groups, notes, hint, hints } from "./descriptions.js";
@@ -104,6 +106,7 @@ const db = Object.entries(types).flatMap(([type, label]) =>
         cat = type === "properties" ? group[1] : label,
         desc =
           examples[n]?.[0] ||
+          (type === "properties" && (rareSubject(n) || legacyName(n))) ||
           notes[n] ||
           (type === "properties"
             ? hint(n) || group[2]

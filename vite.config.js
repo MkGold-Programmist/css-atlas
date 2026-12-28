@@ -9,6 +9,12 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes("/src/data/reference.js")) return "reference";
           if (
+            /\/src\/data\/(rareHelp|rareProperties|edgeHelp|legacy|observations|contextHelp|keywordHelp|specialValues|valueEffects|lessonHelp)\.js$/.test(
+              id,
+            )
+          )
+            return "value-help";
+          if (
             id.includes("/node_modules/@lezer/") ||
             id.includes("/node_modules/@codemirror/state/") ||
             id.includes("/node_modules/@codemirror/view/")

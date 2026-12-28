@@ -1,3 +1,12 @@
+import { edgeHelp } from "./edgeHelp";
+import { legacyHelp } from "./legacy";
+import { rareHelp } from "./rareHelp";
+import { contextHelp } from "./contextHelp";
+import { observation } from "./observations";
+import { effect } from "./valueEffects.js";
+import { keywordHelp } from "./keywordHelp.js";
+import { additionalHelp, special } from "./specialValues.js";
+
 const display = {
   flex: "Создаёт flex-контейнер. Его прямые дочерние элементы выстраиваются вдоль одной главной оси. По умолчанию это строка.",
   grid: "Делит пространство на строки и колонки. Каждый прямой потомок становится элементом сетки.",
@@ -153,10 +162,20 @@ const general = {
 };
 export function describe(a, v) {
   const n = a.n;
-  const note = meaning[n]?.[v] || general[v];
+  const note =
+    edgeHelp(a, v) ||
+    legacyHelp(n, v) ||
+    rareHelp(a, v) ||
+    observation(a, v) ||
+    meaning[n]?.[v] ||
+    contextHelp(n, v) ||
+    general[v] ||
+    effect(n, v);
   if (note) return note;
   if (n === "display" && v.includes(" "))
     return "Первое слово задаёт поведение снаружи, второе — раскладку потомков внутри контейнера.";
+  if (n === "gap" && v === "normal")
+    return "В сетке и Flexbox обычный промежуток равен нулю, а в многоколоночном тексте — 1em.";
   if (n === "gap")
     return v.includes(" ")
       ? "Первое расстояние разделяет ряды, второе — колонки. По внешним краям отступы не добавляются."
@@ -194,8 +213,7 @@ export function describe(a, v) {
     return "Единица fr обозначает долю свободного места сетки. Дорожка 2fr получает вдвое больше долей, чем 1fr.";
   if (v.startsWith("clamp("))
     return "Размер меняется между нижней и верхней границами. Средний аргумент задаёт желаемое значение.";
-  if (n === "box-shadow" && v !== "none")
-    return "Первые два размера задают сдвиг по X и Y, затем идут размытие и расширение. inset переносит тень внутрь.";
+
   if (n === "transform" && v !== "none")
     return "Функции преобразуют элемент относительно transform-origin. Исходное место в потоке сохраняется.";
   if (n === "font-weight" && /^\d/.test(v))
@@ -206,10 +224,49 @@ export function describe(a, v) {
     );
   if (v.startsWith("linear-gradient"))
     return "Первый аргумент задаёт направление, следующие — цвета, между которыми строится плавный переход.";
-  if (n === "animation" && v !== "none")
-    return "wave связывает элемент с @keyframes. Затем идут длительность цикла, функция скорости и повторения.";
+  if (n === "animation" && v.startsWith("wave "))
+    return (
+      "wave выбирает кадры @keyframes. Один цикл длится " +
+      v.split(" ")[1] +
+      ". " +
+      (v.includes("steps")
+        ? "Четыре скачка за цикл повторяются бесконечно."
+        : v.includes("reverse")
+          ? "Два цикла идут от последнего кадра к первому."
+          : v.includes("forwards")
+            ? "После замедления блок остаётся в конечной позиции."
+            : v.includes("both")
+              ? "Во время задержки 1s виден первый кадр, после движения — последний."
+              : v.includes("alternate")
+                ? "Блок движется туда и обратно без остановки."
+                : "Движение повторяется с постоянной скоростью.")
+    );
   if (n === "transition" && v !== "none")
     return "В записи указаны изменяемое свойство, длительность и характер ускорения. Наведите курсор на блок.";
+  if (n === "scrollbar-color" && v.includes(" "))
+    return "Первый цвет задаёт ползунок, второй — дорожку полосы прокрутки.";
+  if (v === "canvastext")
+    return "Системный цвет текста. Браузер выбирает его с учётом цветовой схемы.";
+  if (n.endsWith("-color") && v === "auto")
+    return "Браузер сам подбирает цвет с учётом оформления элемента и системной темы.";
+  if (
+    (/^#|^(rgb|oklch|hsl)\(/.test(v) && !v.includes(", ")) ||
+    ["coral", "black", "lime", "tomato", "violet"].includes(v)
+  )
+    return n === "--*"
+      ? special(n, v)
+      : "Цвет " +
+          v +
+          ". " +
+          (v.startsWith("#")
+            ? "Пары шестнадцатеричных цифр задают красный, зелёный и синий каналы."
+            : v.startsWith("rgb")
+              ? "Числа задают интенсивность красного, зелёного и синего."
+              : v.startsWith("hsl")
+                ? "По порядку указаны оттенок, насыщенность и светлота."
+                : v.startsWith("oklch")
+                  ? "Компоненты задают светлоту, цветность и угол оттенка."
+                  : "Именованный цвет CSS, который можно записать без кавычек.");
   if (n === "color" || n.endsWith("-color"))
     return (
       "Выбранный цвет записан как " +
@@ -232,5 +289,19 @@ export function describe(a, v) {
       }[v.match(/[^\d.-]+$/)[0]] +
       "."
     );
-  return a.desc + " — в этом примере используется " + v + ".";
+  const keyword = keywordHelp(a, v) || special(n, v) || additionalHelp(n, v);
+  if (keyword) return keyword;
+  return (
+    a.desc +
+    ". Значение «" +
+    v +
+    "» " +
+    (v === a.i
+      ? "задано в спецификации как начальное."
+      : typeof a.i === "string" && /^[a-z-]+$/.test(a.i)
+        ? "заменяет начальное значение «" +
+          a.i +
+          "». Сравните оба варианта в редакторе."
+        : "задаётся явно для выбранного элемента. Сравните результат с исходным оформлением.")
+  );
 }

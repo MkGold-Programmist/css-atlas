@@ -38,7 +38,9 @@ export function optionsFor(a) {
     key = cssKey(a),
     supported = canUse(key, "initial");
   const words = new Set();
-  collect(a.s, new Set(), words);
+  // These shorthands accept arbitrary identifiers. Nested grammar tokens
+  // such as jump-start would be read as names, not timing functions.
+  if (!["animation", "transition"].includes(n)) collect(a.s, new Set(), words);
   const authored = suggested(n);
   const simple = String(a.s)
     .split(/\s*\|\s*/)
@@ -70,7 +72,9 @@ export function optionsFor(a) {
       !v ||
       cascade.includes(v) ||
       seen.has(v) ||
-      /seeProse|Dependent|^as[A-Z]/.test(v)
+      /seeProse|Dependent|^as[A-Z]|^dependsOn|^noneButOverridden|^zoomForTheTopLevel/.test(
+        v,
+      )
     )
       return false;
     if (n === "--*" && !authored.includes(v)) return false;

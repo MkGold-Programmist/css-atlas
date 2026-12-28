@@ -10,10 +10,9 @@ import {
   Blend,
 } from "lucide-react";
 import { useApp } from "../../context/AppContext.js";
-import { experience } from "../../data/achievements.js";
 
 export function Header({ page }) {
-  let { light, setLight, done, saved } = useApp();
+  let { light, setLight, journey, saved } = useApp();
   return (
     <header>
       <div className="wrap bar">
@@ -57,7 +56,7 @@ export function Header({ page }) {
             aria-label="Достижения"
           >
             <Trophy />
-            {experience(done)} XP
+            {journey.xp} XP
           </a>
           <a
             className={"icon " + (page === "saved" ? "active" : "")}

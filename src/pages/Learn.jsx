@@ -1,3 +1,10 @@
+import { useApp } from "../context/AppContext";
+import { goals } from "../hooks/useJourney";
+import { Progress } from "../components/common/Controls";
+import { Daily } from "../components/common/Daily";
+import { ArrowRight, Compass } from "lucide-react";
+import { tiers } from "../data/tasks";
+import { taskURL } from "../utils/routes";
 import { TaskLine } from "../components/common/TaskLine.jsx";
 import { byName } from "../data/catalog.js";
 import { tasks } from "../data/tasks.js";
@@ -5,15 +12,88 @@ import { courses } from "../data/courses.js";
 import { articleURL } from "../utils/routes.js";
 
 export function Learn() {
+  const {
+    done,
+    journey: { goal, setGoal, start, setStart, route, next },
+  } = useApp();
+  const count = route.filter((t) => done.includes(t.id)).length;
   return (
     <div className="page">
       <h1>
         Обучение <em>CSS</em>
       </h1>
-      <p className="lead">
-        Восемь тем от первых стилей до адаптивной вёрстки. В каждой теме есть
-        статьи и практическая задача.
-      </p>
+      <section className="panel path-card">
+        <div>
+          <div className="kicker">
+            <Compass /> Мой маршрут · {count} из {route.length}
+          </div>
+          <h2>{next ? next.title : "Маршрут пройден!"}</h2>
+          <p>
+            {next
+              ? next.brief
+              : "Выберите новую цель или повторите пройденные задачи."}
+          </p>
+          <Progress value={count} max={route.length} />
+          {next && (
+            <a className="btn primary" href={taskURL(next)}>
+              {count ? "Продолжить" : "Начать"}
+              <ArrowRight />
+            </a>
+          )}
+        </div>
+        <div className="path-settings">
+          <label>
+            Моя цель
+            <select value={goal} onChange={(e) => setGoal(e.target.value)}>
+              {Object.entries(goals).map(([k, [label]]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Начать с уровня
+            <select
+              value={start}
+              onChange={(e) => setStart(Number(e.target.value))}
+            >
+              {tiers.map((t, i) => (
+                <option key={t} value={i}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </label>
+          <small>При смене маршрута решения сохраняются.</small>
+        </div>
+      </section>
+      <Daily />
+      <h2>Этапы маршрута</h2>
+      {tiers.map((tier, i) => {
+        const items = route.filter((t) => t.tier === i);
+        const complete = items.filter((t) => done.includes(t.id)).length;
+        return (
+          items.length > 0 && (
+            <details
+              key={goal + start + tier}
+              open={next?.tier === i}
+              className="panel path-stage"
+            >
+              <summary>
+                {i + 1}. {tier}{" "}
+                <small>
+                  {complete} из {items.length}
+                </small>
+              </summary>
+              {items.map((t) => (
+                <TaskLine key={t.id} t={t} />
+              ))}
+            </details>
+          )
+        );
+      })}
+      <h2>Библиотека тем</h2>
       <div className="lessons">
         {courses.map(([title, desc, names, id]) => (
           <section className="panel lesson" key={id}>

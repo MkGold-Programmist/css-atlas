@@ -32,6 +32,10 @@ const gridContainer = [
   "place-content",
 ];
 const gridItem = [
+  "grid-column-start",
+  "grid-column-end",
+  "grid-row-start",
+  "grid-row-end",
   "grid-column",
   "grid-row",
   "grid-area",

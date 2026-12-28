@@ -4,73 +4,39 @@
 .property-page .lead {
   max-width: 860px;
 }
-.picker-head,
+
 .lesson-caption,
-.choice-head,
 .extra-controls,
 .companions h2 {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.picker-head,
+
 .lesson-caption {
   justify-content: space-between;
   flex-wrap: wrap;
   margin: 32px 0 15px;
 }
-.picker-head h2,
 .lesson-caption h2 {
   margin: 0;
 }
-.picker-head .control {
-  flex-wrap: nowrap;
-  width: 245px;
-}
-.picker-head .control input {
-  width: 100%;
-  outline: none;
-}
-.picker-head .control:focus-within {
-  border-color: var(--accent);
-}
-.choices,
+
 .extra-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
-.choice,
+
 .lesson-breakdown,
 .extra,
-.property-page .reference,
-.value-global {
+.property-page .reference {
   background: var(--box);
   border: 1px solid var(--line);
   border-radius: 17px;
   padding: 20px;
 }
-.choice {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  transition:
-    background 0.2s,
-    transform 0.2s,
-    border-color 0.2s;
-}
-.choice:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-  background: linear-gradient(120deg, var(--soft), transparent), var(--box);
-}
-.choice-head code {
-  font-size: 1.18rem;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  min-width: 0;
-}
-.choice-help,
+
 .extra p {
   color: var(--muted);
   font-size: 0.93rem;
@@ -144,20 +110,12 @@
 .value-mark.paint {
   border: 1px solid var(--line);
 }
-.choice.complete {
-  border-color: color-mix(in srgb, var(--green) 45%, var(--line));
-}
+
 .solved {
   margin-left: auto;
   color: var(--green);
 }
-.expand-values {
-  display: flex;
-  margin: 22px auto;
-}
-.value-global[open] .choices {
-  margin-top: 18px;
-}
+
 .lesson-breakdown {
   padding: 24px;
 }
@@ -241,41 +199,23 @@
 .property-page .reference .btn {
   margin-top: 15px;
 }
-@media (max-width: 1050px) {
-  .choices {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 880px) {
   .extra-grid {
     grid-template-columns: 1fr;
   }
 }
 @media (max-width: 620px) {
-  .choices {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .choice,
   .lesson-breakdown,
   .extra,
-  .property-page .reference,
-  .value-global {
+  .property-page .reference {
     padding: 15px;
   }
-  .choice {
-    gap: 10px;
-  }
-  .choice-head code {
-    font-size: 1.06rem;
-  }
+
   .value-mark {
     width: 50px;
     height: 42px;
   }
-  .picker-head .control {
-    width: 100%;
-  }
+
   .declaration {
     grid-template-columns: 1fr;
     gap: 4px;

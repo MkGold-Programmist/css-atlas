@@ -1,3 +1,4 @@
+import { Daily } from "../components/common/Daily";
 import { useState } from "react";
 import { Trophy, CodeXml, Target } from "lucide-react";
 import { useApp } from "../context/AppContext.js";
@@ -54,6 +55,7 @@ export function Practice() {
           </div>
         </div>
       </div>
+      <Daily />
       <div className="toolbar">
         <h2>
           Задачи <span>{visible.length}</span>

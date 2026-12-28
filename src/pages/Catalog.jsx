@@ -1,3 +1,6 @@
+import { CalendarHeart, Palette } from "lucide-react";
+import { bonus } from "../hooks/useJourney";
+import { taskURL } from "../utils/routes";
 import { useEffect, useState, useRef } from "react";
 import { popularProperties } from "../data/popular.js";
 import {
@@ -17,7 +20,9 @@ import { useApp } from "../context/AppContext.js";
 import { useLocal } from "../hooks/useLocal.js";
 import { Badge, Select, Save } from "../components/common/Controls.jsx";
 import { Art } from "../components/catalog/Art.jsx";
-import { levels, types, db } from "../data/catalog.js";
+import { levels, types, db, byName } from "../data/catalog.js";
+import { optionsFor } from "../utils/lessonOptions.js";
+import { lessonLink } from "../utils/lesson.js";
 import { articleURL } from "../utils/routes.js";
 const icons = {
   all: Layers,
@@ -28,7 +33,7 @@ const icons = {
   units: Ruler,
 };
 export function Catalog({ favorites, query }) {
-  const { saved } = useApp(),
+  const { saved, journey } = useApp(),
     input = useRef(null);
   const [view, setView] = useLocal(
     "atlas-layout",
@@ -68,6 +73,21 @@ export function Catalog({ favorites, query }) {
     return () => window.removeEventListener("keydown", key);
   }, []);
   const search = q.trim().toLowerCase();
+  const matches = new Map();
+  if (search) {
+    for (const a of db) {
+      if (a.type !== "properties") continue;
+      const value = optionsFor(a).all.find(
+        (v) =>
+          v.toLowerCase() === search ||
+          a.n + ":" + v.toLowerCase() ===
+            search.replace(/:\s*/, ":").replace(/;$/, ""),
+      );
+      if (value) matches.set(a, value);
+    }
+  }
+  const destination = (a) =>
+    matches.has(a) ? lessonLink(a, matches.get(a)) : articleURL(a);
   let rows = db.filter(
     (a) =>
       (!favorites || saved.includes(a.id)) &&
@@ -76,10 +96,12 @@ export function Catalog({ favorites, query }) {
       (!category || category === a.cat) &&
       (!level || levels[a.level] === level) &&
       (!search ||
+        matches.has(a) ||
         [a.n, a.desc, a.cat, a.g].join(" ").toLowerCase().includes(search)),
   );
   const score = (a) =>
-    Number(a.n.toLowerCase() === search) +
+    3 * Number(a.n.toLowerCase() === search) +
+    2 * Number(matches.has(a)) +
     Number(a.n.toLowerCase().startsWith(search));
   if (search) rows.sort((a, b) => score(b) - score(a));
   const tabs = q || favorites ? { all: "Все", ...types } : types;
@@ -93,7 +115,7 @@ export function Catalog({ favorites, query }) {
     });
   return (
     <>
-      <section className={"hero " + (favorites ? "compact" : "")}>
+      <section className={"hero " + (favorites ? "compact" : "dusk")}>
         <div>
           <h1>
             {favorites ? (
@@ -107,20 +129,20 @@ export function Catalog({ favorites, query }) {
           <p>
             {favorites
               ? "Свойства и примеры, которые вы сохранили."
-              : "Изучайте стили на живых примерах и закрепляйте знания на практике."}
+              : "Изучайте свойства и значения на живых примерах."}
           </p>
           <label className="search">
             <Search />
             <input
               ref={input}
               aria-label="Поиск"
-              placeholder="Найти свойство, селектор или функцию"
+              placeholder="Найти свойство, значение или селектор"
               value={q}
               onChange={(e) => find(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Escape") find("");
                 if (e.key === "Enter" && rows.length)
-                  location.hash = articleURL(rows[0]);
+                  location.hash = destination(rows[0]);
               }}
             />
             {q ? (
@@ -131,8 +153,17 @@ export function Catalog({ favorites, query }) {
               <kbd>Ctrl K</kbd>
             )}
           </label>
+          {!favorites && (
+            <div className="quick-links">
+              <span>Популярное</span>
+              {["display", "flex", "grid", "color"].map((n) => (
+                <a key={n} href={articleURL(byName(n))}>
+                  {n}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
-        {!favorites && <img className="heroart" src="./stack.svg" alt="" />}
       </section>
       <div className="tabs">
         {Object.entries(tabs).map(([k, label]) => {
@@ -150,6 +181,25 @@ export function Catalog({ favorites, query }) {
             </button>
           );
         })}
+        {!favorites && !q && (
+          <div className="catalog-tools">
+            <a href="#/play?mode=gradient">
+              <Palette />
+              Градиенты и тени
+            </a>
+            <a
+              href={
+                journey.claimed
+                  ? "#/awards"
+                  : taskURL(journey.daily) + "?daily=1"
+              }
+            >
+              <CalendarHeart />
+              {journey.claimed ? "Бонус получен" : "Задание дня"}{" "}
+              <small>+{bonus} XP</small>
+            </a>
+          </div>
+        )}
       </div>
       <div className="toolbar">
         <h2>
@@ -209,11 +259,14 @@ export function Catalog({ favorites, query }) {
       <div className={view}>
         {rows.slice(0, +limit || 24).map((a) => (
           <article key={a.id}>
-            <a href={articleURL(a)}>
+            <a href={destination(a)}>
               <Art a={a} />
               <div className="info">
                 <div className="row">
-                  <h3>{a.n}</h3>
+                  <h3>
+                    {a.n}
+                    {matches.has(a) && <em>: {matches.get(a)}</em>}
+                  </h3>
                   <Badge level={a.level} />
                 </div>
                 <p>{a.desc}</p>

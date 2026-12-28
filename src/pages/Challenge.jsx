@@ -1,3 +1,4 @@
+import { bonus } from "../hooks/useJourney";
 import { useEffect, useState } from "react";
 import {
   Trophy,
@@ -22,9 +23,14 @@ import { medals } from "../data/achievements.js";
 import { articleURL } from "../utils/routes.js";
 import { verify } from "../utils/check.js";
 import confetti from "canvas-confetti";
-export function Challenge({ task: t }) {
-  const { done, setDone } = useApp(),
-    [draft, setDraft] = useLocal("atlas-draft-" + t.id, t.starter),
+export function Challenge({ task: t, dailyMode }) {
+  const { done, setDone, journey } = useApp(),
+    isDaily = journey.daily.id === t.id,
+    [sessionDay] = useState(journey.today),
+    [draft, setDraft] = useLocal(
+      (dailyMode ? "atlas-daily-" + sessionDay + "-" : "atlas-draft-") + t.id,
+      t.starter,
+    ),
     [report, setReport] = useState(null),
     [showGoal, goal] = useState(false),
     [tab, pick] = useState(0),
@@ -36,8 +42,10 @@ export function Challenge({ task: t }) {
     html = t.html || scene;
   const next = t.lessonStep
     ? t.continuation
-    : tasks.find((v, i) => i > tasks.indexOf(t) && !done.includes(v.id)) ||
-      tasks.find((v) => !done.includes(v.id) && v !== t);
+    : journey.route.includes(t)
+      ? journey.route.find((v) => v !== t && !done.includes(v.id))
+      : tasks.find((v, i) => i > tasks.indexOf(t) && !done.includes(v.id)) ||
+        tasks.find((v) => !done.includes(v.id) && v !== t);
   const articles = t.topics.map(byName).filter(Boolean);
   const update = (text) => {
     setDraft(text);
@@ -47,7 +55,16 @@ export function Challenge({ task: t }) {
   function check() {
     const result = verify(t, draft);
     setReport(result);
-    if (result.every((r) => r.ok) && !finished) {
+    if (result.every((r) => r.ok)) {
+      const reward = journey.claim(t.id);
+      if (finished) {
+        notify(
+          reward
+            ? "+" + reward + " XP · Задание дня"
+            : "Уже зачтено · XP не изменился",
+        );
+        return;
+      }
       const complete = [...done, t.id];
       const unlocked = medals(complete).filter(
         (m) => !medals(done).includes(m),
@@ -55,8 +72,9 @@ export function Challenge({ task: t }) {
       setDone(complete);
       notify(
         "+" +
-          t.xp +
+          (t.xp + reward) +
           " XP" +
+          (reward ? " · Включая бонус дня +" + reward + " XP" : "") +
           (unlocked.length
             ? " · Достижения: " + unlocked.map((m) => m[0]).join(", ")
             : ""),
@@ -90,6 +108,14 @@ export function Challenge({ task: t }) {
         <span className="points">{finished ? "Решено" : t.xp + " XP"}</span>
       </div>
       <h1>{t.title}</h1>
+      {isDaily && (
+        <div className="kicker">
+          <Trophy />
+          {journey.claimed
+            ? "Задание дня выполнено"
+            : "Задание дня · бонус +" + bonus + " XP до полуночи"}
+        </div>
+      )}
       <p className="lead">{t.brief}</p>
       <div className="row">
         <button onClick={() => toggle(!hint)} className="btn">
@@ -213,6 +239,11 @@ export function Challenge({ task: t }) {
             {passed && t.lessonLink && (
               <a className="btn" href={t.lessonLink}>
                 Вернуться к примеру
+              </a>
+            )}
+            {passed && journey.route.includes(t) && (
+              <a className="btn" href="#/learn">
+                К моему маршруту
               </a>
             )}
             {passed && next && (

@@ -11,12 +11,12 @@ import {
 import { useApp } from "../context/AppContext.js";
 import { Progress } from "../components/common/Controls.jsx";
 import { TaskLine } from "../components/common/TaskLine.jsx";
-import { experience, achievements, medals } from "../data/achievements.js";
+import { achievements, medals } from "../data/achievements.js";
 import { findTask } from "../utils/exercises.js";
 
 const symbols = [Rocket, Zap, Gem, Compass, Palette, Boxes, Crown, Trophy];
 export function Awards() {
-  const { done } = useApp();
+  const { done, journey } = useApp();
   const recent = done.slice(-5).reverse().map(findTask).filter(Boolean);
   return (
     <div className="page">
@@ -26,7 +26,7 @@ export function Awards() {
         </a>
         <span className="points">
           <Zap />
-          {experience(done)} XP
+          {journey.xp} XP
         </span>
       </div>
       <h1>Мои достижения</h1>
@@ -34,6 +34,11 @@ export function Awards() {
         Открыто {medals(done).length} из {achievements.length}. Решено задач —{" "}
         {done.length}.
       </p>
+      <div className="row kicker">
+        <Trophy />
+        Ежедневные бонусы · {journey.days.length} за всё время · Серия в днях ·{" "}
+        {journey.streak}
+      </div>
       <div className="awards">
         {achievements.map(([name, desc, count, max], i) => {
           let Icon = symbols[i],

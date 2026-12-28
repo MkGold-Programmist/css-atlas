@@ -1,3 +1,4 @@
+import { useJourney } from "./hooks/useJourney";
 import { useEffect, useState } from "react";
 import { AppContext } from "./context/AppContext.js";
 import { useLocal } from "./hooks/useLocal.js";
@@ -21,6 +22,7 @@ export function App() {
   const [light, setLight] = useLocal("atlasLight", 0),
     [saved, setSaved] = useLocal("atlasSaved", []),
     [done, setDone] = useLocal("atlas-complete", []);
+  const journey = useJourney(done);
   const [{ page, id, query }, setRoute] = useState(route);
   useEffect(() => {
     function navigate() {
@@ -59,11 +61,14 @@ export function App() {
     content = <Property a={article} query={query} key={id + query} />;
   else if (article) content = <Article key={id} a={article} />;
   else if (task?.options) content = <Quiz key={id} task={task} />;
-  else if (task) content = <Challenge key={id} task={task} />;
+  else if (task)
+    content = (
+      <Challenge key={id + query} task={task} dailyMode={query === "daily=1"} />
+    );
   else if (page === "practice") content = <Practice />;
   else if (page === "learn") content = <Learn />;
   else if (page === "awards") content = <Awards />;
-  else if (page === "play") content = <Sandbox />;
+  else if (page === "play") content = <Sandbox query={query} />;
   else if (page === "combinations") content = <Combinations key={id} id={id} />;
   else
     content = (
@@ -76,7 +81,7 @@ export function App() {
     );
   return (
     <AppContext.Provider
-      value={{ light, setLight, saved, setSaved, done, setDone }}
+      value={{ light, setLight, saved, setSaved, done, setDone, journey }}
     >
       <Header page={page} />
       <main className="wrap">{content}</main>

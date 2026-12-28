@@ -106,9 +106,11 @@ export function LessonWorkbench({ lesson }) {
   }
   const subject = primary.sel.includes("nth-child")
     ? "Второй элемент внутри .box"
-    : primary.sel.includes("::")
-      ? "Псевдоэлемент перед содержимым .box"
-      : "Элемент с классом box";
+    : primary.sel.endsWith("::first-letter")
+      ? "Первая буква текста внутри .box"
+      : primary.sel.includes("::")
+        ? "Псевдоэлемент перед содержимым .box"
+        : "Элемент с классом box";
   return (
     <>
       <div className="lesson-caption">

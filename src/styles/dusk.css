@@ -1,0 +1,345 @@
+:root:not(.light) {
+  --bg: #0d0d19;
+  --box: #181828;
+  --line: #303046;
+  --art: #1d1c33;
+  --muted: #b6b6ce;
+  --accent: #c1a0ff;
+}
+.dusk {
+  margin: 26px 0 12px;
+  min-height: clamp(310px, 25vw, 358px);
+  padding: 36px 4%;
+  overflow: hidden;
+  border-radius: 24px;
+  color: white;
+  background: #070821 url(/dusk.png) center / 100% 100% no-repeat;
+  box-shadow: inset 0 0 0 1px #cbb0ff29;
+}
+.dusk h1 {
+  font-size: clamp(2.2rem, 4.6vw, 4.1rem);
+}
+.hero.dusk em {
+  background-image: linear-gradient(115deg, #b797ff 10%, #f6a4db);
+  background-clip: text;
+}
+.dusk p {
+  color: #dad9f0;
+  margin: 12px 0 24px;
+  font-size: 1.04rem;
+}
+.dusk > div {
+  width: 52%;
+}
+.dusk .search {
+  width: 100%;
+  height: 54px;
+  background: #1c1b37df;
+  backdrop-filter: blur(12px);
+  color: #c3bfdc;
+  border: 1px solid #ad9bf05e;
+  border-radius: 14px;
+}
+.dusk .search:focus-within {
+  border-color: #d2afff;
+}
+.dusk input {
+  color: white;
+}
+.dusk input::placeholder {
+  color: #bbb8d3;
+}
+.dusk kbd,
+.quick-links a {
+  background: #b3abfa14;
+  border: 1px solid #c8bcff30;
+  color: #e2defb;
+}
+.quick-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #b7b4d0;
+  margin-top: 16px;
+}
+.quick-links span {
+  margin-right: 4px;
+}
+.quick-links a {
+  font:
+    14px Consolas,
+    monospace;
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+.quick-links a:hover {
+  background: #9267d959;
+}
+.hero + .tabs {
+  padding: 0;
+  gap: clamp(15px, 2.6vw, 40px);
+}
+.hero + .tabs button {
+  height: 62px;
+  border: none;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0 2px;
+  font-size: 1rem;
+  gap: 8px;
+}
+.hero + .tabs button.active {
+  color: var(--accent);
+  box-shadow: inset 0 -3px var(--accent);
+}
+.popular-filter svg {
+  color: #ffa37e;
+}
+.views button.active {
+  background: color-mix(in srgb, var(--accent) 19%, transparent);
+}
+.art {
+  height: 145px;
+  border-bottom: 1px solid var(--line);
+}
+.round i {
+  background: linear-gradient(130deg, #efbbff, #ac7bfd 60%, #7554ef);
+  box-shadow:
+    inset 1px 2px 2px #fffd,
+    0 10px 36px #905bff50;
+}
+.gradient i {
+  box-shadow:
+    inset 1px 2px 2px #fffa,
+    0 9px 32px #fd77c337;
+}
+.explore {
+  display: grid;
+  grid-template-columns: minmax(252px, 30%) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.explore aside,
+.experiment,
+.empty-value {
+  padding: 22px;
+}
+.explore h2 {
+  margin: 0 0 18px;
+  font-size: 1.38rem;
+}
+.explore .control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: var(--bg);
+}
+.explore input {
+  width: 100%;
+}
+.explore .control:focus-within {
+  border-color: var(--accent);
+}
+.value-list {
+  margin-top: 14px;
+  max-height: 390px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--track) transparent;
+  padding: 3px;
+}
+.value-list button {
+  justify-content: start;
+  text-align: left;
+  width: 100%;
+  border-radius: 10px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  margin-bottom: 3px;
+}
+.value-list button:hover {
+  background: var(--hover);
+}
+.value-list button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.value-list .value-mark {
+  width: 39px;
+  height: 34px;
+  border-radius: 7px;
+}
+.value-list small {
+  display: block;
+  margin: 16px 0 10px;
+}
+.value-list code {
+  min-width: 0;
+}
+.experiment {
+  background: linear-gradient(130deg, var(--soft), transparent 50%), var(--box);
+}
+.experiment > .row:first-child {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+.experiment code {
+  font-size: 1.35rem;
+  font-weight: 650;
+  min-width: 0;
+}
+.experiment p {
+  margin: 10px 0 16px;
+  color: var(--fg);
+}
+.compare {
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.compare button {
+  font-size: 0.88rem;
+  color: var(--muted);
+  padding: 7px 11px;
+  border-radius: 9px;
+}
+.compare button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.experiment iframe {
+  height: 255px;
+  border-radius: 13px;
+}
+.experiment-foot {
+  margin-top: 18px;
+  gap: 18px;
+}
+.experiment summary {
+  cursor: pointer;
+  color: var(--accent);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.experiment details[open] {
+  width: 100%;
+}
+@media (max-width: 980px) {
+  .dusk {
+    background-size: cover;
+    background-position: 60% center;
+  }
+  .dusk > div {
+    width: 54%;
+  }
+  .dusk p {
+    font-size: 0.94rem;
+    max-width: 330px;
+  }
+  .quick-links span {
+    display: none;
+  }
+  .dusk .search {
+    font-size: 0.87rem;
+  }
+  .dusk kbd {
+    display: none;
+  }
+  .hero + .tabs button {
+    font-size: 0.9rem;
+    height: 54px;
+  }
+}
+@media (max-width: 740px) {
+  .explore {
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+  .explore aside,
+  .experiment {
+    padding: 15px;
+  }
+  .value-list {
+    max-height: 133px;
+  }
+  .value-list button {
+    display: inline-flex;
+    width: auto;
+    padding: 6px 9px;
+    margin: 0 4px 4px 0;
+    max-width: 100%;
+  }
+  .value-list .value-mark {
+    display: none;
+  }
+  .experiment iframe {
+    height: 216px;
+  }
+  .compare button {
+    font-size: 0.79rem;
+    padding: 7px;
+  }
+  .dusk {
+    margin-top: 16px;
+    padding: 24px 5%;
+    min-height: 0;
+    background-image:
+      linear-gradient(90deg, #05061ccc, transparent 85%), url(/dusk.png);
+    background-position: 70% center;
+  }
+  .dusk > div {
+    width: 100%;
+  }
+  .dusk h1 {
+    font-size: 6.6vw;
+  }
+  .dusk p {
+    max-width: 52%;
+    font-size: 0.87rem;
+  }
+  .dusk .search {
+    max-width: 80%;
+    height: 46px;
+  }
+}
+@media (max-width: 540px) {
+  .dusk {
+    background-image:
+      linear-gradient(0deg, #070821 44%, transparent 70%), url(/dusk.png);
+    background-size:
+      100% 100%,
+      auto 56%;
+    background-position:
+      center,
+      87% top;
+    border-radius: 18px;
+    padding-top: 135px;
+  }
+  .dusk h1 {
+    font-size: 8.6vw;
+    text-shadow: none;
+  }
+  .dusk p {
+    max-width: 100%;
+    margin: 8px 0 16px;
+  }
+  .dusk .search {
+    max-width: 100%;
+    font-size: 0.8rem;
+  }
+  .quick-links {
+    gap: 5px;
+    margin-top: 12px;
+  }
+  .quick-links a {
+    font-size: 0.8rem;
+    padding: 4px 7px;
+  }
+  .hero + .tabs {
+    gap: 20px;
+  }
+}

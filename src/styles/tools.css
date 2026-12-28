@@ -1,0 +1,382 @@
+.path-card,
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  margin: 24px 0;
+  align-items: start;
+}
+.path-card {
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 32%);
+  padding: 32px;
+  gap: 48px;
+  background:
+    radial-gradient(ellipse at top left, var(--soft), transparent 70%),
+    var(--box);
+}
+.path-card h2 {
+  margin: 16px 0;
+}
+.path-card .primary {
+  margin-top: 18px;
+}
+.path-settings,
+.studio-settings {
+  display: grid;
+  gap: 16px;
+}
+.path-settings label,
+.settings,
+.range {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.path-settings select,
+.settings select {
+  display: block;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: var(--fg);
+  appearance: auto;
+  max-width: 100%;
+  height: auto;
+}
+.path-settings select {
+  margin-top: 6px;
+  width: 100%;
+}
+.path-stage {
+  margin: 10px 0;
+  padding: 0 18px;
+}
+.path-stage summary {
+  padding: 18px 0;
+  color: var(--fg);
+  font-weight: 620;
+}
+.path-stage summary small {
+  float: right;
+}
+.path-stage .taskline {
+  background: var(--bg);
+}
+.daily,
+.setting-heading,
+.daily-name,
+.week div,
+.week small,
+.settings label:not(.range),
+.range span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.daily,
+.setting-heading,
+.range span {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.daily {
+  gap: 22px;
+  padding: 22px 30px;
+  margin: 22px 0;
+  background: linear-gradient(105deg, #e585c310, transparent 55%), var(--box);
+}
+.daily-name .medal {
+  width: 52px;
+  height: 52px;
+  background: #e08dc520;
+  color: var(--accent);
+}
+.daily-name .medal svg {
+  width: 27px;
+  height: 27px;
+}
+.daily h3 {
+  margin-top: 4px;
+}
+.week small {
+  gap: 5px;
+  margin-bottom: 7px;
+}
+.week small svg {
+  color: var(--gold);
+  width: 16px;
+}
+.week div {
+  gap: 5px;
+}
+.week span {
+  font-size: 0.72rem;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  height: 28px;
+  width: 28px;
+  background: var(--hover);
+  color: var(--muted);
+}
+.week .won {
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+}
+.week .now {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent);
+}
+.studio-preview {
+  position: sticky;
+  top: 14px;
+}
+.studio-preview pre {
+  margin: 0;
+  border: 0;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.canvas {
+  height: clamp(235px, 31vw, 360px);
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(#8675be30 1px, transparent 1px) center/16px 16px,
+    #f9f5ff;
+  overflow: hidden;
+}
+.canvas > div {
+  width: min(70%, 300px);
+  aspect-ratio: 5/3;
+}
+.settings {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+}
+.settings h3 {
+  color: var(--fg);
+}
+.settings fieldset {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.settings fieldset:disabled {
+  opacity: 0.45;
+}
+.settings input,
+.range input {
+  accent-color: var(--violet);
+  cursor: pointer;
+}
+.settings input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+.settings .swatch {
+  gap: 7px;
+  background: var(--field);
+  padding: 5px 10px 5px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.swatch input {
+  width: 30px;
+  height: 30px;
+}
+.swatch input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.swatch input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 7px;
+}
+.palettes button {
+  height: 32px;
+  flex: 1;
+  border-radius: 8px;
+  box-shadow: inset 0 1px 1px #fff6;
+}
+.palettes button:hover {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+.ranges {
+  display: grid;
+  gap: 15px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  align-items: center;
+}
+.range {
+  display: grid;
+  gap: 6px;
+  font-size: 0.84rem;
+  min-width: 0;
+}
+.range span {
+  gap: 4px;
+}
+.range input {
+  margin: 0;
+  width: 100%;
+  height: 18px;
+}
+.range output {
+  color: var(--accent);
+  font:
+    600 0.93rem Consolas,
+    monospace;
+}
+.adjust {
+  padding: 14px 16px;
+  background: var(--bg);
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+.adjust button {
+  white-space: normal;
+  word-break: break-word;
+}
+.experiment p small code {
+  font-size: 1rem;
+}
+.experiment-foot .btn {
+  white-space: normal;
+  min-height: 44px;
+  height: auto;
+  padding-block: 9px;
+}
+.experiment-foot details pre {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  .path-card,
+  .studio {
+    grid-template-columns: 100%;
+    gap: 16px;
+  }
+  .studio-preview {
+    grid-row: 1;
+    z-index: 2;
+    top: 0;
+  }
+  .studio-preview pre {
+    max-height: 105px;
+    overflow: auto;
+    font-size: 0.8rem;
+    padding: 10px;
+  }
+  .studio-preview .paneltop {
+    min-height: 36px;
+    padding: 3px 10px;
+    font-size: 0.82rem;
+  }
+  .canvas {
+    height: clamp(125px, 22vh, 200px);
+  }
+  .canvas > div {
+    width: min(55%, 26vh);
+  }
+  .daily,
+  .path-card,
+  .settings {
+    padding: 17px;
+  }
+  .daily {
+    gap: 16px;
+  }
+  .path-stage {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 570px) {
+  .daily-name {
+    width: 100%;
+  }
+  .week div {
+    gap: 3px;
+  }
+  .week span {
+    width: 23px;
+    height: 25px;
+  }
+  .daily .btn {
+    font-size: 0.86rem;
+    padding: 0 10px;
+  }
+  .studio .setting-heading {
+    gap: 8px;
+  }
+  .studio-preview .paneltop button {
+    padding: 5px 6px;
+  }
+}
+@media (max-height: 640px) {
+  .studio-preview {
+    position: static;
+  }
+}
+
+.measurement {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 12px 0;
+  color: var(--muted);
+}
+.measurement code,
+.experiment p code {
+  font-size: 0.94rem;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+.catalog-tools,
+.catalog-tools a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.catalog-tools {
+  margin-left: auto;
+  gap: 22px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.catalog-tools small {
+  font-size: 0.78rem;
+  color: var(--gold);
+}
+.catalog-tools svg {
+  color: var(--accent);
+}
+@media (max-width: 1250px) {
+  .catalog-tools a:last-child {
+    display: none;
+  }
+}
+@media (max-width: 990px) {
+  .catalog-tools {
+    display: none;
+  }
+}
+.unsupported iframe {
+  height: 210px;
+  border-radius: 14px;
+}
+.unsupported pre {
+  overflow-wrap: anywhere;
+}
+.unsupported p code {
+  font-size: 1rem;
+}
+.experiment-foot details[open] {
+  min-width: 0;
+}

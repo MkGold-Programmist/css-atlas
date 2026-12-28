@@ -118,6 +118,66 @@ export const displayValues = [
   "inline grid",
 ];
 const sets = {
+  "timeline-trigger": ["--card view() contain", "--card view() entry"],
+  "timeline-trigger-source": ["view()", "scroll()"],
+  "animation-trigger": [
+    "--card play reset",
+    "--card play-once",
+    "--card play-forwards play-backwards",
+  ],
+
+  "timeline-trigger-name": ["--card"],
+  "view-transition-name": ["card", "match-element"],
+  "scroll-timeline-name": ["--card"],
+  "view-timeline-name": ["--card"],
+  "initial-letter": ["3", "2", "1", "normal"],
+  "border-shape": ["circle(48%)", "ellipse(48% 40%)", "none"],
+  "position-anchor": ["--card", "auto", "none"],
+  "counter-increment": ["item", "item 2", "none"],
+  offset: [
+    'path("M 25 100 Q 145 -45 275 100") 50% auto',
+    'path("M 25 100 Q 145 -45 275 100") 85% 0deg',
+    "none",
+  ],
+  "-ms-content-zoom-limit": ["100% 250%"],
+  "-ms-content-zoom-snap": ["mandatory snapInterval(100%, 50%)"],
+  "-ms-scroll-limit": ["0px 0px 320px 480px"],
+  "-ms-scroll-snap-x": ["mandatory snapInterval(0px, 120px)"],
+  "-ms-scroll-snap-y": ["proximity snapInterval(0px, 80px)"],
+  "-moz-outline-radius": ["0", "8px", "24px", "10%"],
+  "font-width": ["75%", "125%"],
+  "mask-border-width": ["0", "8px", "24px", "auto"],
+  "offset-path": ['path("M 25 100 Q 145 -45 275 100")', "none"],
+  "offset-distance": ["0%", "25%", "50%", "100%"],
+  "shape-outside": ["circle(50%)", "ellipse(44% 50%)"],
+  "shape-image-threshold": ["0.2", "0.7"],
+  "object-view-box": ["inset(20%)"],
+  "counter-reset": ["item 4", "item 9"],
+  "counter-set": ["item 4", "item 9"],
+  quotes: ['"«" "»"', '"“" "”"'],
+  "tab-size": ["2", "4", "8"],
+  "font-feature-settings": ['"liga" 0', '"tnum" 1'],
+  "font-variation-settings": ['"wght" 300', '"wght" 850'],
+  "stroke-dasharray": ["12 6", "3 6 18 6"],
+  d: ['path("M20 90 L120 20 L220 90 Z")', 'path("M20 80 Q120 -35 220 80")'],
+  clip: ["rect(8px, 140px, 76px, 12px)"],
+  "border-image-slice": ["18%", "30% fill"],
+  "mask-position": ["0% 50%", "50% 50%", "100% 50%"],
+  "mask-size": ["45% 80%", "90% 100%"],
+  "position-area": ["top", "bottom", "left", "right"],
+  container: ["card / inline-size"],
+  "scroll-timeline": ["--card y", "--card x"],
+  "view-timeline": ["--card block"],
+  "animation-timeline": ["view()", "scroll()"],
+  "animation-range": ["entry 0% entry 100%", "cover 25% cover 75%"],
+  "grid-template": ["60px 80px / 1fr 2fr"],
+  "list-style-image": ["linear-gradient(45deg, violet, coral)"],
+  mask: ["radial-gradient(black, transparent)"],
+  columns: ["2", "3", "120px 3"],
+  "text-emphasis": ["filled dot #8744cb", "open triangle"],
+  "transform-box": ["fill-box", "view-box"],
+  caret: ["auto", "coral", "block", "bar"],
+  "mask-border": ["none", gradient + " 25%"],
   display: displayValues,
   position: ["static", "relative", "absolute", "fixed", "sticky"],
   "flex-direction": ["row", "column", "row-reverse", "column-reverse"],
@@ -289,6 +349,10 @@ const sets = {
   animation: [
     "wave 1.5s ease-in-out infinite alternate",
     "wave 2s linear infinite",
+    "wave 2s steps(4, end) infinite",
+    "wave 1s ease 2 reverse",
+    "wave 1s ease-out forwards",
+    "wave 2s ease-in 1s both",
     "none",
   ],
   "animation-name": ["wave", "none"],
@@ -296,7 +360,13 @@ const sets = {
   "animation-duration": durations,
   "animation-delay": durations,
   "animation-timing-function": easing,
-  transition: ["transform .4s ease", "all .8s linear", "none"],
+  transition: [
+    "transform .4s ease",
+    "all .8s linear",
+    "background-color 1s ease-in",
+    "transform .6s steps(4, end)",
+    "none",
+  ],
   "transition-property": ["all", "transform", "background-color", "none"],
   "transition-duration": durations,
   "transition-delay": durations,
@@ -308,10 +378,13 @@ const sets = {
   "container-type": ["inline-size", "size", "normal"],
   "container-name": ["card", "none"],
   "list-style": ["disc", "square inside", "decimal", "none"],
-  "counter-increment": ["item", "item 2", "none"],
 };
 export function suggested(n) {
   if (sets[n]) return sets[n];
+  if (/^marker(-start|-mid|-end)?$/.test(n)) return ["url(#arrow)"];
+  if (/^grid-(row|column)-(start|end)$/.test(n))
+    return ["1", "2", "3", "span 2"];
+  if (n.startsWith("-ms-scrollbar-")) return ["coral", "#805ad5"];
   if (/color$|^(fill|stroke)$/.test(n)) return colors;
   if (
     /^(border(-(block|inline)(-start|-end)?|-top|-right|-bottom|-left)?|outline|column-rule)$/.test(

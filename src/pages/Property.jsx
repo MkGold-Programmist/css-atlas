@@ -1,3 +1,4 @@
+import { UnsupportedExample } from "../components/lessons/UnsupportedExample";
 import { Save, Badge } from "../components/common/Controls";
 import { BookOpen, ArrowLeftRight, Target, ExternalLink } from "lucide-react";
 import { ValuePicker } from "../components/lessons/ValuePicker";
@@ -106,7 +107,10 @@ export function Property({ a, query }) {
               списка.
             </p>
           )}
-          <ValuePicker a={a} />
+          <ValuePicker
+            a={a}
+            initial={new URLSearchParams(query).get("preview")}
+          />
         </>
       ) : (
         <>
@@ -115,7 +119,10 @@ export function Property({ a, query }) {
               <Target />
               {lesson.supported ? "Тренироваться" : "Пройти тест"}
             </a>
-            <a className="btn" href={articleURL(a)}>
+            <a
+              className="btn"
+              href={articleURL(a) + "?preview=" + encodeURIComponent(value)}
+            >
               <ArrowLeftRight />
               Сменить значение
             </a>
@@ -134,13 +141,7 @@ export function Property({ a, query }) {
               <LessonWorkbench key={value} lesson={lesson} />
             </section>
           ) : (
-            <>
-              <p className="notice">
-                Браузер не поддерживает это объявление. Можно изучить синтаксис
-                и проверить себя без живого примера.
-              </p>
-              <pre>{exercise.answer}</pre>
-            </>
+            <UnsupportedExample lesson={lesson} />
           )}
           <section id="practice">
             <h2>Практика по значению</h2>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><title>Проверка CSS Atlas</title>
+  <body>
+    <h1>Проверка каталога CSS</h1>
+    <p>Выполняется проверка примеров и решений в текущем браузере…</p>
+    <pre></pre>
+    <script type="module">
+      import { checkCatalog } from "./catalog.js";
+      const status = document.querySelector("p");
+      try {
+        const { same, unsupported, generic, ...results } = await checkCatalog();
+        status.textContent = results.errors.length
+          ? "Найдены ошибки"
+          : "Проверка завершена без ошибок";
+        document.querySelector("pre").textContent = JSON.stringify(
+          results,
+          null,
+          2,
+        );
+        console.log({ same, unsupported, generic });
+      } catch (error) {
+        status.textContent = String(error);
+        throw error;
+      }
+    </script>
+  </body>
+</html>
