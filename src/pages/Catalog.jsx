@@ -1,5 +1,8 @@
+import { Rail } from "../components/catalog/Rail";
+import { basics, group, belongs, synonyms } from "../data/browse";
+import { Sprout, Bookmark, History, Sparkles } from "lucide-react";
 import { CalendarHeart, Palette } from "lucide-react";
-import { bonus } from "../hooks/useJourney";
+
 import { taskURL } from "../utils/routes";
 import { useEffect, useState, useRef } from "react";
 import { popularProperties } from "../data/popular.js";
@@ -33,7 +36,7 @@ const icons = {
   units: Ruler,
 };
 export function Catalog({ favorites, query }) {
-  const { saved, journey } = useApp(),
+  const { recent, setRecent, saved, journey } = useApp(),
     input = useRef(null);
   const [view, setView] = useLocal(
     "atlas-layout",
@@ -42,16 +45,21 @@ export function Catalog({ favorites, query }) {
   const [filters, set] = useState(() =>
     Object.fromEntries(new URLSearchParams(query)),
   );
+  const categoryFilter =
+    filters.category || filters.frequent || filters.shelf === "basic";
   const {
     q = "",
-    type = favorites ? "all" : "properties",
+    shelf = "",
+    type = (q && !categoryFilter) || favorites ? "all" : "properties",
     category = "",
     level = "",
     limit = 24,
     frequent = "",
   } = filters;
   function change(diff) {
-    const updated = { ...filters, limit: 24, ...diff };
+    const updated = { ...filters, focus: "", limit: 24, ...diff };
+    for (const k in updated)
+      if (!updated[k] || updated[k] === 24) delete updated[k];
     set(updated);
     history.replaceState(
       null,
@@ -60,7 +68,13 @@ export function Catalog({ favorites, query }) {
     );
   }
   useEffect(() => {
+    if (filters.focus) input.current.focus();
     const key = (e) => {
+      if (
+        e.target.closest("input,textarea,select,[contenteditable]") &&
+        e.target !== input.current
+      )
+        return;
       if (
         ((e.ctrlKey || e.metaKey) && e.code === "KeyK") ||
         (e.key === "/" && e.target !== input.current)
@@ -93,26 +107,88 @@ export function Catalog({ favorites, query }) {
       (!favorites || saved.includes(a.id)) &&
       (type === "all" || type === a.type) &&
       (!frequent || type !== "properties" || popularProperties.has(a.n)) &&
-      (!category || category === a.cat) &&
+      belongs(a, category) &&
+      (shelf !== "basic" || basics.includes(a.n)) &&
+      (shelf !== "recent" || recent.includes(a.id)) &&
       (!level || levels[a.level] === level) &&
       (!search ||
         matches.has(a) ||
+        synonyms[search]?.split(" ").includes(a.n) ||
         [a.n, a.desc, a.cat, a.g].join(" ").toLowerCase().includes(search)),
   );
   const score = (a) =>
-    3 * Number(a.n.toLowerCase() === search) +
+    7 * Number(synonyms[search]?.split(" ")[0] === a.n) +
+    5 * Number(a.n.toLowerCase() === search) +
     2 * Number(matches.has(a)) +
     Number(a.n.toLowerCase().startsWith(search));
   if (search) rows.sort((a, b) => score(b) - score(a));
-  const tabs = q || favorites ? { all: "Все", ...types } : types;
-  const find = (q) =>
-    change({
-      q,
-      frequent: "",
-      type: q || favorites ? "all" : "properties",
-      category: "",
-      level: "",
+  else if (shelf === "recent")
+    rows.sort((a, b) => recent.indexOf(a.id) - recent.indexOf(b.id));
+  else if (shelf === "basic")
+    rows.sort((a, b) => basics.indexOf(a.n) - basics.indexOf(b.n));
+  const correction =
+    search.length > 2 && !rows.length
+      ? db.find(({ n }) => {
+          if (Math.abs(n.length - search.length) > 1) return false;
+          let i = 0;
+          while (i < search.length && search[i] === n[i]) i++;
+          return (
+            n.slice(i + Number(n.length >= search.length)) ===
+            search.slice(i + Number(n.length <= search.length))
+          );
+        })
+      : null;
+  const tabs = { all: "Все", ...types };
+  const [open, show] = useState(false),
+    [cursor, highlight] = useState(0);
+  const find = (q) => {
+    change({ q });
+    show(true);
+    highlight(0);
+  };
+  const clear = {
+    type: "all",
+    category: "",
+    shelf: "",
+    frequent: "",
+    level: "",
+  };
+  const groups =
+    type === "all"
+      ? []
+      : [...new Set(db.filter((a) => a.type === type).map(group))];
+  if (type === "properties")
+    groups.unshift(
+      "Типографика",
+      "Размеры и отступы",
+      "Цвет и фон",
+      "Позиция",
+      "Flexbox",
+      "Grid",
+      "Эффекты",
+      "Анимации",
+    );
+  const suggestions = rows
+    .slice(0, 5)
+    .map((a) => ({
+      label: a.n + (matches.has(a) ? ": " + matches.get(a) : ""),
+      tag: types[a.type],
+      url: destination(a),
+    }));
+  if (search === "grid")
+    suggestions.push({
+      label: "CSS Grid",
+      tag: "Тема",
+      url: "#/?type=properties&category=Grid",
     });
+  if (/многоточие|троеточие|обрезать текст/.test(search))
+    suggestions.push({
+      label: "Обрезка двух строк",
+      tag: "Пример",
+      url: "#/combinations/lines",
+    });
+  const popup = open && search && suggestions.length > 0;
+  const current = Math.min(cursor, suggestions.length - 1);
   return (
     <>
       <section className={"hero " + (favorites ? "compact" : "dusk")}>
@@ -131,28 +207,72 @@ export function Catalog({ favorites, query }) {
               ? "Свойства и примеры, которые вы сохранили."
               : "Изучайте свойства и значения на живых примерах."}
           </p>
-          <label className="search">
-            <Search />
-            <input
-              ref={input}
-              aria-label="Поиск"
-              placeholder="Найти свойство, значение или селектор"
-              value={q}
-              onChange={(e) => find(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") find("");
-                if (e.key === "Enter" && rows.length)
-                  location.hash = destination(rows[0]);
-              }}
-            />
-            {q ? (
-              <button aria-label="Очистить" onClick={() => find("")}>
-                <X />
-              </button>
-            ) : (
-              <kbd>Ctrl K</kbd>
+          <div className="lookup">
+            <label className="search">
+              <Search />
+              <input
+                ref={input}
+                role="combobox"
+                aria-expanded={!!popup}
+                aria-controls="suggestions"
+                aria-activedescendant={popup ? "hit" + current : undefined}
+                onFocus={() => show(true)}
+                onBlur={() => show(false)}
+                aria-label="Поиск"
+                placeholder="Найти свойство, значение или селектор"
+                value={q}
+                onChange={(e) => find(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    if (popup) show(false);
+                    else find("");
+                  }
+                  if (
+                    ["ArrowDown", "ArrowUp"].includes(e.key) &&
+                    suggestions.length
+                  ) {
+                    e.preventDefault();
+                    show(true);
+                    highlight(
+                      (current +
+                        (e.key === "ArrowDown" ? 1 : -1) +
+                        suggestions.length) %
+                        suggestions.length,
+                    );
+                  }
+                  if (e.key === "Enter" && suggestions.length)
+                    location.hash = suggestions[popup ? current : 0].url;
+                }}
+              />
+              {q ? (
+                <button aria-label="Очистить" onClick={() => find("")}>
+                  <X />
+                </button>
+              ) : (
+                <kbd>Ctrl K</kbd>
+              )}
+            </label>
+            {popup && (
+              <div
+                id="suggestions"
+                role="listbox"
+                onMouseDown={(e) => e.preventDefault()}
+              >
+                {suggestions.map(({ url, label, tag }, i) => (
+                  <a
+                    key={url}
+                    role="option"
+                    id={"hit" + i}
+                    aria-selected={i === current}
+                    href={url}
+                  >
+                    {label}
+                    <small>{tag}</small>
+                  </a>
+                ))}
+              </div>
             )}
-          </label>
+          </div>
           {!favorites && (
             <div className="quick-links">
               <span>Популярное</span>
@@ -165,45 +285,111 @@ export function Catalog({ favorites, query }) {
           )}
         </div>
       </section>
-      <div className="tabs">
+      {!favorites && (
+        <Rail name="Подборки" kind="shelves">
+          <button
+            aria-pressed={shelf === "basic"}
+            onClick={() =>
+              change({
+                ...clear,
+                type: "properties",
+                shelf: shelf === "basic" ? "" : "basic",
+              })
+            }
+          >
+            <Sprout />
+            Основы
+          </button>
+          <button
+            aria-pressed={!!frequent}
+            onClick={() =>
+              change({
+                ...clear,
+                type: "properties",
+                frequent: frequent ? "" : "1",
+              })
+            }
+          >
+            <Flame />
+            Часто нужны
+          </button>
+          <a href="#/saved">
+            <Bookmark />
+            Избранное <small>{saved.length}</small>
+          </a>
+          <button
+            aria-pressed={shelf === "recent"}
+            onClick={() =>
+              change({ ...clear, shelf: shelf === "recent" ? "" : "recent" })
+            }
+          >
+            <History />
+            Недавние
+          </button>
+          <a href="#/combinations">
+            <Sparkles />
+            Примеры
+          </a>
+          <a href="#/play?mode=gradient">
+            <Palette />
+            Градиенты и тени
+          </a>
+          <a
+            href={
+              journey.claimed ? "#/awards" : taskURL(journey.daily) + "?daily=1"
+            }
+          >
+            <CalendarHeart />
+            Задание дня
+          </a>
+        </Rail>
+      )}
+      <Rail name="Разделы" kind="sections">
         {Object.entries(tabs).map(([k, label]) => {
           const Icon = icons[k];
           return (
             <button
-              className={k === type ? "active" : ""}
-              onClick={() =>
-                change({ type: k, frequent: "", category: "", level: "" })
-              }
               key={k}
+              aria-pressed={type === k}
+              onClick={() => change({ ...clear, type: k })}
             >
               <Icon />
               {label}
             </button>
           );
         })}
-        {!favorites && !q && (
-          <div className="catalog-tools">
-            <a href="#/play?mode=gradient">
-              <Palette />
-              Градиенты и тени
-            </a>
-            <a
-              href={
-                journey.claimed
-                  ? "#/awards"
-                  : taskURL(journey.daily) + "?daily=1"
-              }
+      </Rail>
+      {groups.length > 0 && (
+        <Rail name="Темы" kind="topics">
+          {["", ...new Set(groups)].map((g) => (
+            <button
+              key={g}
+              aria-pressed={g === category}
+              onClick={() => change({ category: g })}
             >
-              <CalendarHeart />
-              {journey.claimed ? "Бонус получен" : "Задание дня"}{" "}
-              <small>+{bonus} XP</small>
-            </a>
-          </div>
-        )}
-      </div>
+              {g === "Типографика" ? "Текст" : g || "Все темы"}
+            </button>
+          ))}
+        </Rail>
+      )}
+      {q && (type !== "all" || shelf || level) && (
+        <button className="chip" onClick={() => change(clear)}>
+          Искать во всех разделах
+        </button>
+      )}
+      {shelf === "recent" && recent.length > 0 && (
+        <button className="chip" onClick={() => setRecent([])}>
+          Очистить историю
+        </button>
+      )}
       <div className="toolbar">
         <h2>
           {category ||
+            (shelf === "recent"
+              ? "Недавние"
+              : shelf === "basic"
+                ? "Основы"
+                : "") ||
             (type === "properties" && !q
               ? frequent
                 ? "Часто нужны"
@@ -214,28 +400,6 @@ export function Catalog({ favorites, query }) {
           <span>{rows.length}</span>
         </h2>
         <div className="filters">
-          {type === "properties" && (
-            <button
-              className="popular-filter"
-              aria-pressed={!!frequent}
-              onClick={() => change({ frequent: frequent ? "" : "1" })}
-            >
-              <Flame />
-              Часто нужны
-            </button>
-          )}
-          {type === "properties" && (
-            <Select
-              name="Все категории"
-              value={category}
-              onChange={(category) => change({ category })}
-              items={[
-                ...new Set(
-                  db.filter((a) => a.type === "properties").map((a) => a.cat),
-                ),
-              ].sort()}
-            />
-          )}
           <Select
             name="Все уровни"
             value={level}
@@ -259,7 +423,7 @@ export function Catalog({ favorites, query }) {
       <div className={view}>
         {rows.slice(0, +limit || 24).map((a) => (
           <article key={a.id}>
-            <a href={destination(a)}>
+            <a data-card={a.id} href={destination(a)}>
               <Art a={a} />
               <div className="info">
                 <div className="row">
@@ -284,8 +448,23 @@ export function Catalog({ favorites, query }) {
             </a>
           ) : (
             <>
-              <p>Ничего не найдено</p>
-              <button className="btn" onClick={() => find("")}>
+              <p>
+                {shelf === "recent" && !recent.length
+                  ? "Здесь появятся недавно открытые статьи."
+                  : "Ничего не найдено"}
+              </p>
+              {correction && (
+                <button
+                  className="btn"
+                  onClick={() => change({ ...clear, q: correction.n })}
+                >
+                  Возможно, {correction.n}?
+                </button>
+              )}
+              <button
+                className="btn"
+                onClick={() => change({ ...clear, q: "" })}
+              >
                 Сбросить фильтры
               </button>
             </>

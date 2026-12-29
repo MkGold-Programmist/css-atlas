@@ -43,8 +43,15 @@ export function useJourney(done) {
     };
   }, []);
   const ids = goals[goal][1];
-  const route = tasks.filter(
-    (t) => t.tier >= start && (!ids.length || ids.includes(t.id)),
+  const route = [
+    ...tasks.filter((t) => t.track != null),
+    ...tasks.filter((t) => t.track == null),
+  ].filter(
+    (t) =>
+      t.tier >= start &&
+      (!ids.length ||
+        ids.includes(t.id) ||
+        (goal === "style" ? [1, 2, 7] : [0, 3, 4, 5, 6]).includes(t.track)),
   );
   const next = route.find((t) => !done.includes(t.id));
   const claimed = days.includes(today);

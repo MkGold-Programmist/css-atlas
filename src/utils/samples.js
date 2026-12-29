@@ -1,3 +1,4 @@
+import { extraSample } from "./moreSamples.js";
 import { examples, values } from "../data/examples.js";
 function value([n, s, i]) {
   return (
@@ -30,6 +31,8 @@ const frames =
 const demo = '<div class="box"><span>CSS</span></div>',
   multi = '<div class="box"><span>A</span><span>B</span><span>C</span></div>';
 function sample(a) {
+  const extra = extraSample(a);
+  if (extra) return extra;
   if (a.n === "repeat()")
     return [
       multi,
@@ -38,7 +41,7 @@ function sample(a) {
   if (a.n === "url()")
     return [
       '<div class="box"></div>',
-      '.box {\n  width: 210px;\n  height: 150px;\n  background: url("./stack.svg") center / contain no-repeat;\n}',
+      '.box {\n  width: 210px;\n  height: 150px;\n  background: url("/stack.svg") center / contain no-repeat;\n}',
     ];
 
   let { n, type, cat } = a,

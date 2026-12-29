@@ -65,6 +65,12 @@ export function verify(task, code) {
             "margin-left",
           ],
         }[key] || [key];
+        if (
+          task.id === "path-1-2" &&
+          key === "text-overflow" &&
+          node.scrollWidth <= node.clientWidth
+        )
+          return "строка помещается целиком";
         return long.map((k) => style.getPropertyValue(k).trim()).join(" · ");
       });
     };

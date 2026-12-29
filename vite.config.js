@@ -7,6 +7,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (/\/src\/data\/(collection|combinations|tasks)\.js$/.test(id))
+            return "practice-data";
           if (id.includes("/src/data/reference.js")) return "reference";
           if (
             /\/src\/data\/(rareHelp|rareProperties|edgeHelp|legacy|observations|contextHelp|keywordHelp|specialValues|valueEffects|lessonHelp)\.js$/.test(

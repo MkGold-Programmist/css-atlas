@@ -79,6 +79,10 @@ export function LessonWorkbench({ lesson }) {
   const [settings, setSettings] = useLocal(id + "-settings", initial);
   const [manual, setManual] = useLocal(id + "-css", null);
   const [tab, pick] = useState(0);
+  const [full, expand] = useState(false),
+    [mobile, resize] = useState(false),
+    [paused, pause] = useState(false),
+    [restart, replay] = useState(0);
   const [compare, toggle] = useState(false);
 
   const added = extras
@@ -120,7 +124,12 @@ export function LessonWorkbench({ lesson }) {
           Скачать HTML
         </button>
       </div>
-      <div className="lab lesson-lab">
+      <div
+        className={"lab lesson-lab immersive" + (full ? " expanded" : "")}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") expand(false);
+        }}
+      >
         <section className="panel">
           <div className="paneltop">
             {["CSS", "HTML", "База"].map((x, i) => (
@@ -166,8 +175,37 @@ export function LessonWorkbench({ lesson }) {
             >
               Только база
             </button>
+            <span className="grow" />
+            <button onClick={() => expand(!full)}>
+              {full ? "Свернуть" : "На весь экран"}
+            </button>
           </div>
-          <Preview html={html} baseStyle={base} style={compare ? "" : css} />
+          <div style={{ maxWidth: mobile ? 360 : "100%", margin: "auto" }}>
+            <Preview
+              paused={paused}
+              restart={restart}
+              validate
+              html={html}
+              baseStyle={base}
+              style={compare ? "" : css}
+            />
+          </div>
+          <div className="paneltop">
+            <button onClick={() => resize(!mobile)}>
+              {mobile ? "Вся ширина" : "360 px"}
+            </button>
+            <button onClick={() => pause(!paused)}>
+              {paused ? "Продолжить" : "Пауза"}
+            </button>
+            <button
+              onClick={() => {
+                pause(false);
+                replay(restart + 1);
+              }}
+            >
+              Повторить
+            </button>
+          </div>
         </section>
       </div>
       {note && <p className="notice">{note}</p>}

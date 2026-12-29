@@ -1,3 +1,4 @@
+import { collection } from "./collection.js";
 // Each demo uses its own class names. Variables are rendered as real CSS in the playground.
 const range = (label, min, max, initial, unit = "px", step = 1) => ({
   label,
@@ -472,3 +473,5 @@ export const combinations = [
 }`,
   },
 ];
+
+combinations.push(...collection);

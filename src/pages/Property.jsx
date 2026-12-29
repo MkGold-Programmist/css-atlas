@@ -1,3 +1,4 @@
+import { parentLink, group } from "../data/browse";
 import { UnsupportedExample } from "../components/lessons/UnsupportedExample";
 import { Save, Badge } from "../components/common/Controls";
 import { BookOpen, ArrowLeftRight, Target, ExternalLink } from "lucide-react";
@@ -84,9 +85,13 @@ export function Property({ a, query }) {
           <a className="crumb" href={articleURL(a)}>
             {a.n}
           </a>
-        ) : (
-          <span className="dim">{a.n === "display" ? "Раскладка" : a.cat}</span>
-        )}
+        ) : null}
+        <a className="crumb" href={parentLink(a)}>
+          {group(a)}
+        </a>
+        <a className="chip" href="#/?focus=1">
+          Поиск
+        </a>
         <Badge level={a.level} />
         <Save a={a} />
       </div>

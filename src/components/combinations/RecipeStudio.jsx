@@ -25,7 +25,25 @@ export function RecipeStudio({ recipe }) {
   const [tab, select] = useState("css");
   const [width, resize] = useState(100);
   const [editing, edit] = useState(false);
+  const [paused, pause] = useState(false),
+    [restart, replay] = useState(0),
+    [day, theme] = useState(false);
+  const scene = day
+    ? stageStyle + "\nbody{background:#f4edff;color:#352451}"
+    : stageStyle;
   const result = renderRecipe(recipe, values);
+  function openSandbox() {
+    const draft = crypto.randomUUID();
+    try {
+      localStorage.setItem(
+        "atlas-file-" + draft,
+        JSON.stringify([result.css, result.html, scene]),
+      );
+      location.hash = "#/play?draft=" + draft;
+    } catch {
+      edit(true);
+    }
+  }
   function update(next) {
     apply(true);
     set(next);
@@ -34,7 +52,7 @@ export function RecipeStudio({ recipe }) {
     <div className="page studio">
       <div className="row">
         <a className="crumb" href="#/combinations">
-          Комбинации
+          Примеры
         </a>
         <span className="dim">/ {recipe.category}</span>
       </div>
@@ -60,7 +78,7 @@ export function RecipeStudio({ recipe }) {
               className="icon"
               title="Скачать пример HTML"
               aria-label="Скачать пример HTML"
-              onClick={() => downloadExample(result, recipe.id)}
+              onClick={() => downloadExample(result, recipe.id, scene)}
             >
               <Download />
             </button>
@@ -68,11 +86,30 @@ export function RecipeStudio({ recipe }) {
           <div className="viewport">
             <div style={{ width: width + "%" }}>
               <Preview
+                paused={paused}
+                restart={restart}
                 html={result.html}
                 style={styled ? result.css : ""}
-                baseStyle={stageStyle}
+                baseStyle={scene}
               />
             </div>
+          </div>
+          <div className="row playback">
+            <button className="chip" onClick={() => theme(!day)}>
+              {day ? "Тёмный фон" : "Светлый фон"}
+            </button>
+            <button className="chip" onClick={() => pause(!paused)}>
+              {paused ? "Продолжить" : "Пауза"}
+            </button>
+            <button
+              className="chip"
+              onClick={() => {
+                pause(false);
+                replay(restart + 1);
+              }}
+            >
+              Повторить
+            </button>
           </div>
           <label className="viewport-size">
             Ширина{" "}
@@ -133,12 +170,63 @@ export function RecipeStudio({ recipe }) {
               />
             </label>
           ))}
+          {recipe.en &&
+            Object.entries({
+              direction: [
+                "Направление",
+                "normal",
+                "reverse",
+                "alternate",
+                "alternate-reverse",
+              ],
+              ease: [
+                "Скорость",
+                "ease",
+                "ease-in",
+                "ease-out",
+                "ease-in-out",
+                "linear",
+              ],
+              repeat: ["Повторы", "1", "2", "3", "infinite"],
+              trigger: ["Запуск", "", ":is(:hover,:focus)"],
+            }).map(([k, [label, ...options]]) => (
+              <label className="swatch" key={k}>
+                {label}
+                <span className="grow" />
+                <select
+                  value={values[k]}
+                  onChange={(e) => {
+                    update({ ...values, [k]: e.target.value });
+                    replay(restart + 1);
+                  }}
+                >
+                  {options.map((v) => (
+                    <option key={v} value={v}>
+                      {k === "trigger"
+                        ? v
+                          ? "Наведение и фокус"
+                          : "Сразу"
+                        : v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          <button className="btn" onClick={openSandbox}>
+            В песочницу
+          </button>
           <button className="btn primary" onClick={() => edit(!editing)}>
             <CodeXml />
             {editing ? "Показать код" : "Изменить код"}
           </button>
         </aside>
       </div>
+      {recipe.short && (
+        <div className="notice row">
+          <code>{recipe.short}</code>
+          <Copy text={recipe.short} />
+        </div>
+      )}
       {editing ? (
         <>
           <p>
@@ -149,7 +237,7 @@ export function RecipeStudio({ recipe }) {
             storageKey={"recipe-" + recipe.id}
             initialCSS={result.css}
             initialHTML={result.html}
-            baseStyle={stageStyle}
+            baseStyle={scene}
           />
         </>
       ) : (

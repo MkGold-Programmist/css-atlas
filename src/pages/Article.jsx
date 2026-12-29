@@ -1,3 +1,16 @@
+const interaction = {
+  ":hover": "Наведите указатель на буквы.",
+  ":active": "Удерживайте кнопку мыши на букве.",
+  ":focus-within": "Перейдите к полю клавишей Tab.",
+  "::selection": "Выделите текст в примере.",
+  ":visited":
+    "Цвет посещённой ссылки зависит от истории. Браузер ограничивает доступ к этим данным.",
+  ":autofill":
+    "Эффект зависит от доступности автозаполнения. В изолированном примере оно может быть отключено.",
+  "@starting-style": "Перезагрузите пример, чтобы увидеть начальное состояние.",
+};
+import { specialNote } from "../utils/moreSamples";
+import { parentLink, group } from "../data/browse";
 import { combinations } from "../data/combinations.js";
 import { RecipeCard } from "../components/combinations/RecipeCard.jsx";
 
@@ -26,6 +39,12 @@ export function Article({ a }) {
           {types[a.type]}
         </a>
         <span className="dim">/ {a.n}</span>
+        <a className="crumb" href={parentLink(a)}>
+          {group(a)}
+        </a>
+        <a className="chip" href="#/?focus=1">
+          Поиск
+        </a>
         <Badge level={a.level} />
         <Save a={a} />
       </div>
@@ -57,9 +76,16 @@ export function Article({ a }) {
         </>
       )}
       {explain[a.n] && <p>{explain[a.n]}</p>}
+      {!code && (
+        <div className="notice">
+          <h3>Где увидеть результат</h3>
+          <p>{specialNote(a)}</p>
+        </div>
+      )}
       {code && (
         <>
           <h2>Живой пример</h2>
+          {interaction[a.n] && <p>{interaction[a.n]}</p>}
           <Playground storageKey={a.id} initialHTML={html} initialCSS={code} />
         </>
       )}

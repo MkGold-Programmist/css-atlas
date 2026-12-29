@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 175" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="air" x2="0" y2="1">
+              <stop stop-color="#eee9ff" />
+              <stop offset=".75" stop-color="#ffddcb" />
+              <stop offset="1" stop-color="#f8c9dd" />
+            </linearGradient>
+            <linearGradient id="water" x2="0" y2="1">
+              <stop stop-color="#ffe2d6" />
+              <stop offset="1" stop-color="#d5ccf9" />
+            </linearGradient>
+          </defs>
+          <rect width="530" height="175" fill="url(#air)" />
+          <circle cx="345" cy="78" r="39" fill="#fff8db" />
+          <path
+            fill="#d7c2ed"
+            d="M0 97 82 61 110 73 172 34 248 88 281 74 356 102 417 66 441 70 511 34 531 39V145H0Z"
+          />
+          <path
+            fill="#b3a4e7"
+            d="M0 50 85 83 130 60 255 105 295 98 337 115 410 97 500 57 532 66V150H0Z"
+          />
+          <path
+            fill="#9281d0"
+            d="M0 86 120 95 245 124 331 130 439 110 530 88V160H0Z"
+          />
+          <path fill="url(#water)" d="M0 128Q270 134 530 122V177H0Z" />
+          <path
+            stroke="#fff6e9"
+            stroke-width="3"
+            stroke-linecap="round"
+            d="M313 134h63m-55 7h31m-17 7h28m-50 8h42m-12 8h35"
+          />
+          <path d="M400 162Q460 134 530 106V177H373Z" fill="#6857ab" />
+          <g fill="#6857ab">
+            <path
+              transform="translate(452 146) scale(0.65)"
+              d="M0-42 -9-17 -5-18 -14 0 -5-2 -16 12H16L5-2 14 0 5-18 9-17Z"
+            />
+            <path
+              transform="translate(470 140) scale(0.8200000000000001)"
+              d="M0-42 -9-17 -5-18 -14 0 -5-2 -16 12H16L5-2 14 0 5-18 9-17Z"
+            />
+            <path
+              transform="translate(488 134) scale(0.99)"
+              d="M0-42 -9-17 -5-18 -14 0 -5-2 -16 12H16L5-2 14 0 5-18 9-17Z"
+            />
+            <path
+              transform="translate(500 128) scale(1.1600000000000001)"
+              d="M0-42 -9-17 -5-18 -14 0 -5-2 -16 12H16L5-2 14 0 5-18 9-17Z"
+            />
+            <path
+              transform="translate(519 122) scale(1.33)"
+              d="M0-42 -9-17 -5-18 -14 0 -5-2 -16 12H16L5-2 14 0 5-18 9-17Z"
+            />
+          </g>
+          <g
+            stroke="#8973bd"
+            fill="none"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          >
+            <path
+              d="M245 42q6 0 10 5 2-7 9-8m15-12q5 0 8 4 3-5 8-5m-67 3q4 0 7 4 2-5 7-6"
+            />
+          </g>
+        </svg>

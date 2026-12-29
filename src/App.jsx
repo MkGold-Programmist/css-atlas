@@ -1,5 +1,5 @@
 import { useJourney } from "./hooks/useJourney";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { AppContext } from "./context/AppContext.js";
 import { useLocal } from "./hooks/useLocal.js";
 import { Header } from "./components/layout/Header.jsx";
@@ -22,12 +22,13 @@ export function App() {
   const [light, setLight] = useLocal("atlasLight", 0),
     [saved, setSaved] = useLocal("atlasSaved", []),
     [done, setDone] = useLocal("atlas-complete", []);
+  const [recent, setRecent] = useLocal("atlas-history", []);
   const journey = useJourney(done);
-  const [{ page, id, query }, setRoute] = useState(route);
+  const [{ page, id, query, version = 0 }, setRoute] = useState(route);
   useEffect(() => {
     function navigate() {
-      setRoute(route());
-      window.scrollTo(0, 0);
+      const nextRoute = route();
+      setRoute((prev) => ({ ...nextRoute, version: (prev.version || 0) + 1 }));
     }
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
@@ -37,11 +38,51 @@ export function App() {
   }, [light]);
   const article = page === "article" && db.find((a) => a.id === id),
     task = page === "task" && findTask(id);
+  useLayoutEffect(() => {
+    history.scrollRestoration = "manual";
+    const state = history.state;
+    window.scrollTo({ top: state?.y || 0, behavior: "instant" });
+    if (state?.focus)
+      document
+        .querySelector('[data-card="' + CSS.escape(state.focus) + '"]')
+        ?.focus({ preventScroll: true });
+    function save(e) {
+      const focus = e.target.closest?.("[data-card]")?.dataset.card;
+      if (!e.target.closest?.("a[href]")) return;
+      const rails = Object.fromEntries(
+        [...document.querySelectorAll(".rail")].map((el) => [
+          el.getAttribute("aria-label"),
+          el.querySelector(".strip").scrollLeft,
+        ]),
+      );
+      history.replaceState({ ...history.state, y: scrollY, focus, rails }, "");
+    }
+    document.addEventListener("click", save, true);
+    return () => document.removeEventListener("click", save, true);
+  }, [page, id, query, version]);
+  useEffect(() => {
+    if (article)
+      setRecent((prev) =>
+        [article.id, ...prev.filter((k) => k !== article.id)].slice(0, 24),
+      );
+  }, [article]);
+  useEffect(() => {
+    if (!page || page === "saved") return;
+    function shortcut(e) {
+      if (e.target.closest("input,textarea,select,[contenteditable]")) return;
+      if (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.code === "KeyK")) {
+        e.preventDefault();
+        location.hash = "#/?focus=1";
+      }
+    }
+    document.addEventListener("keydown", shortcut);
+    return () => document.removeEventListener("keydown", shortcut);
+  }, [page]);
   const title =
     article?.n ||
     task?.title ||
     {
-      combinations: "Комбинации CSS",
+      combinations: "Примеры CSS",
       learn: "Обучение",
       play: "Песочница",
       practice: "Практика",
@@ -55,10 +96,10 @@ export function App() {
   let content;
   if (page === "" || page === "saved")
     content = (
-      <Catalog key={page + query} query={query} favorites={page === "saved"} />
+      <Catalog key={version} query={query} favorites={page === "saved"} />
     );
   else if (article?.type === "properties")
-    content = <Property a={article} query={query} key={id + query} />;
+    content = <Property a={article} query={query} key={version} />;
   else if (article) content = <Article key={id} a={article} />;
   else if (task?.options) content = <Quiz key={id} task={task} />;
   else if (task)
@@ -68,7 +109,7 @@ export function App() {
   else if (page === "practice") content = <Practice />;
   else if (page === "learn") content = <Learn />;
   else if (page === "awards") content = <Awards />;
-  else if (page === "play") content = <Sandbox query={query} />;
+  else if (page === "play") content = <Sandbox key={query} query={query} />;
   else if (page === "combinations") content = <Combinations key={id} id={id} />;
   else
     content = (
@@ -81,7 +122,17 @@ export function App() {
     );
   return (
     <AppContext.Provider
-      value={{ light, setLight, saved, setSaved, done, setDone, journey }}
+      value={{
+        recent,
+        setRecent,
+        light,
+        setLight,
+        saved,
+        setSaved,
+        done,
+        setDone,
+        journey,
+      }}
     >
       <Header page={page} />
       <main className="wrap">{content}</main>

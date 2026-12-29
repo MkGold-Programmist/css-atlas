@@ -1,3 +1,4 @@
+import { guide } from "../../data/guide";
 import { UnsupportedExample } from "./UnsupportedExample";
 import { describe } from "../../data/lessonHelp";
 import { Range } from "../editor/Range";
@@ -93,7 +94,9 @@ function MeasuredExample({ lesson, before }) {
       );
     }
     measureStyle();
-    doc.defaultView.addEventListener("resize", measureStyle);
+    const win = doc.defaultView;
+    win.addEventListener("resize", measureStyle);
+    return () => win.removeEventListener("resize", measureStyle);
   }
   return (
     <>
@@ -108,6 +111,12 @@ function MeasuredExample({ lesson, before }) {
         <button className="chip" onClick={transition}>
           Запустить переход
         </button>
+      )}
+      {result.includes("совпадает с базой") && (
+        <small className="dim">
+          В этом состоянии браузер уже вычисляет такое же значение. Выберите
+          другой вариант для сравнения.
+        </small>
       )}
       {result && (
         <div className="measurement">
@@ -135,12 +144,20 @@ export function ValuePicker({ a, initial }) {
     const container = list.current;
     const selected = container.querySelector('[aria-pressed="true"]');
     if (!selected) return;
+    if (container.scrollWidth > container.clientWidth) {
+      const x =
+        selected.getBoundingClientRect().left -
+        container.getBoundingClientRect().left;
+      if (x < 0 || x + selected.offsetWidth > container.clientWidth)
+        container.scrollLeft += x;
+    }
     const top =
       selected.getBoundingClientRect().top -
       container.getBoundingClientRect().top;
     if (top < 0 || top + selected.offsetHeight > container.clientHeight)
       container.scrollTop += top;
   }, [value, q]);
+  const [sceneWidth, setSceneWidth] = useState(220);
   const [edits, adjust] = useState({});
   const lesson = value && buildLesson(a, value);
   const controls = lesson?.supported
@@ -151,6 +168,10 @@ export function ValuePicker({ a, initial }) {
   const example = lesson && {
     ...lesson,
     primary: { ...lesson.primary, val: current },
+    base:
+      a.n === "text-overflow"
+        ? lesson.base + " .box{width:" + sceneWidth + "px;max-width:100%}"
+        : lesson.base,
   };
   const studio = [
     "background",
@@ -168,7 +189,7 @@ export function ValuePicker({ a, initial }) {
     choose(v);
     resetNumbers();
     history.replaceState(
-      null,
+      history.state,
       "",
       location.hash.split("?")[0] + "?preview=" + encodeURIComponent(v),
     );
@@ -238,6 +259,16 @@ export function ValuePicker({ a, initial }) {
           <p aria-live="polite">
             {edited ? describe(a, current) : lesson.primary.help}
           </p>
+          {a.n === "text-overflow" && (
+            <Range
+              label="Ширина строки"
+              min={120}
+              max={420}
+              value={sceneWidth}
+              unit="px"
+              onChange={setSceneWidth}
+            />
+          )}
           {controls.length > 0 && (
             <div className="ranges adjust">
               {controls.map(({ index, ...field }) => (
@@ -284,6 +315,22 @@ export function ValuePicker({ a, initial }) {
           ) : (
             <UnsupportedExample lesson={lesson} />
           )}
+          <details className="field-guide">
+            <summary>Когда применять и что проверить</summary>
+            <p>{guide[a.n] || guide[a.cat] || guide["Другое"]}</p>
+            {lesson.active.map(({ key, val, help }) => (
+              <p key={key}>
+                <code>
+                  {key}: {val}
+                </code>{" "}
+                — {help}
+              </p>
+            ))}
+            <p>
+              Выберите «Без свойства» и сравните результат. Если разницы нет,
+              проверьте начальное значение, наследование и размер контейнера.
+            </p>
+          </details>
           <div className="row experiment-foot">
             <a
               className="btn primary"
@@ -316,7 +363,7 @@ export function ValuePicker({ a, initial }) {
               </summary>
               <pre>{codeFor(example, lesson.active)}</pre>
               <small>Базовые стили CSS</small>
-              <pre>{lesson.base}</pre>
+              <pre>{example.base}</pre>
               <small>Разметка HTML</small>
               <pre>{lesson.html}</pre>
             </details>

@@ -22,8 +22,18 @@ export function Playground({
   ];
   const [files, set] = useLocal("atlas-file-" + storageKey, initial),
     [tab, pick] = useState(0);
+  const [full, expand] = useState(false),
+    [mobile, resize] = useState(false),
+    [paused, pause] = useState(false),
+    [restart, replay] = useState(0),
+    [before, compare] = useState(false);
   return (
-    <div className="lab">
+    <div
+      className={"lab immersive" + (full ? " expanded" : "")}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") expand(false);
+      }}
+    >
       <section className="panel">
         <div className="paneltop">
           {["CSS", "HTML", "База"].map((name, i) => (
@@ -57,8 +67,40 @@ export function Playground({
         <div className="paneltop">
           <Eye />
           Результат
+          <span className="grow" />
+          <button onClick={() => expand(!full)}>
+            {full ? "Свернуть" : "На весь экран"}
+          </button>
         </div>
-        <Preview html={files[1]} baseStyle={files[2]} style={files[0]} />
+        <div style={{ maxWidth: mobile ? 360 : "100%", margin: "auto" }}>
+          <Preview
+            validate
+            paused={paused}
+            restart={restart}
+            html={files[1]}
+            baseStyle={files[2]}
+            style={before ? "" : files[0]}
+          />
+        </div>
+        <div className="paneltop">
+          <button aria-pressed={before} onClick={() => compare(!before)}>
+            {before ? "После" : "До"}
+          </button>
+          <button onClick={() => resize(!mobile)}>
+            {mobile ? "Вся ширина" : "360 px"}
+          </button>
+          <button onClick={() => pause(!paused)}>
+            {paused ? "Продолжить" : "Пауза"}
+          </button>
+          <button
+            onClick={() => {
+              pause(false);
+              replay(restart + 1);
+            }}
+          >
+            Повторить
+          </button>
+        </div>
       </section>
     </div>
   );

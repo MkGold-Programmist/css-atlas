@@ -18,7 +18,7 @@ import { Preview } from "../components/editor/Preview.jsx";
 import { Code } from "../components/editor/Editor.jsx";
 import { Copy } from "../components/editor/Copy.jsx";
 import { byName } from "../data/catalog.js";
-import { foundation, scene, tasks } from "../data/tasks.js";
+import { foundation, scene, tasks, tracks } from "../data/tasks.js";
 import { medals } from "../data/achievements.js";
 import { articleURL } from "../utils/routes.js";
 import { verify } from "../utils/check.js";
@@ -40,12 +40,16 @@ export function Challenge({ task: t, dailyMode }) {
     finished = done.includes(t.id),
     baseCSS = (t.base || foundation) + "\n" + (t.extra || ""),
     html = t.html || scene;
-  const next = t.lessonStep
-    ? t.continuation
-    : journey.route.includes(t)
-      ? journey.route.find((v) => v !== t && !done.includes(v.id))
-      : tasks.find((v, i) => i > tasks.indexOf(t) && !done.includes(v.id)) ||
-        tasks.find((v) => !done.includes(v.id) && v !== t);
+  const next =
+    t.track != null
+      ? (tracks[t.track].units[t.step + 1] ?? tracks[t.track + 1]?.units[0])
+      : t.lessonStep
+        ? t.continuation
+        : journey.route.includes(t)
+          ? journey.route.find((v) => v !== t && !done.includes(v.id))
+          : tasks.find(
+              (v, i) => i > tasks.indexOf(t) && !done.includes(v.id),
+            ) || tasks.find((v) => !done.includes(v.id) && v !== t);
   const articles = t.topics.map(byName).filter(Boolean);
   const update = (text) => {
     setDraft(text);
@@ -136,6 +140,12 @@ export function Challenge({ task: t, dailyMode }) {
         ))}
       </div>
       {hint && <p className="notice">{t.hint}</p>}
+      {t.step === 0 && (
+        <details open>
+          <summary>Повторите код в редакторе</summary>
+          <pre>{t.solution}</pre>
+        </details>
+      )}
       <div className="lab">
         <section className="panel">
           <div className="paneltop">
@@ -187,6 +197,7 @@ export function Challenge({ task: t, dailyMode }) {
             </button>
           </div>
           <Preview
+            validate
             html={html}
             style={showGoal ? t.solution : draft}
             baseStyle={baseCSS}

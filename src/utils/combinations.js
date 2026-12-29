@@ -12,6 +12,14 @@ export const stageStyle = `body {
 export function defaults(recipe) {
   return Object.fromEntries([
     ["tone", recipe.color],
+    ...(recipe.en
+      ? Object.entries({
+          direction: "normal",
+          ease: "ease-in-out",
+          repeat: "infinite",
+          trigger: "",
+        })
+      : []),
     ...Object.entries(recipe.controls).map(([id, c]) => [id, c.initial]),
   ]);
 }
@@ -26,15 +34,17 @@ export function renderRecipe(recipe, values = defaults(recipe)) {
     .join("\n");
   return {
     html: recipe.html.replace(/{{(\w+)}}/g, (_, id) => tokens[id]),
-    css: recipe.css.replace("{", "{\n" + variables + "\n"),
+    css: recipe.css
+      .replace(/{{(\w+)}}/g, (_, id) => values[id])
+      .replace("{", "{\n" + variables + "\n"),
   };
 }
-export function downloadExample({ html, css }, name) {
+export function downloadExample({ html, css }, name, scene = stageStyle) {
   const source =
     '<!doctype html>\n<html lang="ru">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>CSS Atlas · ' +
     name +
     "</title>\n<style>\n" +
-    stageStyle +
+    scene +
     "\n" +
     css +
     "\n</style>\n<body>\n" +

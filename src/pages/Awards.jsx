@@ -7,6 +7,7 @@ import {
   Gem,
   Compass,
   Boxes,
+  Footprints,
 } from "lucide-react";
 import { useApp } from "../context/AppContext.js";
 import { Progress } from "../components/common/Controls.jsx";
@@ -14,7 +15,17 @@ import { TaskLine } from "../components/common/TaskLine.jsx";
 import { achievements, medals } from "../data/achievements.js";
 import { findTask } from "../utils/exercises.js";
 
-const symbols = [Rocket, Zap, Gem, Compass, Palette, Boxes, Crown, Trophy];
+const symbols = [
+  Footprints,
+  Rocket,
+  Zap,
+  Gem,
+  Compass,
+  Palette,
+  Boxes,
+  Crown,
+  Trophy,
+];
 export function Awards() {
   const { done, journey } = useApp();
   const recent = done.slice(-5).reverse().map(findTask).filter(Boolean);
@@ -41,7 +52,7 @@ export function Awards() {
       </div>
       <div className="awards">
         {achievements.map(([name, desc, count, max], i) => {
-          let Icon = symbols[i],
+          let Icon = symbols[i] ?? Trophy,
             n = Math.min(count(done), max);
           return (
             <section

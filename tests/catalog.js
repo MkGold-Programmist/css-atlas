@@ -1,3 +1,7 @@
+import { sample } from "../src/utils/samples.js";
+import { specialNote } from "../src/utils/moreSamples.js";
+import { group } from "../src/data/browse.js";
+import { cssIssue } from "../src/utils/cssIssue.js";
 import { combinations } from "../src/data/combinations.js";
 import {
   renderRecipe,
@@ -27,6 +31,8 @@ export async function checkCatalog({ exercises = true } = {}) {
     generic = {},
     results = {
       properties: 0,
+      articles: 0,
+      contextual: 0,
       recipes: 0,
       controls: 0,
       live: 0,
@@ -44,6 +50,24 @@ export async function checkCatalog({ exercises = true } = {}) {
     if (failed.length) errors.push([t.id, failed.map((r) => r.key).join()]);
   }
   try {
+    for (const a of db.filter((a) => a.type !== "properties")) {
+      if (!group(a)) errors.push([a.id, "missing group"]);
+      const [html, css] = sample(a);
+      if (!css) {
+        results.contextual++;
+        if (!specialNote(a)) errors.push([a.id, "missing support note"]);
+        continue;
+      }
+      results.articles++;
+      d.body.innerHTML = html;
+      rule.textContent = css;
+      if (
+        !d.body.firstElementChild ||
+        !rule.sheet.cssRules.length ||
+        cssIssue(css)
+      )
+        errors.push([a.id, cssIssue(css) || "empty sample"]);
+    }
     for (const recipe of combinations) {
       for (const edge of ["min", "initial", "max"]) {
         const values = defaults(recipe);
@@ -55,6 +79,10 @@ export async function checkCatalog({ exercises = true } = {}) {
         rule.textContent = css;
         if (
           !d.body.firstElementChild?.getBoundingClientRect().width ||
+          cssIssue(css) ||
+          (recipe.en &&
+            !d.getAnimations().length &&
+            !matchMedia("(prefers-reduced-motion: reduce)").matches) ||
           !rule.sheet.cssRules.length ||
           /undefined|NaN|{{/.test(css + html)
         )
@@ -62,7 +90,11 @@ export async function checkCatalog({ exercises = true } = {}) {
         results.recipes++;
       }
     }
-    for (const t of tasks) check(t);
+    for (const t of tasks) {
+      check(t);
+      if (cssIssue(t.solution) || verify(t, t.starter).every((r) => r.ok))
+        errors.push([t.id, "invalid exercise"]);
+    }
     for (const a of db.filter((a) => a.type === "properties")) {
       results.properties++;
       if (exercises && results.properties % 4 === 0)
@@ -123,6 +155,8 @@ export async function checkCatalog({ exercises = true } = {}) {
               style.fontSize,
             ].join("|");
           }
+          if (cssIssue(codeFor(l, l.active)) || cssIssue(l.base))
+            throw Error("editor rejects example");
           const before = read(true),
             after = read(false);
           if (before === after) (same[a.n] ??= []).push(v);

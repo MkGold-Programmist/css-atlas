@@ -413,5 +413,261 @@ adaptive(
   "",
   [240, 360, 499, 500, 720, 960],
 );
+// Each track starts from an example, then asks for a repair and an independent build.
+export const tracks = [
+  [
+    "Основы",
+    0,
+    "padding",
+    "Внутренние отступы отделяют содержимое от границы. Внешние сдвигают весь блок.",
+    [
+      [
+        "Дайте буквам место",
+        "Установите внутренний отступ 24px со всех сторон.",
+        "Одно значение padding действует на все стороны.",
+        { padding: "24px" },
+      ],
+      [
+        "Верните ширину",
+        "При ширине 220px отступы раздвигают блок. Включите их в общую ширину.",
+        "Сравните content-box и border-box.",
+        { width: "220px", "box-sizing": "border-box" },
+        "width:220px;box-sizing:content-box",
+      ],
+      [
+        "Бирка",
+        "Соберите блок шириной 210px с отступами 12px по вертикали и 20px по горизонтали.",
+        "В паре значений padding сначала идёт вертикаль.",
+        { width: "210px", padding: "12px 20px" },
+      ],
+    ],
+  ],
+  [
+    "Текст",
+    0,
+    "text-overflow",
+    "Проверьте не только шрифт, но и поведение длинного имени в тесной строке.",
+    [
+      [
+        "Заголовок",
+        "Задайте размер текста 24px и насыщенность 700.",
+        "Используйте font-size и font-weight.",
+        { "font-size": "24px", "font-weight": "700" },
+      ],
+      [
+        "Верните пробелы",
+        "Текст слипся. Уберите отрицательное расстояние между буквами и задайте 2px.",
+        "Измените letter-spacing.",
+        { "letter-spacing": "2px" },
+        "letter-spacing:-3px",
+      ],
+      [
+        "Имя файла",
+        "В блоке шириной 180px оставьте одну строку и покажите многоточие в конце. Скройте лишнее.",
+        "Вместе работают overflow, white-space и text-overflow.",
+        {
+          width: "180px",
+          overflow: "hidden",
+          "white-space": "nowrap",
+          "text-overflow": "ellipsis",
+        },
+      ],
+    ],
+  ],
+  [
+    "Оформление",
+    1,
+    "border-radius",
+    "Скругление меняет контур, тень добавляет глубину, не увеличивая ширину.",
+    [
+      [
+        "Плавный край",
+        "Скруглите углы на 20px.",
+        "Все четыре угла задаются через border-radius.",
+        { "border-radius": "20px" },
+      ],
+      [
+        "Проявите рамку",
+        "Сохраните ширину 3px и цвет #663399. Сделайте рамку сплошной.",
+        "Без стиля граница не рисуется.",
+        { border: "3px solid #663399" },
+        "border:3px none #663399",
+      ],
+      [
+        "Объём",
+        "Скруглите углы на 18px. Добавьте тень без сдвига по X, вниз на 8px, с размытием 16px цвета #604090.",
+        "В box-shadow сначала запишите два смещения.",
+        { "border-radius": "18px", "box-shadow": "0 8px 16px #604090" },
+      ],
+    ],
+  ],
+  [
+    "Позиционирование",
+    1,
+    "position",
+    "Относительное позиционирование сохраняет место блока. Абсолютное выводит его из потока.",
+    [
+      [
+        "Сдвиг вниз",
+        "Задайте относительную позицию и сместите блок на 18px вниз через top.",
+        "Для position используйте relative.",
+        { position: "relative", top: "18px" },
+      ],
+      [
+        "Оживите left",
+        "Сдвиньте блок от исходного места на 14px вправо. Сохраните left.",
+        "При static смещения не действуют.",
+        { position: "relative", left: "14px" },
+        "position:static;left:14px",
+      ],
+      [
+        "Угол окна",
+        "Закрепите блок относительно окна в 12px от правого и 20px от нижнего края.",
+        "Понадобятся fixed, right и bottom.",
+        { position: "fixed", right: "12px", bottom: "20px" },
+      ],
+    ],
+  ],
+  [
+    "Flexbox",
+    1,
+    "justify-content",
+    "По умолчанию главная ось идёт вдоль строки. justify-content распределяет свободное место.",
+    [
+      [
+        "Центр ряда",
+        "Включите Flexbox и поставьте элементы по центру главной оси.",
+        "Добавьте justify-content к display: flex.",
+        { display: "flex", "justify-content": "center" },
+      ],
+      [
+        "Освободите место",
+        "Прижмите элементы вправо через flex-end. Замените ширину по содержимому на 90%.",
+        "При max-content для выравнивания не остаётся места.",
+        { display: "flex", width: "90%", "justify-content": "flex-end" },
+        "display:flex;width:max-content;justify-content:flex-end",
+      ],
+      [
+        "Панель действий",
+        "Разнесите крайние элементы по краям ряда Flexbox, по вертикали выровняйте все по центру.",
+        "Сравните space-between и space-around.",
+        {
+          display: "flex",
+          "justify-content": "space-between",
+          "align-items": "center",
+        },
+      ],
+    ],
+  ],
+  [
+    "Grid",
+    2,
+    "grid-template-columns",
+    "Доли fr делят свободное место после вычета зазоров.",
+    [
+      [
+        "Две дорожки",
+        "Создайте сетку из двух равных колонок по 1fr.",
+        "Назначьте display: grid и задайте шаблон колонок.",
+        { display: "grid", "grid-template-columns": "1fr 1fr" },
+      ],
+      [
+        "Лишняя ширина",
+        "Исправьте переполнение. Оставьте зазор 16px, ширину колонок задайте в равных долях.",
+        "Две половины по 50% не учитывают зазор.",
+        { display: "grid", gap: "16px", "grid-template-columns": "1fr 1fr" },
+        "display:grid;grid-template-columns:50% 50%;gap:16px",
+      ],
+      [
+        "Витрина",
+        "Сделайте сетку из трёх колонок в пропорции 1 к 2 к 1 с зазором 8px.",
+        "Для средней колонки возьмите 2fr.",
+        { display: "grid", "grid-template-columns": "1fr 2fr 1fr", gap: "8px" },
+      ],
+    ],
+  ],
+  [
+    "Адаптивность",
+    2,
+    "clamp()",
+    "Ограничьте размеры снизу и сверху и проверьте поведение между границами.",
+    [
+      [
+        "Резиновая ширина",
+        "Дайте блоку ширину 75% от родителя.",
+        "Процент зависит от ширины контейнера.",
+        { width: "75%" },
+      ],
+      [
+        "Ограничьте рост",
+        "Сохраните ширину 90% и ограничьте её сверху 320px.",
+        "Замените min-width на max-width.",
+        { width: "90%", "max-width": "320px", "min-width": "0px" },
+        "width:90%;min-width:320px",
+      ],
+      [
+        "Гибкая подпись",
+        "Задайте размер текста 5vw в пределах от 14px до 28px.",
+        "Используйте clamp с тремя аргументами.",
+        { "font-size": "clamp(14px,5vw,28px)" },
+      ],
+    ],
+  ],
+  [
+    "Анимации",
+    2,
+    "animation",
+    "Ключевые кадры определяют движение, а свойства animation задают время и повторы.",
+    [
+      [
+        "Поворот",
+        "Поверните карточку на 8 градусов по часовой стрелке.",
+        "Используйте transform с rotate и единицей deg.",
+        { transform: "rotate(8deg)" },
+      ],
+      [
+        "Запустите движение",
+        "Для готовых кадров drift сохраните бесконечное повторение и задайте длительность 2s.",
+        "При нулевой длительности кадры не видны.",
+        {
+          "animation-name": "drift",
+          "animation-duration": "2s",
+          "animation-iteration-count": "infinite",
+        },
+        "animation:drift 0s infinite",
+      ],
+      [
+        "Маятник",
+        "Запустите drift на 1.5s с равномерной скоростью, бесконечным повтором и чередованием направлений.",
+        "Используйте linear и alternate.",
+        {
+          "animation-name": "drift",
+          "animation-duration": "1.5s",
+          "animation-iteration-count": "infinite",
+          "animation-timing-function": "linear",
+          "animation-direction": "alternate",
+        },
+      ],
+    ],
+  ],
+].map(([name, tier, topic, description, steps], i) => {
+  const units = steps.map(([title, brief, hint, style, broken], j) => {
+    const id = "path-" + i + "-" + j;
+    const options = { track: i, step: j, topics: [topic] };
+    if (i === 1)
+      options.html = '<div class="box">Закат-на-берегу-тихого-озера.png</div>';
+    if (i === 6) options.widths = [240, 410, 780];
+    if (i === 7)
+      options.extra =
+        "@keyframes drift{from{transform:translateX(-15px)}to{transform:translateX(15px)}}";
+    box(id, tier, title, brief, hint, style, options);
+    const task = tasks.at(-1);
+    if (j === 0) task.starter = "/* Повторите пример */\n.box {\n  \n}";
+    if (broken)
+      task.starter = ".box {\n  " + broken.split(";").join(";\n  ") + ";\n}";
+    return task;
+  });
+  return { name, topic, description, units };
+});
 export { tasks };
 export const related = (a) => tasks.filter((t) => t.topics.includes(a.n));

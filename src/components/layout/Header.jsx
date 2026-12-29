@@ -23,7 +23,7 @@ export function Header({ page }) {
         <nav>
           {[
             ["", "Каталог", Layers],
-            ["combinations", "Комбинации", Blend],
+            ["combinations", "Примеры", Blend],
             ["practice", "Практика", Target],
             ["learn", "Обучение", GraduationCap],
             ["play", "Песочница", CodeXml],
