@@ -13,16 +13,65 @@ const Property = lazy(() =>
     default: Property,
   })),
 );
-import { Article } from "./pages/Article.jsx";
-import { Learn } from "./pages/Learn.jsx";
-import { Practice } from "./pages/Practice.jsx";
+const Article = lazy(() =>
+  import("./pages/Article.jsx").then(({ Article }) => ({ default: Article })),
+);
+import { tagByName } from "./data/htmlTags.js";
+import { topics } from "./data/topics.js";
+import { useWords, wordXP } from "./hooks/useWords.js";
+const Palette = lazy(() =>
+  import("./components/layout/Palette.jsx").then(({ Palette }) => ({
+    default: Palette,
+  })),
+);
+const Html = lazy(() =>
+  import("./pages/Html.jsx").then(({ Html }) => ({ default: Html })),
+);
+const Tag = lazy(() =>
+  import("./pages/Tag.jsx").then(({ Tag }) => ({ default: Tag })),
+);
+const HtmlTask = lazy(() =>
+  import("./pages/HtmlTask.jsx").then(({ HtmlTask }) => ({
+    default: HtmlTask,
+  })),
+);
+const Trainer = lazy(() =>
+  import("./pages/Trainer.jsx").then(({ Trainer }) => ({ default: Trainer })),
+);
+const Birth = lazy(() =>
+  import("./pages/Birth.jsx").then(({ Birth }) => ({ default: Birth })),
+);
+const Topics = lazy(() =>
+  import("./pages/Topics.jsx").then(({ Topics }) => ({ default: Topics })),
+);
+const Topic = lazy(() =>
+  import("./pages/Topics.jsx").then(({ Topic }) => ({ default: Topic })),
+);
+const Learn = lazy(() =>
+  import("./pages/Learn.jsx").then(({ Learn }) => ({ default: Learn })),
+);
+const Practice = lazy(() =>
+  import("./pages/Practice.jsx").then(({ Practice }) => ({
+    default: Practice,
+  })),
+);
 const Awards = lazy(() =>
   import("./pages/Awards.jsx").then(({ Awards }) => ({ default: Awards })),
 );
-import { Challenge } from "./pages/Challenge.jsx";
+const Challenge = lazy(() =>
+  import("./pages/Challenge.jsx").then(({ Challenge }) => ({
+    default: Challenge,
+  })),
+);
 import { Quiz } from "./pages/Quiz.jsx";
-import { Sandbox } from "./pages/Sandbox.jsx";
-import { Combinations } from "./pages/Combinations.jsx";
+const Sandbox = lazy(() =>
+  import("./pages/Sandbox.jsx").then(({ Sandbox }) => ({ default: Sandbox })),
+);
+const Combinations = lazy(() =>
+  import("./pages/Combinations.jsx").then(({ Combinations }) => ({
+    default: Combinations,
+  })),
+);
 
 export function App() {
   const [theme, setTheme] = useLocal(
@@ -39,7 +88,10 @@ export function App() {
     [saved, setSaved] = useLocal("atlasSaved", []),
     [done, setDone] = useLocal("atlas-complete", []);
   const [recent, setRecent] = useLocal("atlas-history", []);
-  const journey = useJourney(done);
+  const words = useWords();
+  const base = useJourney(done);
+  const journey = { ...base, xp: base.xp + words.count * wordXP };
+  const [finder, openFinder] = useState(false);
   const [{ page, id, query, version = 0 }, setRoute] = useState(route);
   useEffect(() => {
     function navigate() {
@@ -54,7 +106,9 @@ export function App() {
     document.documentElement.dataset.theme = theme;
   }, [light, theme]);
   const article = page === "article" && db.find((a) => a.id === id),
-    task = page === "task" && findTask(id);
+    task = page === "task" && findTask(id),
+    tag = page === "tag" && tagByName(id),
+    topic = page === "topic" && topics.find((t) => t.id === id);
   const lab = new URLSearchParams(query).get("lab");
   const boundTask =
     task?.lessonLink && lab
@@ -94,10 +148,15 @@ export function App() {
   useEffect(() => {
     if (!page || page === "saved") return;
     function shortcut(e) {
-      if (e.target.closest("input,textarea,select,[contenteditable]")) return;
-      if (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.code === "KeyK")) {
+      const typing = e.target.closest(
+        "input,textarea,select,[contenteditable]",
+      );
+      if (
+        (e.key === "/" && !typing) ||
+        ((e.ctrlKey || e.metaKey) && e.code === "KeyK")
+      ) {
         e.preventDefault();
-        location.hash = "#/?focus=1";
+        openFinder(true);
       }
     }
     document.addEventListener("keydown", shortcut);
@@ -106,15 +165,21 @@ export function App() {
   const title =
     article?.n ||
     task?.title ||
+    (tag && "<" + tag.n + ">") ||
+    topic?.title ||
     {
       combinations: "Примеры CSS",
       learn: "Обучение",
       play: "Песочница",
+      html: "Все теги HTML",
+      trainer: "Тренажёр",
+      topics: "Темы",
+      birth: "Рождение страницы",
       practice: "Практика",
       saved: "Избранное",
       awards: "Достижения",
     }[page] ||
-    "Справочник CSS";
+    "Справочник HTML и CSS";
   useEffect(() => {
     document.title = title + " · CSS Atlas";
   }, [title]);
@@ -126,6 +191,14 @@ export function App() {
   else if (article?.type === "properties")
     content = <Property a={article} query={query} key={version} />;
   else if (article) content = <Article key={id} a={article} />;
+  else if (tag) content = <Tag key={id} t={tag} />;
+  else if (topic) content = <Topic key={id} t={topic} />;
+  else if (page === "html") content = <Html key={version} query={query} />;
+  else if (page === "topics") content = <Topics />;
+  else if (page === "birth") content = <Birth />;
+  else if (page === "trainer")
+    content = <Trainer key={version} query={query} />;
+  else if (task?.kind === "html") content = <HtmlTask key={id} task={task} />;
   else if (task?.options) content = <Quiz key={id} task={boundTask} />;
   else if (task)
     content = (
@@ -135,7 +208,8 @@ export function App() {
         dailyMode={query === "daily=1"}
       />
     );
-  else if (page === "practice") content = <Practice />;
+  else if (page === "practice")
+    content = <Practice key={query} query={query} />;
   else if (page === "learn") content = <Learn />;
   else if (page === "awards") content = <Awards />;
   else if (page === "play") content = <Sandbox key={query} query={query} />;
@@ -162,11 +236,17 @@ export function App() {
         done,
         setDone,
         journey,
+        words,
       }}
     >
-      <Header page={page} />
+      <Header page={page} onSearch={() => openFinder(true)} />
+      {finder && (
+        <Suspense fallback={null}>
+          <Palette close={() => openFinder(false)} />
+        </Suspense>
+      )}
       <main className="wrap">
-        <Suspense fallback={<p role="status">Открываем урок…</p>}>
+        <Suspense fallback={<p role="status">Открываем…</p>}>
           {content}
         </Suspense>
       </main>

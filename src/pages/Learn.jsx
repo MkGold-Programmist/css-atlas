@@ -1,4 +1,6 @@
 import { useApp } from "../context/AppContext";
+import { TopicList } from "./Topics.jsx";
+import { currentTags } from "../data/htmlTags.js";
 import { goals } from "../hooks/useJourney";
 import { Progress } from "../components/common/Controls";
 import { Daily } from "../components/common/Daily";
@@ -14,14 +16,46 @@ import { articleURL } from "../utils/routes.js";
 export function Learn() {
   const {
     done,
+    words,
     journey: { goal, setGoal, start, setStart, route, next },
   } = useApp();
   const count = route.filter((t) => done.includes(t.id)).length;
   return (
     <div className="page">
       <h1>
-        Обучение <em>CSS</em>
+        Обучение <em>с нуля</em>
       </h1>
+      <p className="lead">
+        Идите сверху вниз или выберите нужное. Начните с «Рождения страницы»,
+        это две минуты.
+      </p>
+      <div className="start-path">
+        <a href="#/birth">
+          <strong>Рождение страницы</strong>
+          <span>Как текст превращается в сайт за девять шагов</span>
+          <ArrowRight />
+        </a>
+        <a href="#/html">
+          <strong>Теги HTML</strong>
+          <span>
+            Выучено {currentTags.filter((t) => words.learned(t.id)).length} из{" "}
+            {currentTags.length}
+          </span>
+          <ArrowRight />
+        </a>
+        <a href="#/trainer">
+          <strong>Тренажёр памяти</strong>
+          <span>
+            {words.due
+              ? "Пора повторить: " + words.due
+              : "Десять слов за подход"}
+          </span>
+          <ArrowRight />
+        </a>
+      </div>
+      <h2>Темы простыми словами</h2>
+      <TopicList />
+      <h2>Маршрут по CSS</h2>
       <section className="panel path-card">
         <div>
           <div className="kicker">

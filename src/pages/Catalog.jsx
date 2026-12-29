@@ -36,9 +36,11 @@ const icons = {
   atRules: AtSign,
   units: Ruler,
 };
+import { currentTags, tagByName, tagURL } from "../data/htmlTags.js";
+import { matchTags } from "../utils/matchTags.js";
 import { Library } from "../components/lessons/Library";
 export function Catalog({ favorites, query }) {
-  const { recent, setRecent, saved, journey } = useApp(),
+  const { recent, setRecent, saved, journey, words } = useApp(),
     input = useRef(null);
   const [view, setView] = useLocal(
     "atlas-layout",
@@ -89,6 +91,10 @@ export function Catalog({ favorites, query }) {
     return () => window.removeEventListener("keydown", key);
   }, []);
   const search = q.trim().toLowerCase();
+  const savedTags = saved
+    .filter((id) => id.startsWith("tag~"))
+    .map((id) => tagByName(id.slice(4)))
+    .filter(Boolean);
   const matches = new Map();
   if (search) {
     for (const a of db) {
@@ -206,6 +212,16 @@ export function Catalog({ favorites, query }) {
     tag: labelFor(a) || types[a.type],
     url: destination(a),
   }));
+  if (search && !favorites)
+    for (const t of matchTags(search).slice(0, search[0] === "<" ? 5 : 2)) {
+      const hit = { label: "<" + t.n + ">", tag: "HTML", url: tagURL(t) };
+      if (
+        t.n === search.replace(/[<>]/g, "") &&
+        !suggestions.some((x) => x.label === search)
+      )
+        suggestions.unshift(hit);
+      else suggestions.push(hit);
+    }
   if (search === "grid")
     suggestions.push({
       label: "CSS Grid",
@@ -230,14 +246,14 @@ export function Catalog({ favorites, query }) {
               "Избранное"
             ) : (
               <>
-                Справочник <em>CSS</em>
+                Справочник <em>HTML и CSS</em>
               </>
             )}
           </h1>
           <p>
             {favorites
               ? "Свойства и примеры, которые вы сохранили."
-              : "Изучайте свойства и значения на живых примерах."}
+              : "Каждый тег и каждое свойство можно сразу попробовать."}
           </p>
           <div className="lookup">
             <label className="search">
@@ -251,7 +267,7 @@ export function Catalog({ favorites, query }) {
                 onFocus={() => show(true)}
                 onBlur={() => show(false)}
                 aria-label="Поиск"
-                placeholder="Найти свойство, значение или селектор"
+                placeholder="Тег, свойство, значение или селектор"
                 value={q}
                 onChange={(e) => find(e.target.value)}
                 onKeyDown={(e) => {
@@ -324,6 +340,45 @@ export function Catalog({ favorites, query }) {
           )}
         </div>
       </section>
+      {favorites && savedTags.length > 0 && (
+        <>
+          <h2 className="saved-title">Теги HTML</h2>
+          <div className="row">
+            {savedTags.map((t) => (
+              <a className="chip" key={t.n} href={tagURL(t)} title={t.desc}>
+                &lt;{t.n}&gt;
+              </a>
+            ))}
+          </div>
+        </>
+      )}
+      {!favorites && (
+        <div className="doors">
+          <a href="#/html">
+            <strong>HTML</strong>
+            <span>
+              {currentTags.filter((t) => words.learned(t.id)).length} из{" "}
+              {currentTags.length} тегов выучено
+            </span>
+          </a>
+          <a href="#/play">
+            <strong>Песочница</strong>
+            <span>Код с подсказками на русском</span>
+          </a>
+          <a href="#/trainer">
+            <strong>Тренажёр</strong>
+            <span>
+              {words.due
+                ? "Пора повторить: " + words.due
+                : "Запомнить как словарь"}
+            </span>
+          </a>
+          <a href="#/birth">
+            <strong>Рождение страницы</strong>
+            <span>От текста к сайту за 9 шагов</span>
+          </a>
+        </div>
+      )}
       {!favorites && (
         <Rail name="Подборки" kind="shelves">
           <button
@@ -495,7 +550,7 @@ export function Catalog({ favorites, query }) {
       </div>
       <div className="more">
         {!rows.length ? (
-          favorites && !saved.length ? (
+          favorites && saved.length === savedTags.length && !q ? (
             <a className="btn" href="#/">
               Добавьте закладки в каталоге
             </a>

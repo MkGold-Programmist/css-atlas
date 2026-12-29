@@ -1,3 +1,4 @@
+import { htmlTasks } from "../data/htmlTasks.js";
 import { dailyTask } from "../data/daily";
 import { findTraining } from "./lesson.js";
 import { tasks } from "../data/tasks.js";
@@ -57,6 +58,7 @@ export const findTask = (id) =>
   (/^day-[0-9]{1,7}$/.test(id) && dailyTask(Number(id.slice(4)))) ||
   (id.startsWith("lesson:") && findTraining(id)) ||
   tasks.find((t) => t.id === id) ||
+  htmlTasks.find((t) => t.id === id) ||
   drill(db.find((a) => "drill-" + a.id === id)) ||
   quiz(db.find((a) => "quiz-" + a.id === id));
 export function quiz(a) {

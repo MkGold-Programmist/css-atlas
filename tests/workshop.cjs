@@ -86,8 +86,11 @@ async function run(engine) {
     await p.locator(".mode-bar").getByText("flex", { exact: true }).click();
     await style("flex-wrap", "wrap-reverse");
     await click("В редактор");
-    await p.waitForSelector(".cm-content");
-    assert.match(await p.locator(".cm-content").textContent(), /wrap-reverse/);
+    await p.waitForSelector('[aria-label="Код CSS"]');
+    assert.match(
+      await p.getByLabel("Код CSS").textContent(),
+      /wrap-reverse/,
+    );
     await p.goBack();
     await style("flex-wrap", "wrap-reverse");
     await go("#/");

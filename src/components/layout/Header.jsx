@@ -12,10 +12,13 @@ import {
   GraduationCap,
   Target,
   Blend,
+  Brain,
+  Search,
+  Tags,
 } from "lucide-react";
 import { useApp } from "../../context/AppContext.js";
 
-export function Header({ page }) {
+export function Header({ page, onSearch }) {
   const { theme, setTheme, journey, saved } = useApp();
   const [open, setOpen] = useState(false),
     menu = useRef(),
@@ -26,6 +29,15 @@ export function Header({ page }) {
     aqua: ["Aqua", Waves],
     strict: ["Строгость", BriefcaseBusiness],
   };
+  const section =
+    {
+      article: "",
+      tag: "html",
+      topic: "learn",
+      topics: "learn",
+      birth: "learn",
+      task: "practice",
+    }[page] ?? page;
   const Icon = themes[theme]?.[1] || Moon;
   useEffect(() => {
     if (!open) return;
@@ -54,22 +66,18 @@ export function Header({ page }) {
         </a>
         <nav>
           {[
-            ["", "Каталог", Layers],
-            ["combinations", "Примеры", Blend],
-            ["practice", "Практика", Target],
+            ["html", "HTML", Tags],
+            ["", "CSS", Layers],
             ["learn", "Обучение", GraduationCap],
+            ["practice", "Практика", Target],
+            ["trainer", "Тренажёр", Brain],
+            ["combinations", "Примеры", Blend],
             ["play", "Песочница", CodeXml],
           ].map(([id, label, Icon]) => (
             <a
-              className={
-                (page === "article"
-                  ? ""
-                  : page === "task"
-                    ? "practice"
-                    : page) === id
-                  ? "active"
-                  : ""
-              }
+              data-page={id || "css"}
+              className={section === id ? "active" : ""}
+              aria-current={section === id ? "page" : undefined}
               href={"#/" + id}
               key={id}
               aria-label={label}
@@ -81,6 +89,15 @@ export function Header({ page }) {
           ))}
         </nav>
         <div className="tools">
+          <button
+            type="button"
+            className="icon"
+            aria-label="Поиск по сайту"
+            title="Поиск · Ctrl K"
+            onClick={onSearch}
+          >
+            <Search />
+          </button>
           <a
             className="xp"
             href="#/awards"

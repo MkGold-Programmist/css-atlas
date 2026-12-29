@@ -7,7 +7,7 @@ const { resolve } = require("node:path");
   try {
     await server.listen();
     const ATLAS_URL = server.resolvedUrls.local[0];
-    for (const suite of ["quests", "lab", "workshop", "special"]) {
+    for (const suite of ["html", "quests", "lab", "workshop", "special"]) {
       await new Promise((done, fail) => {
         const worker = spawn(
           process.execPath,

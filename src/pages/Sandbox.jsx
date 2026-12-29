@@ -1,19 +1,19 @@
 import { Studio } from "../components/editor/Studio";
 import { CodeXml, Palette } from "lucide-react";
-import { Playground } from "../components/editor/Playground.jsx";
+import { Ide } from "../components/editor/Ide.jsx";
 
 export function Sandbox({ query }) {
   const draft = new URLSearchParams(query).get("draft");
   const mode = new URLSearchParams(query).get("mode");
   return (
-    <div className="page">
+    <div className={"page" + (mode ? "" : " ide-page")}>
       <h1>
-        Песочница <em>CSS</em>
+        Песочница <em>{mode ? "CSS" : "HTML и CSS"}</em>
       </h1>
       <p className="lead">
         {mode
           ? "Настройте цвета, свет и форму. Готовый CSS можно скопировать, а карточку — скачать."
-          : "Изменяйте HTML и стили. Черновик автоматически сохраняется в браузере."}
+          : "Начните печатать и выбирайте из подсказок. Значение видно в результате ещё до вставки."}
       </p>
       {draft && (
         <p className="notice">
@@ -40,7 +40,7 @@ export function Sandbox({ query }) {
       {mode ? (
         <Studio focus={mode} />
       ) : (
-        <Playground storageKey={draft || "sandbox"} />
+        <Ide key={draft} storageKey={draft || "sandbox"} />
       )}
     </div>
   );

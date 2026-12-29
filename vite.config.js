@@ -1,6 +1,12 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { copyFileSync } from "node:fs";
+import {
+  copyFileSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { createHash } from "node:crypto";
 export default defineConfig({
   base: "./",
   build: {
@@ -38,6 +44,21 @@ export default defineConfig({
       closeBundle() {
         for (const name of ["article", "saved", "learn", "play"])
           copyFileSync("dist/index.html", "dist/" + name + ".html");
+        // Все части сайта попадают в кеш сразу, поэтому без интернета открывается любая страница.
+        const files = readdirSync("dist/assets").map((f) => "./assets/" + f);
+        const version = createHash("sha1")
+          .update(files.join())
+          .digest("hex")
+          .slice(0, 8);
+        writeFileSync(
+          "dist/sw.js",
+          readFileSync("dist/sw.js", "utf8")
+            .replace(
+              "const FILES = [];",
+              "const FILES = " + JSON.stringify(files) + ";",
+            )
+            .replace("atlas-dev", "atlas-" + version),
+        );
       },
     },
   ],

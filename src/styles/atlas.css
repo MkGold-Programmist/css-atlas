@@ -256,7 +256,7 @@ body:has(.expanded) {
     margin: 14px 0;
     background:
       linear-gradient(90deg, #10102bea, #10102b68),
-      url(/dusk.png) 76% center/cover;
+      url(/dusk.webp) 76% center/cover;
   }
   .hero.dusk > div {
     width: 100%;

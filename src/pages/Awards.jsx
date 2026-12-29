@@ -1,4 +1,5 @@
 import {
+  GraduationCap,
   Trophy,
   Zap,
   Rocket,
@@ -8,8 +9,14 @@ import {
   Compass,
   Boxes,
   Footprints,
+  Tags,
+  LayoutTemplate,
+  Award,
+  Wrench,
+  BookOpen,
 } from "lucide-react";
 import { GameProgress } from "../components/lessons/Arcade";
+import { Backup } from "../components/common/Backup.jsx";
 import { useApp } from "../context/AppContext.js";
 import { Progress } from "../components/common/Controls.jsx";
 import { TaskLine } from "../components/common/TaskLine.jsx";
@@ -26,9 +33,14 @@ const symbols = [
   Boxes,
   Crown,
   Trophy,
+  Tags,
+  LayoutTemplate,
+  Award,
+  Wrench,
+  BookOpen,
 ];
 export function Awards() {
-  const { done, journey } = useApp();
+  const { done, journey, words } = useApp();
   const recent = done.slice(-5).reverse().map(findTask).filter(Boolean);
   return (
     <div className="page">
@@ -51,6 +63,10 @@ export function Awards() {
         Ежедневные бонусы · {journey.days.length} за всё время · Серия в днях ·{" "}
         {journey.streak}
       </div>
+      <a className="row kicker" href="#/trainer">
+        <GraduationCap />
+        Выучено слов · {words.count}
+      </a>
       <GameProgress />
       <div className="awards">
         {achievements.map(([name, desc, count, max], i) => {
@@ -84,9 +100,7 @@ export function Awards() {
           Перейти к задачам
         </a>
       )}
-      <p className="subtle">
-        Прогресс, закладки и черновики хранятся в этом браузере.
-      </p>
+      <Backup />
     </div>
   );
 }

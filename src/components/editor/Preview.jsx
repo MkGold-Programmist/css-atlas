@@ -1,15 +1,37 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { cssIssue } from "../../utils/cssIssue";
+import { resolveAssets } from "../../utils/assets.js";
 import { useApp } from "../../context/AppContext.js";
 
 // The shell is constant. Editable HTML and CSS never enter its source.
 const policy =
-  "default-src 'none';style-src 'unsafe-inline';img-src data: 'self';font-src 'self';base-uri 'none';form-action 'none'";
+  "default-src 'none';style-src 'unsafe-inline';img-src data: 'self';media-src data:;font-src 'self';base-uri 'none';form-action 'none'";
 function shell() {
   const nonce = crypto.getRandomValues(new Uint32Array(4)).join("");
   return `<!doctype html><html lang="ru"><meta http-equiv="Content-Security-Policy" content="${policy};script-src 'nonce-${nonce}'"><style></style><style></style><body><script nonce="${nonce}">
  const [base,css]=document.querySelectorAll('style');
- let last,paused=false;
+ let last,paused=false,timer;
+ // Ссылки и формы остаются внутри примера. Вместо перехода показываем, что произошло бы.
+ function say(text){
+ let box=document.getElementById('atlas-say');
+ if(!box){box=document.createElement('div');box.id='atlas-say';box.style.cssText='all:initial;position:fixed;z-index:2147483647;left:50%;bottom:12px;translate:-50% 0;max-width:90%;background:#241946;color:#fff;font:14px/1.4 Arial;padding:9px 14px;border-radius:10px';document.documentElement.append(box)}
+ box.textContent=text;clearTimeout(timer);timer=setTimeout(()=>box.remove(),2600);
+ }
+ addEventListener('click',event=>{
+ const link=event.target.closest?.('a[href],area[href]');
+ if(!link||event.defaultPrevented)return;
+ event.preventDefault();
+ const href=link.getAttribute('href');
+ if(href==='#'||href==='#top')return scrollTo({top:0,behavior:'smooth'});
+ const goal=href[0]==='#'&&document.getElementById(decodeURIComponent(href.slice(1)));
+ goal?goal.scrollIntoView({behavior:'smooth'}):say('Переход: '+href);
+ });
+ addEventListener('submit',event=>{
+ if((event.submitter?.formMethod||event.target.method)==='dialog')return;
+ event.preventDefault();
+ const sent=[...new FormData(event.target)].map(([k,v])=>k+' = '+(typeof v==='string'?v||'пусто':v.name||'файл не выбран'));
+ say(sent.length?'Отправлено: '+sent.join(', '):'Форма пустая: добавьте полям атрибут name');
+ });
  addEventListener('message',event=>{
  if(event.source!==parent||!event.ports[0])return;
  event.ports[0].onmessage=({data})=>{
@@ -74,7 +96,13 @@ export function Preview({
   });
   useLayoutEffect(() => {
     if (error) return;
-    last.current = { html, style, baseStyle, paused, restart };
+    last.current = {
+      html: resolveAssets(html),
+      style: resolveAssets(style),
+      baseStyle,
+      paused,
+      restart,
+    };
     const id = requestAnimationFrame(update);
     return () => cancelAnimationFrame(id);
   }, [html, style, baseStyle, error, paused, restart]);
@@ -98,7 +126,9 @@ export function Preview({
     <>
       <iframe
         ref={frame}
-        sandbox={inspectLesson ? "allow-same-origin" : "allow-scripts"}
+        sandbox={
+          inspectLesson ? "allow-same-origin" : "allow-scripts allow-forms"
+        }
         onLoad={ready}
         title={title}
         srcDoc={source}

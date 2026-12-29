@@ -4,10 +4,14 @@ import { Trophy, CodeXml, Target } from "lucide-react";
 import { useApp } from "../context/AppContext.js";
 import { Select, Progress } from "../components/common/Controls.jsx";
 import { TaskLine } from "../components/common/TaskLine.jsx";
-import { tasks, tiers } from "../data/tasks.js";
+import { htmlTasks } from "../data/htmlTasks.js";
+import { tasks as cssTasks, tiers } from "../data/tasks.js";
 import { medals } from "../data/achievements.js";
 import { taskURL } from "../utils/routes.js";
-export function Practice() {
+export function Practice({ query = "" }) {
+  const subject =
+    new URLSearchParams(query).get("subject") === "html" ? "html" : "css";
+  const tasks = subject === "html" ? htmlTasks : cssTasks;
   const { done } = useApp();
   const [tier, setTier] = useState(""),
     [status, setStatus] = useState(""),
@@ -25,16 +29,36 @@ export function Practice() {
   );
   return (
     <div className="page">
+      <nav className="subject" aria-label="Предмет">
+        {[
+          ["html", "HTML", htmlTasks],
+          ["css", "CSS", cssTasks],
+        ].map(([id, label, list]) => (
+          <a
+            key={id}
+            href={"#/practice?subject=" + id}
+            aria-current={id === subject ? "page" : undefined}
+          >
+            {label}
+            <small>
+              {list.filter((t) => done.includes(t.id)).length} из {list.length}
+            </small>
+          </a>
+        ))}
+        <a href="#/trainer">
+          Тренажёр памяти<small>слова и теги</small>
+        </a>
+      </nav>
       <div className="banner">
         <div>
           <div className="row kicker">
             <Target /> {count} из {tasks.length} задач
           </div>
-          <h1>Практика CSS</h1>
+          <h1>Практика {subject === "html" ? "HTML" : "CSS"}</h1>
           <p>
             {next
               ? "Дальше — " + next.title
-              : "Маршрут завершён! Повторите любую тему."}
+              : "Все задания решены! Повторите любое."}
           </p>
           <Progress max={tasks.length} value={count} />
           <div className="row">
@@ -55,7 +79,7 @@ export function Practice() {
           </div>
         </div>
       </div>
-      <Daily />
+      {subject === "css" && <Daily />}
       <div className="toolbar">
         <h2>
           Задачи <span>{visible.length}</span>
