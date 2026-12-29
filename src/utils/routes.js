@@ -1,5 +1,13 @@
 export const articleURL = (a) => "#/article/" + encodeURIComponent(a.id);
-export const taskURL = (t) => "#/task/" + encodeURIComponent(t.id);
+export const taskURL = (t) => {
+  const { query } = route();
+  const raw = new URLSearchParams(query).get("lab");
+  return (
+    "#/task/" +
+    encodeURIComponent(t.id) +
+    (raw && t.lessonLink ? "?lab=" + encodeURIComponent(raw) : "")
+  );
+};
 export function route() {
   const [path, query = ""] = location.hash.slice(2).split("?");
   const [page, id = ""] = path.split("/");

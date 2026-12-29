@@ -107,7 +107,6 @@ function Rule({ entry, active, selected, change, select, last }) {
   );
   const fields = numericFields(key, current);
   const pick = (v) => {
-    select(key);
     change(key, v);
   };
   return (
@@ -190,15 +189,19 @@ export function Inspector({
   reset,
   count,
   setCount,
+  session,
+  update,
+  mode,
 }) {
-  const [chosen, select] = useState(focus || "");
+  const chosen = session.chosen ?? focus ?? "";
+  const select = (chosen) => update({ chosen });
   const container = entries.filter((e) => e.sel === ".box");
   const item = entries.filter((e) => e.sel !== ".box");
   const layout =
     lesson.a.n === "display" && ["flex", "grid"].includes(lesson.kind);
-  const [tab, setTab] = useState(
-    item.some((e) => e.key === focus) ? "item" : "box",
-  );
+  const tab =
+    session.tab || (item.some((e) => e.key === focus) ? "item" : "box");
+  const setTab = (tab) => update({ tab });
   const visible = tab === "item" ? item : container;
   const ordered = [...visible].sort(
     (a, b) => Number(b.key === focus) - Number(a.key === focus),
@@ -216,7 +219,6 @@ export function Inspector({
           title="Сбросить настройки"
           onClick={() => {
             reset();
-            select(focus || "");
           }}
         >
           <RotateCcw />
@@ -242,18 +244,29 @@ export function Inspector({
         </div>
       )}
       <div className="rule-scroll">
-        {ordered.map((e) => (
-          <Rule
-            key={e.key}
-            entry={e}
-            last={last?.[e.key]}
-            active={rules[e.key]}
-            selected={chosen === e.key}
-            change={change}
-            select={select}
-          />
-        ))}
+        {ordered
+          .filter(
+            (e, i) =>
+              mode !== "simple" || i < 4 || rules[e.key] || chosen === e.key,
+          )
+          .map((e) => (
+            <Rule
+              key={e.key}
+              entry={e}
+              last={last?.[e.key]}
+              active={rules[e.key]}
+              selected={chosen === e.key}
+              change={change}
+              select={select}
+            />
+          ))}
       </div>
+      {mode === "simple" &&
+        ordered.some((e, i) => i >= 4 && !rules[e.key] && chosen !== e.key) && (
+          <button className="chip" onClick={() => update({ mode: "pro" })}>
+            Показать все настройки
+          </button>
+        )}
       <small className="rule-hint">
         Нажмите на название для пояснения. Выбор значения включает свойство.
       </small>

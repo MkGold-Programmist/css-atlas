@@ -1,10 +1,11 @@
 import { groupedURL, contextFor } from "../utils/workshop";
 import { parentLink, group } from "../data/browse";
+import { ValueActions } from "../components/lessons/ValueActions";
 import { UnsupportedExample } from "../components/lessons/UnsupportedExample";
 import { Save, Badge } from "../components/common/Controls";
 import { BookOpen, ArrowLeftRight, Target, ExternalLink } from "lucide-react";
 import { ValuePicker } from "../components/lessons/ValuePicker";
-import { LessonWorkbench } from "../components/lessons/LessonWorkbench";
+import { LessonView } from "../components/lessons/LessonView";
 import { optionsFor } from "../utils/lessonOptions";
 import { articleURL, taskURL } from "../utils/routes";
 import { buildLesson, training } from "../utils/lesson";
@@ -58,6 +59,7 @@ export function Property({ a, query }) {
   const params = new URLSearchParams(query),
     value = params.get("value"),
     bundle = contextFor(a);
+  const raw = params.get("lab");
   const focus = params.get("focus");
   const selected = optionsFor(a).all.includes(value);
   const lesson = selected ? buildLesson(a, value) : null;
@@ -130,6 +132,7 @@ export function Property({ a, query }) {
             </p>
           )}
           <ValuePicker
+            raw={raw}
             a={a}
             focus={focus}
             setting={params.get("setting")}
@@ -145,7 +148,12 @@ export function Property({ a, query }) {
             </a>
             <a
               className="btn"
-              href={articleURL(a) + "?preview=" + encodeURIComponent(value)}
+              href={
+                articleURL(a) +
+                "?preview=" +
+                encodeURIComponent(value) +
+                (raw ? "&lab=" + encodeURIComponent(raw) : "")
+              }
             >
               <ArrowLeftRight />
               Настройки и значения
@@ -160,9 +168,10 @@ export function Property({ a, query }) {
               Все задания по значению
             </button>
           </div>
+          <ValueActions key={value} lesson={lesson} play />
           {lesson.supported ? (
             <section id="example">
-              <LessonWorkbench key={value} lesson={lesson} />
+              <LessonView key={value} raw={raw} lesson={lesson} />
             </section>
           ) : (
             <UnsupportedExample lesson={lesson} />

@@ -4,6 +4,7 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
+    "test": "node tests/run.cjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
@@ -21,6 +22,7 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "playwright-core": "^1.55.0",
     "@vitejs/plugin-react": "^5.1.2",
     "prettier": "^3.7.4",
     "vite": "^7.3.0"

@@ -1,4 +1,4 @@
-import { Preview } from "../editor/Preview";
+import { ValueScene } from "./ValueScene";
 import { codeFor } from "../../utils/lesson";
 
 const equivalents = {
@@ -21,15 +21,9 @@ const equivalents = {
   "-webkit-mask-repeat-y": "mask-repeat",
 };
 export function UnsupportedExample({ lesson }) {
-  const { primary, html, base, a, v } = lesson;
+  const { primary, a, v } = lesson;
   const alternative = equivalents[a.n];
   const css = codeFor(lesson, []);
-  const markup =
-    "<section><small>Исходный вид</small>" +
-    html +
-    '</section><section class="trial"><small>С объявлением</small>' +
-    html +
-    "</section>";
   return (
     <div className="unsupported">
       <p>
@@ -37,18 +31,9 @@ export function UnsupportedExample({ lesson }) {
         <code>
           {primary.key}: {v}
         </code>
-        . Сравните две копии элемента. Справа к исходному оформлению добавлено
-        неподдерживаемое правило.
+        . Ниже показана схема для изучения свойства.
       </p>
-      <Preview
-        title="Проверка поддержки CSS"
-        html={markup}
-        baseStyle={
-          base +
-          " body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:8px}body>section{width:100%;overflow:hidden;text-align:center}body>section>small{display:block;margin-bottom:10px}.stage{max-width:100%;overflow-wrap:anywhere}.box{max-width:100%}"
-        }
-        style={".trial " + css}
-      />
+      <ValueScene lesson={lesson} hint={false} />
       <pre>{css}</pre>
       {alternative && (
         <p>

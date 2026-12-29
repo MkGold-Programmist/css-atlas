@@ -16,7 +16,9 @@ const Property = lazy(() =>
 import { Article } from "./pages/Article.jsx";
 import { Learn } from "./pages/Learn.jsx";
 import { Practice } from "./pages/Practice.jsx";
-import { Awards } from "./pages/Awards.jsx";
+const Awards = lazy(() =>
+  import("./pages/Awards.jsx").then(({ Awards }) => ({ default: Awards })),
+);
 import { Challenge } from "./pages/Challenge.jsx";
 import { Quiz } from "./pages/Quiz.jsx";
 import { Sandbox } from "./pages/Sandbox.jsx";
@@ -25,7 +27,13 @@ import { Combinations } from "./pages/Combinations.jsx";
 export function App() {
   const [theme, setTheme] = useLocal(
       "atlas-theme",
-      Number(localStorage.getItem("atlasLight")) ? "dawn" : "dusk",
+      (() => {
+        try {
+          return Number(localStorage.getItem("atlasLight")) ? "dawn" : "dusk";
+        } catch {
+          return "dusk";
+        }
+      })(),
     ),
     light = theme === "dawn" || theme === "strict",
     [saved, setSaved] = useLocal("atlasSaved", []),
@@ -47,6 +55,14 @@ export function App() {
   }, [light, theme]);
   const article = page === "article" && db.find((a) => a.id === id),
     task = page === "task" && findTask(id);
+  const lab = new URLSearchParams(query).get("lab");
+  const boundTask =
+    task?.lessonLink && lab
+      ? {
+          ...task,
+          lessonLink: task.lessonLink + "&lab=" + encodeURIComponent(lab),
+        }
+      : task;
   useLayoutEffect(() => {
     history.scrollRestoration = "manual";
     const state = history.state;
@@ -110,10 +126,14 @@ export function App() {
   else if (article?.type === "properties")
     content = <Property a={article} query={query} key={version} />;
   else if (article) content = <Article key={id} a={article} />;
-  else if (task?.options) content = <Quiz key={id} task={task} />;
+  else if (task?.options) content = <Quiz key={id} task={boundTask} />;
   else if (task)
     content = (
-      <Challenge key={id + query} task={task} dailyMode={query === "daily=1"} />
+      <Challenge
+        key={id + query}
+        task={boundTask}
+        dailyMode={query === "daily=1"}
+      />
     );
   else if (page === "practice") content = <Practice />;
   else if (page === "learn") content = <Learn />;

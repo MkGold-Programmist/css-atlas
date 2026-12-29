@@ -1,0 +1,481 @@
+.lab-stage {
+  overflow: auto;
+  border-radius: 14px;
+  max-width: 100%;
+  background: var(--track);
+  isolation: isolate;
+  scrollbar-width: thin;
+}
+.lab-stage > div {
+  margin: auto;
+}
+.experiment .lab-stage iframe {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: 238px;
+  border-radius: 0;
+}
+.lab-stage.compact iframe {
+  height: 114px;
+}
+.lab-tools,
+.lab-stage,
+.lab-options,
+.lab-buttons,
+.lab-ab,
+.lab-measures,
+.lab-key,
+.lab-note,
+.lab-library,
+.arcade {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lab-buttons,
+.lab-options,
+.lab-ab,
+.lab-measures,
+.lab-key,
+.arc-levels,
+.arc-answers,
+.arc-pair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.lab-measures,
+.lab-key {
+  font:
+    500 0.875rem/1.45 ui-monospace,
+    monospace;
+  gap: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.lab-measures button {
+  margin-left: auto;
+  color: var(--accent);
+  font: inherit;
+}
+.lab-key span:before {
+  content: "";
+  display: inline-block;
+  background: #ec953c;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 3px;
+}
+.lab-key span:nth-child(2):before {
+  background: #9253eb;
+}
+.lab-key span:last-child:before {
+  background: #12ac99;
+}
+.lab-buttons,
+.lab-options,
+.lab-ab {
+  margin: 12px 0;
+}
+.lab-buttons button,
+.lab-ab button,
+.arc-levels button,
+.arc-answers button,
+.lab-options select,
+.arcade select,
+.lab-tools input {
+  background: var(--field);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 10px;
+  min-height: 38px;
+  padding: 7px 10px;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.lab-options select,
+.arcade select,
+.rule-line select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%238e84ad' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 11px;
+  padding-right: 27px;
+}
+.lab-options select {
+  flex: 1 1 108px;
+}
+.lab-tools input {
+  flex: 1 1 120px;
+}
+.lab-buttons button svg {
+  width: 17px;
+  height: 17px;
+}
+.lab-buttons button:disabled,
+.arc-answers button:disabled:not(.correct) {
+  opacity: 0.5;
+  cursor: default;
+}
+.compare .lab-game {
+  margin-left: auto;
+  background: var(--violet);
+  border: 0;
+  color: #fff;
+  padding: 8px 14px;
+}
+.compare .lab-game:hover {
+  filter: brightness(1.09);
+}
+:is(.lab-buttons, .lab-ab, .arc-levels, .arc-answers)
+  button:is([aria-pressed="true"], :hover):not(.lab-game) {
+  color: var(--accent);
+  background: var(--soft);
+  border-color: var(--accent);
+}
+.lab-note,
+.lab-return,
+.arc-answer {
+  background: var(--soft);
+  border-radius: 12px;
+  margin: 10px 0;
+  padding: 12px 14px;
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+.lab-note button,
+.lab-why summary,
+.lab-tools small a {
+  color: var(--accent);
+  font-weight: 600;
+}
+.lab-note button {
+  display: inline;
+  padding: 0;
+}
+.lab-why {
+  font-size: 0.93rem;
+  margin: 12px 0;
+}
+.lab-why code {
+  white-space: normal;
+}
+.lab-library {
+  padding: 20px;
+  margin: 18px 0;
+}
+.lab-library h2 {
+  margin-top: 0;
+}
+.lab-library .row > a {
+  flex: 1;
+}
+.live-code pre .added {
+  background: #15bd9521;
+  color: var(--green);
+}
+.live-code pre del {
+  color: var(--red);
+  background: #da536614;
+}
+.arcade {
+  width: min(565px, 94vw);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  background: var(--box);
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  padding: clamp(14px, 3vw, 26px);
+  color: var(--fg);
+  margin: auto;
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+.arcade::backdrop {
+  background: #090621aa;
+  backdrop-filter: blur(6px);
+}
+body:has(.arcade[open]) {
+  overflow: hidden;
+}
+.experiment .arcade .arc-rule,
+.experiment .lab-why code {
+  font-size: 0.94rem;
+  font-weight: 550;
+}
+.arc-select {
+  display: none !important;
+}
+.arcade .arc-scene iframe {
+  height: 185px;
+}
+.arcade .arc-levels button {
+  padding-inline: 8px;
+}
+.arcade .arc-answers button {
+  overflow-wrap: anywhere;
+}
+.arcade h2 {
+  font:
+    650 1.19rem/1.45 Inter,
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin: 14px 0;
+}
+.arcade select {
+  display: block;
+  width: 100%;
+  margin: 14px 0;
+}
+.arc-levels {
+  margin-bottom: 10px;
+}
+.arc-levels button {
+  min-height: 34px;
+  padding: 6px 10px;
+}
+.arc-scene {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(#8177ca2e 1px, transparent 1px) 0 0/16px 16px,
+    #efedff;
+  border-radius: 16px;
+  color: #291954;
+  min-height: 160px;
+  position: relative;
+  overflow: hidden;
+  margin: 12px 0;
+  font:
+    600 16px/1.35 Inter,
+    sans-serif;
+  grid-template-columns: minmax(0, 1fr);
+}
+.arc-scene img {
+  display: block;
+  margin: auto;
+  background: #fff;
+}
+.arc-test {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+.arc-tiles span,
+.arc-box,
+.arc-text,
+.arc-shape {
+  display: grid;
+  place-items: center;
+  background: #b69aff;
+  color: #271b48;
+  border-radius: 9px;
+}
+.arc-tiles span {
+  width: 60px;
+  height: 45px;
+  flex: none;
+}
+.arc-tiles span:nth-child(2) {
+  background: #66d8c1;
+}
+.arc-tiles span:last-child {
+  background: #ffc276;
+}
+.arc-text {
+  display: block;
+  padding: 6px;
+}
+.arc-box,
+.arc-text {
+  margin: auto;
+}
+.arc-pair {
+  gap: 18px;
+  text-align: center;
+}
+.arc-shape {
+  width: 95px;
+  height: 80px;
+  margin-top: 8px;
+}
+.arc-answers {
+  margin-top: 16px;
+}
+.arc-answers button {
+  flex: 1 1 126px;
+  min-height: 48px;
+}
+.arc-answers button.correct {
+  color: var(--green);
+  border-color: var(--green);
+}
+.arc-answer strong {
+  color: var(--green);
+}
+.arcade .arc-answer p {
+  font-size: 1rem;
+  color: var(--fg);
+}
+@media (max-width: 740px) {
+  .explore .experiment > p[aria-live] {
+    order: -8 !important;
+    font-size: 0.94rem !important;
+  }
+  .explore .experiment > .row:first-child {
+    order: -9;
+  }
+  .explore .experiment > .compare,
+  .lab-ab {
+    order: -7;
+  }
+  .lab-stage {
+    order: -6;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+  .lab-measures,
+  .lab-key,
+  .lab-note,
+  .lab-tools {
+    order: -5;
+    margin: 0;
+  }
+  .lab-tools .lab-buttons {
+    margin: 0 0 7px;
+  }
+  .lab-buttons {
+    gap: 5px;
+  }
+  .lab-buttons button {
+    padding: 7px;
+  }
+  .lab-buttons .grow {
+    display: none;
+  }
+  .compare .lab-game {
+    margin: 0;
+    padding: 7px 9px;
+  }
+  .experiment .compare button {
+    font-size: 0.84rem;
+    padding: 7px;
+  }
+  .arc-rule {
+    font-size: 0.875rem;
+  }
+  .lab-measures {
+    gap: 6px;
+  }
+  .experiment .lab-stage iframe {
+    height: 192px;
+  }
+  .experiment .lab-stage.compact iframe {
+    height: 104px;
+  }
+  .lab-options {
+    margin: 6px 0;
+  }
+  .lab-why {
+    margin: 8px 0;
+  }
+  .explore .experiment .measurement {
+    order: -5;
+  }
+  .arcade {
+    padding: 13px;
+  }
+  .arc-select {
+    display: block !important;
+  }
+  .arc-levels {
+    display: none;
+  }
+  .arcade h2 {
+    font-size: 1.06rem;
+  }
+  .arcade select {
+    margin: 8px 0;
+  }
+  .arc-scene {
+    min-height: 135px;
+  }
+  .arc-answers button {
+    flex: 1 1 110px;
+  }
+  .arcade > .row {
+    gap: 6px;
+  }
+  .arcade > .row a {
+    font-size: 0.875rem;
+  }
+  @media (max-width: 420px) {
+    .compare .lab-game {
+      min-width: 40px;
+      margin-left: auto;
+    }
+    .compare .lab-game span {
+      display: none;
+    }
+    .compare .lab-game::after {
+      content: "Игра";
+      font-size: 0.875rem;
+    }
+    @media (max-width: 365px) {
+      .compare .lab-game::after {
+        display: none;
+      }
+    }
+    .compare .lab-game svg {
+      width: 23px;
+    }
+  }
+}
+@media (max-height: 600px) {
+  .lab-stage {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arcade *,
+  .lab-tools * {
+    transition: none !important;
+  }
+}
+.lab-mine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  padding: 20px;
+}
+.lab-mine pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+.lab-mine details,
+.lab-mine > p {
+  grid-column: 1/-1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.lab-mine summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.lab-mine iframe {
+  display: block;
+  width: 100%;
+  height: 250px;
+}
+@media (max-width: 740px) {
+  .lab-mine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

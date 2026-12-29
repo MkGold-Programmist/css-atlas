@@ -9,6 +9,7 @@ import {
   Boxes,
   Footprints,
 } from "lucide-react";
+import { GameProgress } from "../components/lessons/Arcade";
 import { useApp } from "../context/AppContext.js";
 import { Progress } from "../components/common/Controls.jsx";
 import { TaskLine } from "../components/common/TaskLine.jsx";
@@ -50,6 +51,7 @@ export function Awards() {
         Ежедневные бонусы · {journey.days.length} за всё время · Серия в днях ·{" "}
         {journey.streak}
       </div>
+      <GameProgress />
       <div className="awards">
         {achievements.map(([name, desc, count, max], i) => {
           let Icon = symbols[i] ?? Trophy,

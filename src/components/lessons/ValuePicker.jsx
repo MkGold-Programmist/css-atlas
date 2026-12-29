@@ -1,3 +1,10 @@
+import { Arcade } from "./Arcade";
+import { ValueActions } from "./ValueActions";
+import { LabTools, Difference } from "./LabTools";
+import { inspectBox } from "../../utils/measure";
+import { useExperiment } from "../../hooks/useExperiment";
+
+import { snapshot, renderExperiment } from "../../utils/experiment";
 import { Inspector, PaintPicker } from "./Inspector";
 import {
   modes,
@@ -5,11 +12,10 @@ import {
   settingsFor,
   startRules,
   updateRules,
-  tuneScene,
 } from "../../utils/workshop";
 import { byName } from "../../data/catalog";
 
-import { CodeXml } from "lucide-react";
+import { CodeXml, Gamepad2 } from "lucide-react";
 import { guide } from "../../data/guide";
 import { UnsupportedExample } from "./UnsupportedExample";
 import { describe } from "../../data/lessonHelp";
@@ -27,12 +33,7 @@ import {
 import { useApp } from "../../context/AppContext";
 import { Preview } from "../editor/Preview";
 import { Copy } from "../editor/Copy";
-import {
-  lessonLink,
-  trainingId,
-  buildLesson,
-  codeFor,
-} from "../../utils/lesson";
+import { trainingId, buildLesson, codeFor } from "../../utils/lesson";
 import { optionsFor } from "../../utils/lessonOptions";
 
 function ValueMark({ a, v }) {
@@ -56,7 +57,20 @@ function ValueMark({ a, v }) {
   );
 }
 
-function MeasuredExample({ lesson, before }) {
+function MeasuredExample({
+  lesson,
+  before,
+  overlay,
+  onPick,
+  device,
+  changeRule,
+  active,
+  showA,
+}) {
+  const [info, report] = useState({});
+  const pick = useRef(onPick);
+  pick.current = onPick;
+  const [compact, fold] = useState(false);
   const frame = useRef(null);
   function transition() {
     const doc = frame.current;
@@ -108,17 +122,84 @@ function MeasuredExample({ lesson, before }) {
     measureStyle();
     const win = doc.defaultView;
     win.addEventListener("resize", measureStyle);
-    return () => win.removeEventListener("resize", measureStyle);
+    const dispose = inspectBox(
+      box,
+      doc,
+      overlay,
+      (t) => pick.current(t),
+      report,
+    );
+    return () => {
+      dispose();
+      win.removeEventListener("resize", measureStyle);
+    };
   }
   return (
     <>
-      <Preview
-        title="Пример значения"
-        html={lesson.html}
-        baseStyle={lesson.base}
-        style={codeFor(lesson, lesson.active, before)}
-        inspectLesson={inspect}
-      />
+      <div
+        className={
+          "lab-stage" +
+          (compact ? " compact" : "") +
+          (lesson.a.n === "display" ? " layout" : "")
+        }
+      >
+        <div style={{ width: device || "100%" }}>
+          <Preview
+            key={String(overlay)}
+            title="Пример значения"
+            html={lesson.html}
+            baseStyle={lesson.base}
+            style={codeFor(lesson, lesson.active, before)}
+            inspectLesson={inspect}
+          />
+        </div>
+      </div>
+      <div className="lab-measures">
+        {info.size && <span>{info.size} px</span>}
+        {info.gap != null && <span>Интервал {info.gap} px</span>}
+        {overlay && <span>Родитель {info.parent} px</span>}
+        <button onClick={() => fold(!compact)}>
+          {compact ? "Развернуть" : "Свернуть"}
+        </button>
+      </div>
+      {overlay && (
+        <div className="lab-key">
+          <span>margin</span>
+          <span>border</span>
+          <span>padding</span>
+        </div>
+      )}
+      {!before &&
+        !showA &&
+        info.axis &&
+        info.justify === "space-between" &&
+        info.gap != null &&
+        active["justify-content"] && (
+          <div className="lab-note">
+            При space-between свободное место добавляется к gap.{" "}
+            <button onClick={() => changeRule("justify-content", "flex-start")}>
+              Показать с flex-start
+            </button>
+          </div>
+        )}
+      {info.lines && active["align-content"] && (
+        <div className="lab-note">
+          Для align-content разрешите перенос строк и оставьте место по
+          поперечной оси.
+        </div>
+      )}
+      {info.position === "sticky" &&
+        info.top === "auto" &&
+        info.bottom === "auto" && (
+          <div className="lab-note">
+            Для прилипания по вертикали укажите top или bottom.
+          </div>
+        )}
+      {key === "text-overflow" && !info.overflow && (
+        <div className="lab-note">
+          Текст помещается целиком. Уменьшите ширину строки.
+        </div>
+      )}
       {key.startsWith("view-transition") && (
         <button className="chip" onClick={transition}>
           Запустить переход
@@ -139,10 +220,10 @@ function MeasuredExample({ lesson, before }) {
     </>
   );
 }
-export function ValuePicker({ a, initial, focus, setting }) {
+export function ValuePicker({ a, initial, focus, setting, raw }) {
   const { done } = useApp();
   const { main, globals, all } = optionsFor(a);
-  const [sessions, save] = useState(() => history.state?.sessions || {});
+
   const [storageError, setError] = useState(false);
   const [choice, choose] = useState(
     initial || (a.n === "border-radius" ? "24px" : all[0]),
@@ -173,14 +254,24 @@ export function ValuePicker({ a, initial, focus, setting }) {
     if (top < 0 || top + selected.offsetHeight > container.clientHeight)
       container.scrollTop += top;
   }, [value, q]);
-  const [sceneWidth, setSceneWidth] = useState(220);
+  const lab = useExperiment(a, value, initial, raw, focus, setting);
+  const { session } = lab;
+  const [overlay, scan] = useState(false),
+    [pin, setPin] = useState(null),
+    [showA, displayA] = useState(false);
+  const [game, openGame] = useState(() =>
+    new URLSearchParams(location.hash.split("?")[1]).has("game"),
+  );
+  const sceneWidth = session.sceneWidth || 220;
+  const setSceneWidth = (sceneWidth) => update({ sceneWidth });
+  const lastCss = useRef("");
   const lesson = value && buildLesson(a, value);
   const entries = lesson ? settingsFor(lesson) : [];
   const focusKey = entries.some((e) => e.key === focus) ? focus : null;
   const initialRules = lesson
     ? startRules(lesson, entries, focusKey, setting)
     : {};
-  const session = Object.hasOwn(sessions, value) ? sessions[value] : {};
+
   const defaultCount =
     lesson?.kind === "grid"
       ? 6
@@ -197,52 +288,43 @@ export function ValuePicker({ a, initial, focus, setting }) {
   } = session;
   const controls =
     lesson?.supported && !paint ? numericFields(lesson.primary.key, value) : [];
-  const current =
-    lesson &&
-    (paint ||
-      withNumbers(
-        value.replace(
-          /#[0-9a-f]{6}/gi,
-          (color, offset) => session.inks?.[offset] || color,
-        ),
-        edits,
-      ));
-  const edited = current !== value;
-  const active = entries
-    .filter((e) => rules[e.key])
-    .map((e) => ({
-      ...e,
-      val: rules[e.key],
-      help: describe(byName(e.key), rules[e.key]),
-    }));
-  const example =
-    lesson &&
-    tuneScene(
-      {
-        ...lesson,
-        active,
-        primary: { ...lesson.primary, val: current },
-        base:
-          a.n === "text-overflow"
-            ? lesson.base + " .box{width:" + sceneWidth + "px;max-width:100%}"
-            : lesson.base,
-      },
-      rules,
-      count,
-    );
+  const { current, active, example, edited } = renderExperiment(
+    lesson,
+    entries,
+    session,
+    rules,
+    count,
+  );
   const css = lesson && codeFor(example, active, before);
+  const shared = value
+    ? snapshot(a, value, {
+        ...session,
+        rules,
+        count,
+        mode: lab.mode,
+        tab:
+          session.tab ||
+          (entries.some((e) => e.key === focusKey && e.sel !== ".box")
+            ? "item"
+            : "box"),
+      })
+    : "";
+  const visibleExample = showA && pin ? pin : example;
   function update(patch) {
-    const next = { ...sessions, [value]: { ...session, ...patch } };
-    save(next);
+    lab.commit(patch);
     compare(false);
-    history.replaceState({ ...history.state, sessions: next }, "");
+    displayA(false);
   }
   function openEditor() {
     const id = "workshop-" + a.id + "-" + Date.now();
     try {
       localStorage.setItem(
         "atlas-file-" + id,
-        JSON.stringify([css, example.html, example.base]),
+        JSON.stringify(
+          showA && pin
+            ? [pin.css, pin.html, pin.base]
+            : [css, example.html, example.base],
+        ),
       );
       location.hash = "#/play?draft=" + encodeURIComponent(id);
     } catch {
@@ -271,6 +353,7 @@ export function ValuePicker({ a, initial, focus, setting }) {
       ["wrap", "wrap-reverse"].includes(next["flex-wrap"]);
     update({
       rules: next,
+      chosen: k,
       last: { ...session.last, [k]: v || rules[k] },
       ...(wrapping &&
       count < 5 &&
@@ -301,20 +384,14 @@ export function ValuePicker({ a, initial, focus, setting }) {
       toggleMore(false);
       search("");
     }
-    if (v === value) resetNumbers();
+    displayA(false);
     choose(v);
     compare(false);
-    history.replaceState(
-      history.state,
-      "",
-      location.hash.split("?")[0] +
-        "?" +
-        new URLSearchParams({
-          preview: v,
-          ...(focus ? { focus } : {}),
-          ...(setting ? { setting } : {}),
-        }),
-    );
+  }
+  const previous = useRef("");
+  if (css && css !== lastCss.current) {
+    previous.current = lastCss.current;
+    lastCss.current = css;
   }
   function option(v) {
     return (
@@ -501,11 +578,75 @@ export function ValuePicker({ a, initial, focus, setting }) {
                 <button aria-pressed={!before} onClick={() => compare(false)}>
                   Свойство включено
                 </button>
-                <button aria-pressed={before} onClick={() => compare(true)}>
+                <button
+                  aria-pressed={before}
+                  onClick={() => {
+                    displayA(false);
+                    compare(true);
+                  }}
+                >
                   Без свойства
                 </button>
+                <button
+                  className="lab-game"
+                  aria-label="Мини-игры"
+                  onClick={() => openGame(true)}
+                >
+                  <Gamepad2 />
+                  <span>Мини-игры</span>
+                </button>
               </div>
-              <MeasuredExample lesson={example} before={before} />
+              {pin && (
+                <div className="lab-ab">
+                  <button
+                    aria-pressed={showA}
+                    onClick={() => {
+                      displayA(true);
+                      compare(false);
+                    }}
+                  >
+                    A · {pin.primary.val}
+                  </button>
+                  <button aria-pressed={!showA} onClick={() => displayA(false)}>
+                    B · {current}
+                  </button>
+                </div>
+              )}
+              <MeasuredExample
+                lesson={visibleExample}
+                before={before}
+                overlay={overlay}
+                showA={showA}
+                device={session.device}
+                active={rules}
+                changeRule={changeRule}
+                onPick={(tab) => {
+                  if (display && entries.some((e) => e.sel !== ".box"))
+                    update({ tab });
+                }}
+              />
+              <LabTools
+                key={showA ? "saved:" + pin?.v : value}
+                lab={{ ...lab, share: showA && pin ? pin.share : shared }}
+                example={visibleExample}
+                update={update}
+                css={css}
+                overlay={overlay}
+                scan={scan}
+                pin={pin}
+                setPin={(p) => {
+                  setPin(
+                    p
+                      ? { ...p, share: shared, css: codeFor(example, active) }
+                      : null,
+                  );
+                  displayA(false);
+                  compare(false);
+                }}
+                game={game}
+                openGame={openGame}
+              />
+
               {lesson.note && <p>{lesson.note}</p>}
               {display &&
                 lesson.kind === "flex" &&
@@ -520,7 +661,7 @@ export function ValuePicker({ a, initial, focus, setting }) {
                     Для align-content включите перенос строк через flex-wrap.
                   </p>
                 )}
-              {hasPanel && (
+              {lesson.supported && (
                 <div className="live-code">
                   <div className="row">
                     <strong>CSS</strong>
@@ -528,9 +669,17 @@ export function ValuePicker({ a, initial, focus, setting }) {
                     <button onClick={openEditor}>
                       <CodeXml />В редактор
                     </button>
-                    <Copy text={css} />
+                    <Copy text={showA && pin ? pin.css : css} />
                   </div>
-                  <pre>{css}</pre>
+                  <Difference
+                    css={showA && pin ? pin.css : css}
+                    previous={
+                      pin?.css ||
+                      (previous.current?.includes(a.n + ": " + current + ";")
+                        ? previous.current
+                        : css)
+                    }
+                  />
                   {storageError && (
                     <small>
                       Не удалось сохранить копию. Скопируйте код кнопкой выше.
@@ -540,8 +689,22 @@ export function ValuePicker({ a, initial, focus, setting }) {
               )}
             </>
           ) : (
-            <UnsupportedExample lesson={lesson} />
+            <>
+              <div className="row compare">
+                <button
+                  className="lab-game"
+                  aria-label="Мини-игры"
+                  onClick={() => openGame(true)}
+                >
+                  <Gamepad2 />
+                  Мини-игры
+                </button>
+              </div>
+              {game && <Arcade lesson={lesson} close={() => openGame(false)} />}
+              <UnsupportedExample lesson={lesson} />
+            </>
           )}
+          <ValueActions key={value} lesson={lesson} />
           <details className="field-guide">
             <summary>Когда применять и что проверить</summary>
             <p>{guide[a.n] || guide[a.cat] || guide["Другое"]}</p>
@@ -562,7 +725,7 @@ export function ValuePicker({ a, initial, focus, setting }) {
             <a
               className="btn primary"
 
-              href={lessonLink(a, value)}
+              href={shared.replace("?preview=", "?value=")}
             >
               {edited
                 ? "Урок по исходному значению"
@@ -587,11 +750,11 @@ export function ValuePicker({ a, initial, focus, setting }) {
               <summary>
                 <BookOpen /> HTML и базовые стили
               </summary>
-              {!hasPanel && <pre>{css}</pre>}
+
               <small>Базовые стили CSS</small>
-              <pre>{example.base}</pre>
+              <pre>{visibleExample.base}</pre>
               <small>Разметка HTML</small>
-              <pre>{example.html}</pre>
+              <pre>{visibleExample.html}</pre>
             </details>
           </div>
         </section>
@@ -600,6 +763,9 @@ export function ValuePicker({ a, initial, focus, setting }) {
         <Inspector
           key={value}
           lesson={lesson}
+          session={session}
+          update={update}
+          mode={lab.mode}
           entries={entries}
           last={session.last}
           rules={rules}
@@ -608,9 +774,12 @@ export function ValuePicker({ a, initial, focus, setting }) {
           setCount={(count) => update({ count })}
           change={changeRule}
           reset={() => {
-            setSceneWidth(220);
             update({
               rules: initialRules,
+              chosen: focusKey || "",
+              sceneWidth: 220,
+              preset: -1,
+              tab: "box",
               last: {},
               inks: {},
               paint: null,

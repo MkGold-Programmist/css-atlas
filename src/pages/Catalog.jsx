@@ -36,6 +36,7 @@ const icons = {
   atRules: AtSign,
   units: Ruler,
 };
+import { Library } from "../components/lessons/Library";
 export function Catalog({ favorites, query }) {
   const { recent, setRecent, saved, journey } = useApp(),
     input = useRef(null);
@@ -221,6 +222,7 @@ export function Catalog({ favorites, query }) {
   const current = Math.min(cursor, suggestions.length - 1);
   return (
     <>
+      {favorites && <Library />}
       <section className={"hero " + (favorites ? "compact" : "dusk")}>
         <div>
           <h1>

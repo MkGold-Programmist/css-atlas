@@ -1,0 +1,385 @@
+.arcade.quest {
+  width: min(660px, 95vw);
+  background: linear-gradient(125deg, var(--soft), transparent 43%), var(--box);
+  scrollbar-width: thin;
+}
+.quest-top strong {
+  font:
+    650 1.05rem ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 60%;
+}
+.quest-top a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+.quest-top a svg {
+  color: var(--gold);
+}
+.quest-tabs,
+.quest-bottom,
+.quest-actions,
+.quest-assembly div,
+.quest-label {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.quest-tabs {
+  margin: 14px 0;
+}
+.quest-tabs button,
+.quest-assembly button,
+.quest-actions select,
+.quest-number {
+  padding: 9px 12px;
+  max-width: 100%;
+  background: var(--field);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-size: 0.9rem;
+  min-height: 39px;
+  overflow-wrap: anywhere;
+}
+.quest-tabs button:hover,
+.quest-tabs button[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.quest-tabs button:disabled {
+  opacity: 0.4;
+}
+.quest-tabs button svg {
+  color: var(--green);
+  width: 16px;
+}
+.quest-number {
+  width: 126px;
+}
+.quest .quest-bottom {
+  margin-top: 17px;
+  justify-content: space-between;
+}
+.quest .quest-bottom .crumb {
+  font-size: 0.9rem;
+}
+.quest .arc-answers button {
+  min-height: 52px;
+  font:
+    600 0.95rem/1.45 ui-monospace,
+    monospace;
+  white-space: normal;
+}
+.quest .arc-answers button[aria-pressed="true"]:not(.correct) {
+  color: var(--red);
+  border-color: var(--red);
+  opacity: 1;
+}
+.quest .arc-answers button.correct {
+  border-color: var(--green);
+  color: var(--green);
+}
+.quest-code,
+.quest-assembly {
+  display: block;
+  padding: 12px 16px;
+  background: var(--art);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+.quest .quest-code,
+.quest .quest-assembly code,
+.quest .quest-figure code {
+  font:
+    550 0.97rem/1.5 ui-monospace,
+    monospace;
+  color: var(--accent);
+}
+.quest-assembly div {
+  margin: 6px 0 6px 14px;
+  min-height: 40px;
+}
+.quest-assembly button {
+  color: var(--green);
+  font-family: monospace;
+}
+.quest .quest-clue {
+  margin: 12px 0;
+  line-height: 1.5;
+  font-size: 1rem;
+}
+.quest-label {
+  justify-content: space-between;
+  padding: 9px 12px;
+}
+.quest-label strong,
+.quest-label small {
+  font-size: 0.875rem;
+}
+.quest-figure {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.quest-figure > small {
+  display: block;
+  padding: 9px 12px;
+}
+.quest-figure iframe,
+.experiment .quest-figure iframe,
+.quest-model {
+  display: block;
+  width: 100%;
+  height: 202px;
+  border: 0;
+  border-radius: 0;
+}
+.quest .arc-answers.long button {
+  flex: 1 1 100%;
+  font:
+    500 0.95rem/1.45 Inter,
+    sans-serif;
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 42px;
+}
+.quest pre.quest-code {
+  white-space: pre-wrap;
+  max-width: 100%;
+}
+.quest .quest-probe iframe {
+  width: 100%;
+  height: 82px;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+.quest .quest-code {
+  max-width: 100%;
+  white-space: pre-wrap;
+}
+.quest-twin {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.quest-actions {
+  margin: 14px 0;
+  align-items: flex-start;
+  min-width: 0;
+  order: 2;
+}
+.quest-actions details {
+  min-width: 0;
+  max-width: 100%;
+}
+.quest-actions details[open] {
+  width: 100%;
+}
+.quest-actions summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 9px 0;
+}
+.quest-actions label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quest-actions select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%238e84ad' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 11px;
+  padding-right: 29px;
+  min-width: 0;
+}
+.quest-compare {
+  max-width: 720px;
+  overflow-wrap: anywhere;
+}
+.quest-model {
+  display: grid;
+  place-items: center;
+  color: #33245b;
+  background:
+    radial-gradient(#9184d736 1px, transparent 1px) 0 0/14px 14px,
+    #efedff;
+  overflow: auto;
+  padding: 12px;
+}
+.quest-model svg {
+  height: 146px;
+  max-width: 100%;
+}
+.quest-model small {
+  color: inherit;
+}
+.quest-cascade {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 10px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.quest-cascade > div {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.quest-cascade span,
+.quest-cascade b {
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid #9680db66;
+}
+.quest-cascade .picked,
+.quest-cascade b {
+  background: #6443bf;
+  color: white;
+}
+.model-paper,
+.model-control,
+.model-scroll,
+.model-flex {
+  padding: 14px 18px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 8px 22px #46367e19;
+}
+.model-paper {
+  font:
+    500 17px/1.55 Georgia,
+    serif;
+  max-width: 100%;
+}
+.model-paper b {
+  display: block;
+  color: #6642be;
+}
+.model-control,
+.model-scroll {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.model-control i {
+  height: 22px;
+}
+.model-scroll {
+  gap: 30px;
+  line-height: 1.55;
+}
+.model-scroll i {
+  display: grid;
+  text-align: center;
+  gap: 4px;
+  padding: 3px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.model-scroll i b {
+  height: 42px;
+  border-radius: 6px;
+}
+.model-flex {
+  height: 160px;
+  width: min(100%, 320px);
+}
+.model-flex b,
+.model-track span {
+  display: grid;
+  place-items: center;
+  background: #b49aff;
+  padding: 5px;
+  min-width: 40px;
+  border-radius: 8px;
+}
+.model-flex b:nth-child(2),
+.model-track span:nth-child(2) {
+  background: #6edac6;
+}
+.model-flex b:last-child,
+.model-track span:last-child {
+  background: #ffc47b;
+}
+.model-track {
+  text-align: center;
+}
+.model-track > div {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.model-track[data-axis="y"] > div {
+  flex-direction: column;
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .quest-top strong {
+    font-size: 0.93rem;
+    max-width: 48%;
+  }
+  .quest .quest-tabs {
+    gap: 5px;
+    margin: 9px 0;
+  }
+  .quest-tabs button {
+    flex: 1 1 auto;
+    font-size: 0.875rem;
+    padding: 7px;
+  }
+  .quest-figure iframe,
+  .experiment .quest-figure iframe,
+  .quest-model {
+    height: 170px;
+  }
+  .quest-twin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quest-twin .quest-figure iframe {
+    height: 204px;
+    width: 151.52%;
+    max-width: none;
+    transform-origin: 0 0;
+    transform: scale(0.66);
+    margin-bottom: -69px;
+  }
+  .quest .arc-answers button {
+    flex-basis: 95px;
+    min-height: 43px;
+  }
+  .quest .arc-answers button:only-child {
+    flex-basis: 100%;
+  }
+  .quest-model {
+    padding: 5px;
+  }
+  .quest-figure .quest-label {
+    padding: 6px 10px;
+  }
+  .quest .quest-clue {
+    font-size: 0.94rem;
+  }
+  .quest .arc-answer {
+    padding: 10px;
+  }
+}

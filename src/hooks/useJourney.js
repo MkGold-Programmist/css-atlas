@@ -27,7 +27,7 @@ export function localDay(date = new Date()) {
 }
 export const bonus = 20;
 export function useJourney(done) {
-  const [goal, setGoal] = useLocal("atlas-goal", "full");
+  const [storedGoal, setGoal] = useLocal("atlas-goal", "full");
   const [start, setStart] = useLocal("atlas-start", 0);
   const [days, setDays] = useLocal("atlas-days", []);
   const [today, setToday] = useState(() => localDay());
@@ -42,6 +42,7 @@ export function useJourney(done) {
       window.removeEventListener("focus", refresh);
     };
   }, []);
+  const goal = Object.hasOwn(goals, storedGoal) ? storedGoal : "full";
   const ids = goals[goal][1];
   const route = [
     ...tasks.filter((t) => t.track != null),
