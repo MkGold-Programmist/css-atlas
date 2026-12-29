@@ -1,5 +1,5 @@
 import { sample } from "../src/utils/samples.js";
-import { specialNote } from "../src/utils/moreSamples.js";
+import { specialLessons } from "../src/data/specialLessons.js";
 import { group } from "../src/data/browse.js";
 import { cssIssue } from "../src/utils/cssIssue.js";
 import { combinations } from "../src/data/combinations.js";
@@ -55,7 +55,15 @@ export async function checkCatalog({ exercises = true } = {}) {
       const [html, css] = sample(a);
       if (!css) {
         results.contextual++;
-        if (!specialNote(a)) errors.push([a.id, "missing support note"]);
+        const lesson = specialLessons[a.n];
+        if (
+          !lesson?.help ||
+          !lesson.code ||
+          !lesson.before ||
+          !lesson.after ||
+          lesson.before === lesson.after
+        )
+          errors.push([a.id, "missing interactive example"]);
         continue;
       }
       results.articles++;

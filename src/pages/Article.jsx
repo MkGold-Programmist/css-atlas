@@ -9,6 +9,13 @@ const interaction = {
     "Эффект зависит от доступности автозаполнения. В изолированном примере оно может быть отключено.",
   "@starting-style": "Перезагрузите пример, чтобы увидеть начальное состояние.",
 };
+import { lazy, Suspense } from "react";
+const SpecialLesson = lazy(() =>
+  import("../components/lessons/SpecialLesson").then(({ SpecialLesson }) => ({
+    default: SpecialLesson,
+  })),
+);
+import { specialLessons } from "../data/specialLessons";
 import { specialNote } from "../utils/moreSamples";
 import { parentLink, group } from "../data/browse";
 import { combinations } from "../data/combinations.js";
@@ -26,6 +33,7 @@ import { sample } from "../utils/samples.js";
 import { quiz } from "../utils/exercises.js";
 
 export function Article({ a }) {
+  const lesson = specialLessons[a.n];
   const [html, code] = sample(a);
   const recipes = combinations.filter((r) => r.topics.includes(a.n));
   const practice = [...related(a), quiz(a)].filter(Boolean);
@@ -49,7 +57,7 @@ export function Article({ a }) {
         <Save a={a} />
       </div>
       <h1 className="mono">{a.n}</h1>
-      <p className="lead">{a.desc}.</p>
+      <p className="lead">{lesson?.help || a.desc + "."}</p>
       <div className="row">
         <a
           className="btn primary"
@@ -69,14 +77,31 @@ export function Article({ a }) {
           </a>
         )}
       </div>
-      {a.s && (
+      {lesson && (
+        <Suspense
+          fallback={
+            <div className="panel special-loading" role="status">
+              Открываем пример…
+            </div>
+          }
+        >
+          <SpecialLesson lesson={lesson} key={a.id} />
+        </Suspense>
+      )}
+      {lesson && a.s && a.s !== a.n && (
+        <details className="reference">
+          <summary>Синтаксис</summary>
+          <pre>{a.s}</pre>
+        </details>
+      )}
+      {a.s && !lesson && (
         <>
           <h2>Синтаксис и значения</h2>
           <pre>{a.s}</pre>
         </>
       )}
       {explain[a.n] && <p>{explain[a.n]}</p>}
-      {!code && (
+      {!code && !lesson && (
         <div className="notice">
           <h3>Где увидеть результат</h3>
           <p>{specialNote(a)}</p>

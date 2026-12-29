@@ -1,3 +1,4 @@
+import { specialLessons } from "./specialLessons";
 import { legacyName } from "./legacy.js";
 import { rareSubject } from "./rareProperties.js";
 import { data as reference } from "./reference.js";
@@ -105,6 +106,7 @@ const db = Object.entries(types).flatMap(([type, label]) =>
         group = groups.find((a) => a[0].test(n)),
         cat = type === "properties" ? group[1] : label,
         desc =
+          specialLessons[n]?.help.split(". ")[0] ||
           examples[n]?.[0] ||
           (type === "properties" && (rareSubject(n) || legacyName(n))) ||
           notes[n] ||
@@ -135,7 +137,8 @@ const db = Object.entries(types).flatMap(([type, label]) =>
               : 1;
       return {
         n,
-        s,
+        s:
+          n === "param()" ? "param( <dashed-ident>, <declaration-value>? )" : s,
         i,
         h,
         status,
