@@ -1,3 +1,4 @@
+import { groupedURL, contextFor } from "../utils/workshop";
 import { parentLink, group } from "../data/browse";
 import { UnsupportedExample } from "../components/lessons/UnsupportedExample";
 import { Save, Badge } from "../components/common/Controls";
@@ -54,7 +55,10 @@ function Reference({ a }) {
   );
 }
 export function Property({ a, query }) {
-  const value = new URLSearchParams(query).get("value");
+  const params = new URLSearchParams(query),
+    value = params.get("value"),
+    bundle = contextFor(a);
+  const focus = params.get("focus");
   const selected = optionsFor(a).all.includes(value);
   const lesson = selected ? buildLesson(a, value) : null;
   const exercise = lesson && training(lesson);
@@ -86,8 +90,15 @@ export function Property({ a, query }) {
             {a.n}
           </a>
         ) : null}
-        <a className="crumb" href={parentLink(a)}>
-          {group(a)}
+        <a
+          className="crumb"
+          href={
+            a.n === "display"
+              ? "#/?type=properties&category=Flexbox+и+Grid"
+              : parentLink(a)
+          }
+        >
+          {a.n === "display" ? "Раскладка" : group(a)}
         </a>
         <a className="chip" href="#/?focus=1">
           Поиск
@@ -104,6 +115,12 @@ export function Property({ a, query }) {
         )}
       </h1>
       <p className="lead">{lesson ? lesson.primary.help : a.desc + "."}</p>
+      {bundle && (
+        <a className="chip bundle-jump" href={groupedURL(a, "", value)}>
+          Настроить в {bundle.parent}
+          {bundle.parent === "display" ? " · " + bundle.preview : ""} →
+        </a>
+      )}
       {!selected ? (
         <>
           {value && (
@@ -114,6 +131,8 @@ export function Property({ a, query }) {
           )}
           <ValuePicker
             a={a}
+            focus={focus}
+            setting={params.get("setting")}
             initial={new URLSearchParams(query).get("preview")}
           />
         </>
@@ -129,7 +148,7 @@ export function Property({ a, query }) {
               href={articleURL(a) + "?preview=" + encodeURIComponent(value)}
             >
               <ArrowLeftRight />
-              Сменить значение
+              Настройки и значения
             </a>
             <button
               className="chip"

@@ -19,6 +19,12 @@ const flexItem = [
   "flex-basis",
 ];
 const gridContainer = [
+  "grid",
+  "grid-template",
+  "justify-content",
+  "align-content",
+  "row-gap",
+  "column-gap",
   "grid-template-columns",
   "gap",
   "grid-template-rows",

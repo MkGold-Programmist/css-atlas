@@ -1,5 +1,5 @@
 import { useJourney } from "./hooks/useJourney";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState, lazy, Suspense } from "react";
 import { AppContext } from "./context/AppContext.js";
 import { useLocal } from "./hooks/useLocal.js";
 import { Header } from "./components/layout/Header.jsx";
@@ -8,7 +8,11 @@ import { db } from "./data/catalog.js";
 import { route } from "./utils/routes.js";
 import { findTask } from "./utils/exercises.js";
 import { Catalog } from "./pages/Catalog.jsx";
-import { Property } from "./pages/Property.jsx";
+const Property = lazy(() =>
+  import("./pages/Property.jsx").then(({ Property }) => ({
+    default: Property,
+  })),
+);
 import { Article } from "./pages/Article.jsx";
 import { Learn } from "./pages/Learn.jsx";
 import { Practice } from "./pages/Practice.jsx";
@@ -19,7 +23,11 @@ import { Sandbox } from "./pages/Sandbox.jsx";
 import { Combinations } from "./pages/Combinations.jsx";
 
 export function App() {
-  const [light, setLight] = useLocal("atlasLight", 0),
+  const [theme, setTheme] = useLocal(
+      "atlas-theme",
+      Number(localStorage.getItem("atlasLight")) ? "dawn" : "dusk",
+    ),
+    light = theme === "dawn" || theme === "strict",
     [saved, setSaved] = useLocal("atlasSaved", []),
     [done, setDone] = useLocal("atlas-complete", []);
   const [recent, setRecent] = useLocal("atlas-history", []);
@@ -33,9 +41,10 @@ export function App() {
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
   }, []);
-  useEffect(() => {
-    document.documentElement.classList.toggle("light", !!Number(light));
-  }, [light]);
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle("light", light);
+    document.documentElement.dataset.theme = theme;
+  }, [light, theme]);
   const article = page === "article" && db.find((a) => a.id === id),
     task = page === "task" && findTask(id);
   useLayoutEffect(() => {
@@ -126,7 +135,8 @@ export function App() {
         recent,
         setRecent,
         light,
-        setLight,
+        theme,
+        setTheme,
         saved,
         setSaved,
         done,
@@ -135,7 +145,11 @@ export function App() {
       }}
     >
       <Header page={page} />
-      <main className="wrap">{content}</main>
+      <main className="wrap">
+        <Suspense fallback={<p role="status">Открываем урок…</p>}>
+          {content}
+        </Suspense>
+      </main>
       <Footer />
     </AppContext.Provider>
   );

@@ -1,3 +1,15 @@
+import { Inspector, PaintPicker } from "./Inspector";
+import {
+  modes,
+  colorKey,
+  settingsFor,
+  startRules,
+  updateRules,
+  tuneScene,
+} from "../../utils/workshop";
+import { byName } from "../../data/catalog";
+
+import { CodeXml } from "lucide-react";
 import { guide } from "../../data/guide";
 import { UnsupportedExample } from "./UnsupportedExample";
 import { describe } from "../../data/lessonHelp";
@@ -127,18 +139,22 @@ function MeasuredExample({ lesson, before }) {
     </>
   );
 }
-export function ValuePicker({ a, initial }) {
+export function ValuePicker({ a, initial, focus, setting }) {
   const { done } = useApp();
   const { main, globals, all } = optionsFor(a);
+  const [sessions, save] = useState(() => history.state?.sessions || {});
+  const [storageError, setError] = useState(false);
   const [choice, choose] = useState(
     initial || (a.n === "border-radius" ? "24px" : all[0]),
   );
+  const [more, toggleMore] = useState(false);
   const [q, search] = useState("");
   const [before, compare] = useState(false);
   const visible = all.filter((v) =>
     v.toLowerCase().includes(q.trim().toLowerCase()),
   );
   const value = visible.includes(choice) ? choice : visible[0];
+  const display = a.n === "display";
   const list = useRef(null);
   useLayoutEffect(() => {
     const container = list.current;
@@ -158,21 +174,116 @@ export function ValuePicker({ a, initial }) {
       container.scrollTop += top;
   }, [value, q]);
   const [sceneWidth, setSceneWidth] = useState(220);
-  const [edits, adjust] = useState({});
   const lesson = value && buildLesson(a, value);
-  const controls = lesson?.supported
-    ? numericFields(lesson.primary.key, value)
-    : [];
-  const current = lesson && withNumbers(value, edits);
+  const entries = lesson ? settingsFor(lesson) : [];
+  const focusKey = entries.some((e) => e.key === focus) ? focus : null;
+  const initialRules = lesson
+    ? startRules(lesson, entries, focusKey, setting)
+    : {};
+  const session = Object.hasOwn(sessions, value) ? sessions[value] : {};
+  const defaultCount =
+    lesson?.kind === "grid"
+      ? 6
+      : ["flex-wrap", "flex-flow", "align-content", "row-gap"].includes(
+            focusKey,
+          )
+        ? 5
+        : 3;
+  const {
+    edits = {},
+    paint,
+    rules = initialRules,
+    count = defaultCount,
+  } = session;
+  const controls =
+    lesson?.supported && !paint ? numericFields(lesson.primary.key, value) : [];
+  const current =
+    lesson &&
+    (paint ||
+      withNumbers(
+        value.replace(
+          /#[0-9a-f]{6}/gi,
+          (color, offset) => session.inks?.[offset] || color,
+        ),
+        edits,
+      ));
   const edited = current !== value;
-  const example = lesson && {
-    ...lesson,
-    primary: { ...lesson.primary, val: current },
-    base:
-      a.n === "text-overflow"
-        ? lesson.base + " .box{width:" + sceneWidth + "px;max-width:100%}"
-        : lesson.base,
-  };
+  const active = entries
+    .filter((e) => rules[e.key])
+    .map((e) => ({
+      ...e,
+      val: rules[e.key],
+      help: describe(byName(e.key), rules[e.key]),
+    }));
+  const example =
+    lesson &&
+    tuneScene(
+      {
+        ...lesson,
+        active,
+        primary: { ...lesson.primary, val: current },
+        base:
+          a.n === "text-overflow"
+            ? lesson.base + " .box{width:" + sceneWidth + "px;max-width:100%}"
+            : lesson.base,
+      },
+      rules,
+      count,
+    );
+  const css = lesson && codeFor(example, active, before);
+  function update(patch) {
+    const next = { ...sessions, [value]: { ...session, ...patch } };
+    save(next);
+    compare(false);
+    history.replaceState({ ...history.state, sessions: next }, "");
+  }
+  function openEditor() {
+    const id = "workshop-" + a.id + "-" + Date.now();
+    try {
+      localStorage.setItem(
+        "atlas-file-" + id,
+        JSON.stringify([css, example.html, example.base]),
+      );
+      location.hash = "#/play?draft=" + encodeURIComponent(id);
+    } catch {
+      setError(true);
+    }
+  }
+  function changeRule(k, v) {
+    const next = updateRules(rules, k, v);
+    if (
+      lesson.kind === "flex" &&
+      v &&
+      ["align-content", "row-gap"].includes(k) &&
+      !next["flex-wrap"]
+    )
+      next["flex-wrap"] = "wrap";
+    if (
+      a.n === "position" &&
+      v &&
+      ["top", "bottom", "left", "right"].includes(k)
+    )
+      delete next[
+        { top: "bottom", bottom: "top", left: "right", right: "left" }[k]
+      ];
+    const wrapping =
+      lesson.kind === "flex" &&
+      ["wrap", "wrap-reverse"].includes(next["flex-wrap"]);
+    update({
+      rules: next,
+      last: { ...session.last, [k]: v || rules[k] },
+      ...(wrapping &&
+      count < 5 &&
+      ["flex-wrap", "flex-flow", "align-content"].includes(k)
+        ? { count: 5 }
+        : {}),
+    });
+  }
+  function adjust(edits) {
+    update({ edits, paint: null });
+  }
+  const hasPanel = entries.length > 0;
+  const palette = lesson?.supported && colorKey(a.n);
   const studio = [
     "background",
     "background-image",
@@ -181,17 +292,28 @@ export function ValuePicker({ a, initial }) {
     "border-radius",
   ].includes(a.n);
   function resetNumbers() {
-    adjust({});
+    update({ edits: {}, paint: null, inks: {} });
     compare(false);
   }
   const finished = (v) => done.includes(trainingId(a, v));
   function pick(v) {
+    if (display) {
+      toggleMore(false);
+      search("");
+    }
+    if (v === value) resetNumbers();
     choose(v);
-    resetNumbers();
+    compare(false);
     history.replaceState(
       history.state,
       "",
-      location.hash.split("?")[0] + "?preview=" + encodeURIComponent(v),
+      location.hash.split("?")[0] +
+        "?" +
+        new URLSearchParams({
+          preview: v,
+          ...(focus ? { focus } : {}),
+          ...(setting ? { setting } : {}),
+        }),
     );
   }
   function option(v) {
@@ -206,8 +328,46 @@ export function ValuePicker({ a, initial }) {
     );
   }
   return (
-    <section className="explore">
-      <aside className="panel">
+    <section
+      className={
+        "explore" +
+        (hasPanel ? " with-rules" : "") +
+        (display ? " displays" : "")
+      }
+    >
+      {a.n === "display" && (
+        <div className="mode-bar" aria-label="Быстрый выбор display">
+          {modes
+            .filter((v) => main.includes(v))
+            .map((v) => (
+              <button
+                key={v}
+                aria-pressed={value === v}
+                onClick={() => {
+                  search("");
+                  pick(v);
+                }}
+              >
+                <ValueMark a={a} v={v} />
+                {v}
+              </button>
+            ))}
+          <button
+            aria-expanded={more}
+            onClick={() => {
+              search("");
+              toggleMore(!more);
+            }}
+          >
+            {more
+              ? "Скрыть"
+              : modes.includes(value)
+                ? "Ещё " + (all.length - modes.length)
+                : value || "Все"}
+          </button>
+        </div>
+      )}
+      <aside className="panel" hidden={display && !more}>
         <h2>
           Значения{" "}
           <span title="Пройдено заданий">
@@ -223,7 +383,7 @@ export function ValuePicker({ a, initial }) {
             value={q}
             onChange={(e) => {
               search(e.target.value);
-              resetNumbers();
+              compare(false);
             }}
           />
         </label>
@@ -242,7 +402,7 @@ export function ValuePicker({ a, initial }) {
             className="btn"
             onClick={() => {
               search("");
-              resetNumbers();
+              compare(false);
             }}
           >
             Очистить поиск
@@ -257,8 +417,44 @@ export function ValuePicker({ a, initial }) {
             <Copy text={lesson.primary.key + ": " + current + ";"} />
           </div>
           <p aria-live="polite">
-            {edited ? describe(a, current) : lesson.primary.help}
+            {paint
+              ? "Выбран цвет " + paint + ". " + a.desc + "."
+              : edited
+                ? describe(a, current)
+                : lesson.primary.help}
           </p>
+          {palette && (
+            <PaintPicker
+              key={value}
+              name={a.n}
+              value={current}
+              change={(paint) => update({ paint })}
+            />
+          )}
+          {/shadow|background|border$|outline$/.test(a.n) &&
+            !paint &&
+            value.match(/#[0-9a-f]{6}/i) && (
+              <div className="ink-row">
+                {[...value.matchAll(/#[0-9a-f]{6}/gi)].map((match, i) => {
+                  const offset = match.index,
+                    ink = match[0];
+                  return (
+                    <label key={offset}>
+                      <input
+                        type="color"
+                        value={session.inks?.[offset] || ink}
+                        onChange={(e) =>
+                          update({
+                            inks: { ...session.inks, [offset]: e.target.value },
+                          })
+                        }
+                      />{" "}
+                      Цвет {i + 1}
+                    </label>
+                  );
+                })}
+              </div>
+            )}
           {a.n === "text-overflow" && (
             <Range
               label="Ширина строки"
@@ -311,6 +507,37 @@ export function ValuePicker({ a, initial }) {
               </div>
               <MeasuredExample lesson={example} before={before} />
               {lesson.note && <p>{lesson.note}</p>}
+              {display &&
+                lesson.kind === "flex" &&
+                rules["align-content"] &&
+                !/wrap/.test(
+                  (rules["flex-wrap"] || rules["flex-flow"] || "").replace(
+                    "nowrap",
+                    "",
+                  ),
+                ) && (
+                  <p className="hint">
+                    Для align-content включите перенос строк через flex-wrap.
+                  </p>
+                )}
+              {hasPanel && (
+                <div className="live-code">
+                  <div className="row">
+                    <strong>CSS</strong>
+                    <span className="grow" />
+                    <button onClick={openEditor}>
+                      <CodeXml />В редактор
+                    </button>
+                    <Copy text={css} />
+                  </div>
+                  <pre>{css}</pre>
+                  {storageError && (
+                    <small>
+                      Не удалось сохранить копию. Скопируйте код кнопкой выше.
+                    </small>
+                  )}
+                </div>
+              )}
             </>
           ) : (
             <UnsupportedExample lesson={lesson} />
@@ -318,7 +545,7 @@ export function ValuePicker({ a, initial }) {
           <details className="field-guide">
             <summary>Когда применять и что проверить</summary>
             <p>{guide[a.n] || guide[a.cat] || guide["Другое"]}</p>
-            {lesson.active.map(({ key, val, help }) => (
+            {active.map(({ key, val, help }) => (
               <p key={key}>
                 <code>
                   {key}: {val}
@@ -335,13 +562,12 @@ export function ValuePicker({ a, initial }) {
             <a
               className="btn primary"
 
-              onClick={() => pick(value)}
               href={lessonLink(a, value)}
             >
               {edited
                 ? "Урок по исходному значению"
                 : lesson.supported
-                  ? "Редактор и практика"
+                  ? "Урок и практика"
                   : "Разбор и тест"}{" "}
               <ArrowRight />
             </a>
@@ -359,16 +585,40 @@ export function ValuePicker({ a, initial }) {
             )}
             <details>
               <summary>
-                <BookOpen /> Код примера
+                <BookOpen /> HTML и базовые стили
               </summary>
-              <pre>{codeFor(example, lesson.active)}</pre>
+              {!hasPanel && <pre>{css}</pre>}
               <small>Базовые стили CSS</small>
               <pre>{example.base}</pre>
               <small>Разметка HTML</small>
-              <pre>{lesson.html}</pre>
+              <pre>{example.html}</pre>
             </details>
           </div>
         </section>
+      )}
+      {hasPanel && (
+        <Inspector
+          key={value}
+          lesson={lesson}
+          entries={entries}
+          last={session.last}
+          rules={rules}
+          focus={focusKey}
+          count={count}
+          setCount={(count) => update({ count })}
+          change={changeRule}
+          reset={() => {
+            setSceneWidth(220);
+            update({
+              rules: initialRules,
+              last: {},
+              inks: {},
+              paint: null,
+              edits: {},
+              count: defaultCount,
+            });
+          }}
+        />
       )}
     </section>
   );

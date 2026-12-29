@@ -1,3 +1,4 @@
+import { groupedURL, contextFor, displayURL } from "../utils/workshop";
 import { Rail } from "../components/catalog/Rail";
 import { basics, group, belongs, synonyms } from "../data/browse";
 import { Sprout, Bookmark, History, Sparkles } from "lucide-react";
@@ -100,8 +101,21 @@ export function Catalog({ favorites, query }) {
       if (value) matches.set(a, value);
     }
   }
-  const destination = (a) =>
-    matches.has(a) ? lessonLink(a, matches.get(a)) : articleURL(a);
+  function destination(a) {
+    const val = matches.get(a);
+    if (a.n === "display" && val) return displayURL(val);
+    if (!favorites && shelf !== "recent") {
+      const url = groupedURL(a, category, val);
+      if (url) return url;
+    }
+    return val ? lessonLink(a, val) : articleURL(a);
+  }
+  function labelFor(a) {
+    const info = contextFor(a, category);
+    return info && !favorites && shelf !== "recent"
+      ? info.parent + (info.parent === "display" ? ": " + info.preview : "")
+      : "";
+  }
   let rows = db.filter(
     (a) =>
       (!favorites || saved.includes(a.id)) &&
@@ -116,6 +130,24 @@ export function Catalog({ favorites, query }) {
         synonyms[search]?.split(" ").includes(a.n) ||
         [a.n, a.desc, a.cat, a.g].join(" ").toLowerCase().includes(search)),
   );
+  const grouped = new Map();
+  if (
+    (frequent || shelf === "basic") &&
+    !search &&
+    !favorites &&
+    !category &&
+    !level
+  ) {
+    const names = new Set(rows.map((a) => a.n));
+    rows = rows.filter((a) => {
+      const item = contextFor(a, category);
+      if (!item || !names.has(item.parent)) return true;
+      if (!grouped.has(item.parent)) grouped.set(item.parent, []);
+      grouped.get(item.parent).push(a);
+      return false;
+    });
+    rows.sort((a, b) => Number(b.n === "display") - Number(a.n === "display"));
+  }
   const score = (a) =>
     7 * Number(synonyms[search]?.split(" ")[0] === a.n) +
     5 * Number(a.n.toLowerCase() === search) +
@@ -168,13 +200,11 @@ export function Catalog({ favorites, query }) {
       "Эффекты",
       "Анимации",
     );
-  const suggestions = rows
-    .slice(0, 5)
-    .map((a) => ({
-      label: a.n + (matches.has(a) ? ": " + matches.get(a) : ""),
-      tag: types[a.type],
-      url: destination(a),
-    }));
+  const suggestions = rows.slice(0, 5).map((a) => ({
+    label: a.n + (matches.has(a) ? ": " + matches.get(a) : ""),
+    tag: labelFor(a) || types[a.type],
+    url: destination(a),
+  }));
   if (search === "grid")
     suggestions.push({
       label: "CSS Grid",
@@ -277,7 +307,14 @@ export function Catalog({ favorites, query }) {
             <div className="quick-links">
               <span>Популярное</span>
               {["display", "flex", "grid", "color"].map((n) => (
-                <a key={n} href={articleURL(byName(n))}>
+                <a
+                  key={n}
+                  href={
+                    ["flex", "grid"].includes(n)
+                      ? displayURL(n)
+                      : articleURL(byName(n))
+                  }
+                >
                   {n}
                 </a>
               ))}
@@ -335,12 +372,11 @@ export function Catalog({ favorites, query }) {
             Градиенты и тени
           </a>
           <a
-            href={
-              journey.claimed ? "#/awards" : taskURL(journey.daily) + "?daily=1"
-            }
+            title={journey.daily.title + " · " + journey.daily.brief}
+            href={taskURL(journey.daily) + "?daily=1"}
           >
             <CalendarHeart />
-            Задание дня
+            {journey.claimed ? "Задание решено" : "Задание дня"}
           </a>
         </Rail>
       )}
@@ -434,6 +470,21 @@ export function Catalog({ favorites, query }) {
                   <Badge level={a.level} />
                 </div>
                 <p>{a.desc}</p>
+                {labelFor(a) && (
+                  <small className="group-label">Внутри {labelFor(a)}</small>
+                )}
+                {grouped.has(a.n) && (
+                  <small className="group-label">
+                    {a.n === "display"
+                      ? "Flexbox · Grid · Block · Inline"
+                      : grouped
+                          .get(a.n)
+                          .slice(0, 2)
+                          .map((x) => x.n)
+                          .join(" · ")}
+                    　+{grouped.get(a.n).length}
+                  </small>
+                )}
               </div>
             </a>
             <Save a={a} />

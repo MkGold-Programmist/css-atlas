@@ -1,3 +1,5 @@
+import { dailyTask } from "../data/daily";
+export { dailyTask };
 import { useEffect, useState } from "react";
 import { tasks } from "../data/tasks";
 import { experience } from "../data/achievements";
@@ -23,8 +25,6 @@ export function localDay(date = new Date()) {
     Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
   );
 }
-const rotation = tasks.filter((t) => t.tier < 2);
-export const dailyTask = (day) => rotation[day % rotation.length];
 export const bonus = 20;
 export function useJourney(done) {
   const [goal, setGoal] = useLocal("atlas-goal", "full");

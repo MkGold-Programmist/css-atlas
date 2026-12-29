@@ -1,5 +1,9 @@
+import { useEffect, useState, useRef } from "react";
 import {
   Sun,
+  Waves,
+  BriefcaseBusiness,
+  Check,
   Moon,
   Bookmark,
   Trophy,
@@ -12,7 +16,35 @@ import {
 import { useApp } from "../../context/AppContext.js";
 
 export function Header({ page }) {
-  let { light, setLight, journey, saved } = useApp();
+  const { theme, setTheme, journey, saved } = useApp();
+  const [open, setOpen] = useState(false),
+    menu = useRef(),
+    trigger = useRef();
+  const themes = {
+    dusk: ["Сумерки", Moon],
+    dawn: ["Рассвет", Sun],
+    aqua: ["Aqua", Waves],
+    strict: ["Строгость", BriefcaseBusiness],
+  };
+  const Icon = themes[theme]?.[1] || Moon;
+  useEffect(() => {
+    if (!open) return;
+    function close(e) {
+      if (!menu.current?.contains(e.target)) setOpen(false);
+    }
+    function escape(e) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        trigger.current.focus();
+      }
+    }
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
   return (
     <header>
       <div className="wrap bar">
@@ -66,14 +98,50 @@ export function Header({ page }) {
           >
             <Bookmark fill={saved.length ? "currentColor" : "none"} />
           </a>
-          <button
-            title={light ? "Тёмная тема" : "Светлая тема"}
-            aria-label="Сменить тему"
-            className="icon"
-            onClick={() => setLight(light ? 0 : 1)}
+          <div
+            className="theme-switch"
+            ref={menu}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+            }}
           >
-            {light ? <Moon /> : <Sun />}
-          </button>
+            <button
+              className="icon"
+              title="Оформление"
+              ref={trigger}
+              aria-expanded={open}
+              aria-label="Сменить тему"
+              onClick={() => setOpen(!open)}
+            >
+              <Icon />
+            </button>
+            {open && (
+              <div
+                className="theme-menu panel"
+                role="group"
+                aria-label="Оформление"
+              >
+                <strong>Оформление</strong>
+                {Object.entries(themes).map(([key, [name, Symbol]]) => (
+                  <button
+                    key={key}
+                    aria-pressed={key === theme}
+                    onClick={() => {
+                      setTheme(key);
+                      setOpen(false);
+                      trigger.current.focus();
+                    }}
+                  >
+                    <i className={"tone-" + key}>
+                      <Symbol />
+                    </i>
+                    {name}
+                    {key === theme && <Check />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </header>
