@@ -13,6 +13,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // Библиотеки меняются редко: отдельный файл остаётся в кеше после обновлений сайта.
+          if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id))
+            return "react";
           if (
             /\/src\/data\/(collection|combinations|tasks|specialLessons)\.js$/.test(
               id,

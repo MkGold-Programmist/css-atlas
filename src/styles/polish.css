@@ -1,0 +1,111 @@
+/* Последний слой: компактнее главная, разделы каталога и спокойные отклики. */
+.section-note {
+  margin: -14px 0 20px;
+}
+
+.section-list {
+  display: grid;
+  gap: 12px;
+}
+.section-list details {
+  background: var(--box);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0 18px;
+}
+.section-list summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 16px 0;
+  cursor: pointer;
+}
+.section-list summary h3 {
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+.section-list summary small {
+  color: var(--accent);
+  font-weight: 700;
+}
+.section-list summary span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.section-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  gap: 6px;
+}
+.section-list li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 58px;
+  min-width: 0;
+}
+.section-list a {
+  display: block;
+  height: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+.section-list a:hover {
+  background: var(--hover);
+  border-color: var(--line);
+}
+.section-list code {
+  display: block;
+  font-weight: 700;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.section-list a span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.grid > article {
+  transition:
+    translate 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.grid > article:hover {
+  translate: 0 -3px;
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: var(--shadow);
+}
+.grid > article,
+.list > article {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 270px;
+}
+
+@media (min-width: 981px) {
+  .hero.dusk {
+    min-height: 300px;
+    padding-block: 28px;
+    margin-top: 18px;
+  }
+  .hero.dusk h1 {
+    font-size: clamp(2.2rem, 3.8vw, 3.4rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid > article {
+    transition: none;
+  }
+  .grid > article:hover {
+    translate: none;
+  }
+}

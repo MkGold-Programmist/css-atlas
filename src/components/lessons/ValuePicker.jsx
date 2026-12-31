@@ -25,6 +25,8 @@ import { Palette, RotateCcw } from "lucide-react";
 import { useState, useRef, useLayoutEffect } from "react";
 import {
   CircleCheck,
+  ChevronLeft,
+  ChevronRight,
   Search,
   ArrowRight,
   Braces,
@@ -35,6 +37,8 @@ import { Preview } from "../editor/Preview";
 import { Copy } from "../editor/Copy";
 import { trainingId, buildLesson, codeFor } from "../../utils/lesson";
 import { optionsFor } from "../../utils/lessonOptions";
+import { valueGroups } from "../../utils/valueInfo";
+import { ValueBook } from "./ValueBook";
 
 function ValueMark({ a, v }) {
   if (a.n === "display")
@@ -222,7 +226,8 @@ function MeasuredExample({
 }
 export function ValuePicker({ a, initial, focus, setting, raw }) {
   const { done } = useApp();
-  const { main, globals, all } = optionsFor(a);
+  const { main, all } = optionsFor(a);
+  const groups = valueGroups(a);
 
   const [storageError, setError] = useState(false);
   const [choice, choose] = useState(
@@ -230,6 +235,7 @@ export function ValuePicker({ a, initial, focus, setting, raw }) {
   );
   const [more, toggleMore] = useState(false);
   const [q, search] = useState("");
+  const [folded, fold] = useState({});
   const [before, compare] = useState(false);
   const visible = all.filter((v) =>
     v.toLowerCase().includes(q.trim().toLowerCase()),
@@ -393,6 +399,17 @@ export function ValuePicker({ a, initial, focus, setting, raw }) {
     previous.current = lastCss.current;
     lastCss.current = css;
   }
+  function step(by) {
+    pick(all[(all.indexOf(value) + by + all.length) % all.length]);
+  }
+  function open(g) {
+    return q || g.values.includes(value) || (folded[g.id] ?? g.id === "basic");
+  }
+  function show(v) {
+    search("");
+    pick(v);
+    document.querySelector(".explore")?.scrollIntoView({ block: "start" });
+  }
   function option(v) {
     return (
       <button key={v} aria-pressed={value === v} onClick={() => pick(v)}>
@@ -405,6 +422,7 @@ export function ValuePicker({ a, initial, focus, setting, raw }) {
     );
   }
   return (
+    <>
     <section
       className={
         "explore" +
@@ -465,11 +483,25 @@ export function ValuePicker({ a, initial, focus, setting, raw }) {
           />
         </label>
         <div ref={list} className="value-list" key={q}>
-          {main.filter((v) => visible.includes(v)).map(option)}
-          {globals.some((v) => visible.includes(v)) && (
-            <small>Общие значения CSS</small>
-          )}
-          {globals.filter((v) => visible.includes(v)).map(option)}
+          {groups.map((g) => {
+            const items = g.values.filter((v) => visible.includes(v));
+            if (!items.length) return null;
+            return (
+              <details className="value-group" key={g.id} open={!!open(g)}>
+                <summary
+                  title={g.note}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    fold({ ...folded, [g.id]: !open(g) });
+                  }}
+                >
+                  <span>{g.title}</span>
+                  {items.length}
+                </summary>
+                {items.map(option)}
+              </details>
+            );
+          })}
         </div>
       </aside>
       {!lesson ? (
@@ -491,7 +523,27 @@ export function ValuePicker({ a, initial, focus, setting, raw }) {
             <code>
               {lesson.primary.key}: <em>{current}</em>;
             </code>
-            <Copy text={lesson.primary.key + ": " + current + ";"} />
+            <span className="value-step">
+              <button
+                type="button"
+                className="icon"
+                title="Предыдущее значение"
+                aria-label="Предыдущее значение"
+                onClick={() => step(-1)}
+              >
+                <ChevronLeft />
+              </button>
+              <button
+                type="button"
+                className="icon"
+                title="Следующее значение"
+                aria-label="Следующее значение"
+                onClick={() => step(1)}
+              >
+                <ChevronRight />
+              </button>
+              <Copy text={lesson.primary.key + ": " + current + ";"} />
+            </span>
           </div>
           <p aria-live="polite">
             {paint
@@ -790,5 +842,7 @@ export function ValuePicker({ a, initial, focus, setting, raw }) {
         />
       )}
     </section>
+    <ValueBook a={a} current={value} pick={show} />
+    </>
   );
 }

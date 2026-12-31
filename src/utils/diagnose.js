@@ -40,7 +40,12 @@ export function cssProblems(source) {
   };
   // Пропущенную «;» ищем сами: парсер после неё путается. Дальше разбираем уже исправленный текст.
   const gaps = [];
-  for (const m of source.matchAll(
+  // Комментарии и строки закрываем пробелами: внутри них «имя: значение» ничего не значит.
+  const code = source.replace(
+    /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,
+    (m) => (m[0] === "/" ? m.replace(/[^\n]/g, " ") : "x".repeat(m.length)),
+  );
+  for (const m of code.matchAll(
     /(?<=^|[;{])([ \t]*-?[a-z][\w-]*[ \t]*:[^;{}\n]*[^;{},\s])[ \t]*\n(?=\s*-?[a-z][\w-]*[ \t]*:[^{}\n]*(?:[;}\n]|$))/gim,
   )) {
     const at = m.index + m[1].length;
@@ -64,9 +69,14 @@ export function cssProblems(source) {
       fix && { ...fix, from: back(fix.from), to: back(fix.to) },
       severity,
     );
+  // Одна поломка даёт парсеру несколько узлов ошибки, а человеку хватит одного сообщения на строку.
+  const broken = new Set();
   parser.parse(text).iterate({
     enter(node) {
       if (node.type.isError) {
+        const line = lineAt(text, node.from);
+        if (broken.has(line)) return;
+        broken.add(line);
         const tail = text.slice(node.from).trim();
         add(
           node.from === text.length ? Math.max(0, node.from - 1) : node.from,
@@ -87,7 +97,8 @@ export function cssProblems(source) {
       }
       if (node.name !== "Declaration") return;
       const owner = node.node.parent?.parent?.name;
-      if (owner !== "RuleSet") return;
+      if (!["RuleSet", "KeyframeList", "KeyframeSelector"].includes(owner))
+        return;
       const part = text.slice(node.from, node.to),
         colon = part.indexOf(":");
       if (colon < 0) return;
@@ -96,6 +107,17 @@ export function cssProblems(source) {
         value = raw.replace(/!important\s*$/i, "").trim();
       if (!/^-?[a-z][\w-]*$/i.test(key) || key.startsWith("--")) return;
       if (!CSS.supports(key, "initial")) {
+        // Префиксы других браузеров пишут специально, это не опечатка.
+        if (key.startsWith("-")) {
+          add(
+            node.from,
+            node.from + key.length,
+            key + " — префикс другого браузера, здесь он не работает",
+            null,
+            "warning",
+          );
+          return;
+        }
         const known = properties.includes(key);
         const guess = !known && nearest(key.toLowerCase(), properties);
         add(
@@ -114,7 +136,8 @@ export function cssProblems(source) {
           },
           known ? "warning" : "error",
         );
-      } else if (value && !CSS.supports(key, value))
+      } else if (value && !CSS.supports(key, value)) {
+        broken.add(lineAt(text, node.from));
         add(
           node.from + colon + 1 + raw.search(/\S/),
           node.to,
@@ -125,6 +148,7 @@ export function cssProblems(source) {
             ? { name: "Добавить px", from: node.to, to: node.to, insert: "px" }
             : null,
         );
+      }
     },
   });
   return out;
@@ -147,6 +171,21 @@ export function htmlProblems(text) {
     ids = new Set();
   const add = (from, to, message, fix, severity = "error") =>
     out.length < 30 && out.push({ from, to, message, severity, fix });
+  // Незакрытая кавычка «съедает» остаток тега, поэтому называем причину прямо.
+  for (const m of text
+    .replace(/<!--[\s\S]*?(?:-->|$)/g, (s) => s.replace(/[^\n]/g, " "))
+    .matchAll(/<[a-z][^<>]*?=\s*("[^"<>]*(?=>)|'[^'<>]*(?=>))(?=>[^"']*(?:<|$))/gi))
+    add(
+      m.index,
+      m.index + m[0].length,
+      "Не закрыта кавычка в атрибуте",
+      {
+        name: "Закрыть кавычку",
+        from: m.index + m[0].length,
+        to: m.index + m[0].length,
+        insert: m[1][0],
+      },
+    );
   const pattern =
     /<!--[\s\S]*?(?:-->|$)|<!doctype[^>]*>|<(\/?)([a-z][\w-]*)((?:"[^"]*"|'[^']*'|[^'"<>])*)(>|(?=<)|$)/gi;
   let m;
@@ -305,7 +344,11 @@ export function htmlProblems(text) {
         to: text.length,
         insert: "</" + s.name + ">",
       });
-  return out.sort((a, b) => a.from - b.from);
+  // При незакрытой кавычке тег не прочитан, и жалобы на лишний закрывающий тег только путают.
+  const quote = out.some((x) => x.message.startsWith("Не закрыта кавычка"));
+  return out
+    .filter((x) => !(quote && x.message.startsWith("Закрывающий")))
+    .sort((a, b) => a.from - b.from);
 }
 export const problems = (text, isHTML) =>
   isHTML ? htmlProblems(text) : cssProblems(text);

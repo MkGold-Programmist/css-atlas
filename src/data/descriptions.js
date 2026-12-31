@@ -5,17 +5,37 @@ const groups = [
     "Свойство с ограниченной поддержкой",
   ],
   [
+    /^(display|visibility|contain|content-visibility|table-layout|caption-side|empty-cells|border-collapse|border-spacing|overlay|reading-|masonry|frame-sizing)/,
+    "Раскладка",
+    "Определяет, как элемент участвует в раскладке страницы",
+  ],
+  [
+    /^(list-style|counter-|content$|quotes)/,
+    "Списки и вставки",
+    "Оформляет маркеры, счётчики и вставляемый текст",
+  ],
+  [
+    /^(object-|image-)/,
+    "Изображения",
+    "Настраивает показ картинок и видео",
+  ],
+  [
+    /^(--|all$|will-change|zoom)/,
+    "Переменные и служебные",
+    "Служебная настройка поведения стилей",
+  ],
+  [
     /^(background|color|accent|print-color|forced-color|dynamic-range)/,
     "Цвет и фон",
     "Управляет цветом или оформлением фона",
   ],
   [
-    /^(font|text|word|letter|line-|white|writing|hyphen|tab-|unicode|direction|ruby|initial-letter|hanging|vertical)/,
+    /^(font|text|word|letter|line-|white|writing|hyphen|tab-|unicode|direction|ruby|initial-letter|hanging|vertical|dominant-baseline|alignment-baseline|baseline-|math-|speak)/,
     "Типографика",
     "Настраивает отображение текста",
   ],
   [
-    /^(grid|place|align-|justify|gap|row-gap|column-gap|flex|order)/,
+    /^(grid|place|align-(content|items|self|tracks)|justify|gap|row-gap|column-gap|flex|order)/,
     "Flexbox и Grid",
     "Настраивает раскладку и выравнивание элементов",
   ],

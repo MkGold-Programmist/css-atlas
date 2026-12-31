@@ -10,6 +10,7 @@ import { popularProperties } from "../data/popular.js";
 import {
   Flame,
   Layers,
+  FolderTree,
   Search,
   LayoutGrid,
   List,
@@ -39,6 +40,8 @@ const icons = {
 import { currentTags, tagByName, tagURL } from "../data/htmlTags.js";
 import { matchTags } from "../utils/matchTags.js";
 import { Library } from "../components/lessons/Library";
+import { sections, bySection } from "../data/sections.js";
+import { Sections } from "../components/catalog/Sections.jsx";
 export function Catalog({ favorites, query }) {
   const { recent, setRecent, saved, journey, words } = useApp(),
     input = useRef(null);
@@ -196,17 +199,12 @@ export function Catalog({ favorites, query }) {
     type === "all"
       ? []
       : [...new Set(db.filter((a) => a.type === type).map(group))];
-  if (type === "properties")
-    groups.unshift(
-      "Типографика",
-      "Размеры и отступы",
-      "Цвет и фон",
-      "Позиция",
-      "Flexbox",
-      "Grid",
-      "Эффекты",
-      "Анимации",
-    );
+  if (type === "properties") {
+    // Flexbox и Grid удобнее искать по отдельности, общий пункт только повторял бы их.
+    const rest = groups.filter((g) => g !== "Flexbox и Grid").sort(bySection);
+    groups.splice(0, groups.length, ...rest);
+    groups.splice(groups.indexOf("Позиция"), 0, "Flexbox", "Grid");
+  }
   const suggestions = rows.slice(0, 5).map((a) => ({
     label: a.n + (matches.has(a) ? ": " + matches.get(a) : ""),
     tag: labelFor(a) || types[a.type],
@@ -501,18 +499,27 @@ export function Catalog({ favorites, query }) {
           />
         </div>
         <div className="views">
-          {[LayoutGrid, List].map((Icon, i) => (
+          {[
+            ["grid", "Сетка", LayoutGrid],
+            ["list", "Список", List],
+            ["sections", "По разделам", FolderTree],
+          ].map(([id, label, Icon]) => (
             <button
-              key={i}
-              aria-label={i ? "Список" : "Сетка"}
-              className={view === (i ? "list" : "grid") ? "active" : ""}
-              onClick={() => setView(i ? "list" : "grid")}
+              key={id}
+              title={label}
+              aria-label={label}
+              className={view === id ? "active" : ""}
+              onClick={() => setView(id)}
             >
               <Icon />
             </button>
           ))}
         </div>
       </div>
+      {sections[category] && <p className="section-note">{sections[category]}</p>}
+      {view === "sections" ? (
+        <Sections rows={rows} url={destination} />
+      ) : (
       <div className={view}>
         {rows.slice(0, +limit || 24).map((a) => (
           <article key={a.id}>
@@ -548,6 +555,7 @@ export function Catalog({ favorites, query }) {
           </article>
         ))}
       </div>
+      )}
       <div className="more">
         {!rows.length ? (
           favorites && saved.length === savedTags.length && !q ? (
@@ -578,6 +586,7 @@ export function Catalog({ favorites, query }) {
             </>
           )
         ) : (
+          view !== "sections" &&
           rows.length > limit && (
             <button
               className="btn"

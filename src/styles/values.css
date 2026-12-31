@@ -1,0 +1,253 @@
+/* Факты о свойстве, группы значений и справочник значений. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+  padding: 0;
+}
+.facts div {
+  background: var(--box);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-width: 0;
+}
+.facts dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.facts dd {
+  margin: 2px 0 0;
+  font-weight: 620;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.value-list .value-group summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 650;
+  padding: 10px 4px 6px;
+}
+.value-list .value-group summary::before {
+  content: "▸";
+}
+.value-list .value-group[open] > summary::before {
+  content: "▾";
+}
+.value-list .value-group summary span {
+  margin-right: auto;
+}
+.value-step {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.value-book {
+  margin: 34px 0 20px;
+}
+.book-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.book-head .control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(320px, 100%);
+}
+.book-head input {
+  width: 100%;
+}
+.value-tester {
+  background: linear-gradient(125deg, var(--soft), transparent 60%), var(--box);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+}
+.value-tester label {
+  display: grid;
+  gap: 8px;
+}
+.tester-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tester-line input {
+  flex: 1;
+  min-width: 140px;
+  height: 44px;
+  padding: 0 12px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font:
+    1rem Consolas,
+    monospace;
+}
+.tester-line input:focus {
+  border-color: var(--accent);
+}
+.tester-result {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--fg);
+}
+.tester-result.good svg {
+  color: var(--green);
+}
+.tester-result.bad svg {
+  color: var(--red);
+}
+.tester-stage iframe {
+  display: block;
+  width: 100%;
+  height: 220px;
+  border: 0;
+  border-radius: 12px;
+}
+.book-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 4px;
+}
+.book-tabs button {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
+  min-height: 40px;
+  font-size: 0.9rem;
+}
+.book-tabs button[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.book-group {
+  margin-top: 26px;
+}
+.book-group > p {
+  margin: 4px 0 14px;
+  font-size: 0.93rem;
+}
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 12px;
+}
+.value-book article {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--box);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.value-book article.current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.value-book article header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  border: 0;
+  background: none;
+}
+.value-book article header code {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.value-book article header span {
+  flex: none;
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--hover);
+  color: var(--muted);
+}
+.value-book article p {
+  color: var(--fg);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.value-book article footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: auto 0 0;
+  border: 0;
+}
+.value-book .global h3 {
+  color: var(--gold);
+}
+
+.siblings {
+  margin: 28px 0 0;
+}
+.siblings .row {
+  margin-top: 12px;
+  gap: 8px;
+}
+.siblings .chip {
+  height: 36px;
+  padding: 0 12px;
+  font-family: Consolas, monospace;
+}
+
+/* Когда список значений стоит над примером, группы идут друг под другом, а кнопки — в строку. */
+.displays aside .value-list .value-group {
+  flex: 0 0 100%;
+}
+.displays aside .value-list .value-group button {
+  display: inline-flex;
+  width: auto;
+  margin: 0 4px 4px 0;
+}
+@media (max-width: 1100px) {
+  .explore aside.panel,
+  .explore.with-rules aside.panel {
+    display: block;
+  }
+  .explore aside.panel .control {
+    width: 100%;
+  }
+  .explore aside.panel .value-list,
+  .explore.with-rules aside.panel .value-list {
+    display: block;
+    max-height: 176px;
+    overflow: auto;
+    white-space: normal;
+    margin-top: 8px;
+  }
+  .explore aside.panel .value-group button {
+    display: inline-flex;
+    width: auto;
+    max-width: 100%;
+    margin: 0 4px 4px 0;
+  }
+}

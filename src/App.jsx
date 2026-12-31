@@ -6,7 +6,6 @@ import { Header } from "./components/layout/Header.jsx";
 import { Footer } from "./components/layout/Footer.jsx";
 import { db } from "./data/catalog.js";
 import { route } from "./utils/routes.js";
-import { findTask } from "./utils/exercises.js";
 import { Catalog } from "./pages/Catalog.jsx";
 const Property = lazy(() =>
   import("./pages/Property.jsx").then(({ Property }) => ({
@@ -29,11 +28,6 @@ const Html = lazy(() =>
 );
 const Tag = lazy(() =>
   import("./pages/Tag.jsx").then(({ Tag }) => ({ default: Tag })),
-);
-const HtmlTask = lazy(() =>
-  import("./pages/HtmlTask.jsx").then(({ HtmlTask }) => ({
-    default: HtmlTask,
-  })),
 );
 const Trainer = lazy(() =>
   import("./pages/Trainer.jsx").then(({ Trainer }) => ({ default: Trainer })),
@@ -58,12 +52,6 @@ const Practice = lazy(() =>
 const Awards = lazy(() =>
   import("./pages/Awards.jsx").then(({ Awards }) => ({ default: Awards })),
 );
-const Challenge = lazy(() =>
-  import("./pages/Challenge.jsx").then(({ Challenge }) => ({
-    default: Challenge,
-  })),
-);
-import { Quiz } from "./pages/Quiz.jsx";
 const Sandbox = lazy(() =>
   import("./pages/Sandbox.jsx").then(({ Sandbox }) => ({ default: Sandbox })),
 );
@@ -72,6 +60,8 @@ const Combinations = lazy(() =>
     default: Combinations,
   })),
 );
+
+const TaskRoute = lazy(() => import("./pages/TaskRoute.jsx"));
 
 export function App() {
   const [theme, setTheme] = useLocal(
@@ -106,17 +96,8 @@ export function App() {
     document.documentElement.dataset.theme = theme;
   }, [light, theme]);
   const article = page === "article" && db.find((a) => a.id === id),
-    task = page === "task" && findTask(id),
     tag = page === "tag" && tagByName(id),
     topic = page === "topic" && topics.find((t) => t.id === id);
-  const lab = new URLSearchParams(query).get("lab");
-  const boundTask =
-    task?.lessonLink && lab
-      ? {
-          ...task,
-          lessonLink: task.lessonLink + "&lab=" + encodeURIComponent(lab),
-        }
-      : task;
   useLayoutEffect(() => {
     history.scrollRestoration = "manual";
     const state = history.state;
@@ -164,7 +145,6 @@ export function App() {
   }, [page]);
   const title =
     article?.n ||
-    task?.title ||
     (tag && "<" + tag.n + ">") ||
     topic?.title ||
     {
@@ -198,16 +178,8 @@ export function App() {
   else if (page === "birth") content = <Birth />;
   else if (page === "trainer")
     content = <Trainer key={version} query={query} />;
-  else if (task?.kind === "html") content = <HtmlTask key={id} task={task} />;
-  else if (task?.options) content = <Quiz key={id} task={boundTask} />;
-  else if (task)
-    content = (
-      <Challenge
-        key={id + query}
-        task={boundTask}
-        dailyMode={query === "daily=1"}
-      />
-    );
+  else if (page === "task")
+    content = <TaskRoute id={id} query={query} />;
   else if (page === "practice")
     content = <Practice key={query} query={query} />;
   else if (page === "learn") content = <Learn />;

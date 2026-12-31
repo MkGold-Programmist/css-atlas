@@ -110,9 +110,15 @@ export function Ide({ storageKey = "sandbox" }) {
   }
   function insert([id, name, , html, css]) {
     const first = css.slice(0, css.indexOf("{")).trim();
+    // Ищем именно это правило: «.btn» не должен совпасть с «.btn-primary» или «.card .btn».
+    const rule = new RegExp(
+      "(^|[}\\n])\\s*" +
+        first.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
+        "\\s*[,{]",
+    );
     replace(
       [
-        text[0].includes(first)
+        rule.test(text[0])
           ? text[0]
           : (text[0].trimEnd() + "\n\n" + css).trim(),
         (text[1].trimEnd() + "\n\n" + html).trim(),
@@ -122,8 +128,8 @@ export function Ide({ storageKey = "sandbox" }) {
     );
   }
   function go(issue) {
-    if (issue.file !== 0 || !split)
-      pick(issue.file === 0 && split ? 1 : issue.file);
+    // Рядом видны HTML и CSS, поэтому для CSS достаточно вкладки HTML.
+    pick(issue.file === 0 && split ? 1 : issue.file);
     setTimeout(() => {
       const view = views.current[issue.file];
       if (!view?.dom.isConnected) return;

@@ -14,7 +14,70 @@ import { statusName } from "../data/catalog";
 import { explain } from "../data/explanations";
 import { combinations } from "../data/combinations";
 import { RecipeCard } from "../components/combinations/RecipeCard";
+import { valueGroups } from "../utils/valueInfo";
+import { db } from "../data/catalog";
 import { related } from "../data/tasks";
+
+function Facts({ a }) {
+  const sizes = Object.fromEntries(
+    valueGroups(a).map((g) => [g.id, g.values.length]),
+  );
+  const first = Array.isArray(a.i) ? a.i.join(", ") : a.i;
+  const facts = [
+    [
+      "Передаётся потомкам",
+      a.h === true ? "Да, наследуется" : a.h === false ? "Нет" : "Зависит от случая",
+    ],
+    ["Если не задано", first && first !== "seeProse" ? first : "см. спецификацию"],
+    [
+      "Значения",
+      (sizes.basic || 0) +
+        " основных · " +
+        (sizes.extra || 0) +
+        " доп. · " +
+        (sizes.global || 0) +
+        " общих",
+    ],
+    [
+      "Ваш браузер",
+      CSS.supports(a.n === "--*" ? "--accent" : a.n, "initial")
+        ? "Поддерживает"
+        : "Не поддерживает",
+    ],
+  ];
+  return (
+    <dl className="facts">
+      {facts.map(([name, text]) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>{text}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Siblings({ a }) {
+  const list = db
+    .filter((x) => x !== a && x.type === a.type && x.cat === a.cat)
+    .slice(0, 18);
+  if (!list.length) return null;
+  return (
+    <section className="siblings">
+      <h2>Ещё из раздела «{group(a)}»</h2>
+      <div className="row">
+        {list.map((x) => (
+          <a className="chip" key={x.id} href={articleURL(x)} title={x.desc}>
+            {x.n}
+          </a>
+        ))}
+        <a className="chip" href={parentLink(a)}>
+          Весь раздел →
+        </a>
+      </div>
+    </section>
+  );
+}
 
 function Reference({ a }) {
   return (
@@ -94,13 +157,9 @@ export function Property({ a, query }) {
         ) : null}
         <a
           className="crumb"
-          href={
-            a.n === "display"
-              ? "#/?type=properties&category=Flexbox+и+Grid"
-              : parentLink(a)
-          }
+          href={parentLink(a)}
         >
-          {a.n === "display" ? "Раскладка" : group(a)}
+          {group(a)}
         </a>
         <a className="chip" href="#/?focus=1">
           Поиск
@@ -131,6 +190,7 @@ export function Property({ a, query }) {
               списка.
             </p>
           )}
+          <Facts a={a} />
           <ValuePicker
             raw={raw}
             a={a}
@@ -197,6 +257,7 @@ export function Property({ a, query }) {
         </>
       )}
       <Reference a={a} />
+      <Siblings a={a} />
     </div>
   );
 }

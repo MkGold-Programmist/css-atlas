@@ -1,28 +1,5 @@
-import { optionsFor } from "../../utils/lessonOptions";
-import { buildLesson, codeFor } from "../../utils/lesson";
-import { Preview } from "../editor/Preview";
-import { useState } from "react";
-function Miniature({ a }) {
-  const values = optionsFor(a).main;
-  const v = values.find((x) => CSS.supports(a.n, x));
-  if (!v)
-    return (
-      <code>
-        {a.n}: {values[0] || "initial"}
-      </code>
-    );
-  const lesson = buildLesson(a, v);
-  return (
-    <div className="mini-scene" inert>
-      <Preview
-        html={lesson.html}
-        style={codeFor(lesson, lesson.active)}
-        baseStyle={lesson.base}
-        title={a.n + " · " + v}
-      />
-    </div>
-  );
-}
+import { useState, lazy, Suspense } from "react";
+const Miniature = lazy(() => import("./Miniature"));
 export function Art({ a }) {
   const [live, show] = useState(false);
   const map = {
@@ -45,6 +22,7 @@ export function Art({ a }) {
     map[a.n] ||
     {
       Типографика: "text",
+      Раскладка: "flex",
       "Flexbox и Grid": "flex",
       Границы: "border",
       "Размеры и отступы": "margin",
@@ -61,7 +39,9 @@ export function Art({ a }) {
       onMouseLeave={() => show(false)}
     >
       {live && a.type === "properties" ? (
-        <Miniature a={a} />
+        <Suspense fallback={null}>
+          <Miniature a={a} />
+        </Suspense>
       ) : (
         <i>
           {style === "text" ? (
