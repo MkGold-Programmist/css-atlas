@@ -9,8 +9,10 @@ import { tiers } from "../data/tasks";
 import { taskURL } from "../utils/routes";
 import { TaskLine } from "../components/common/TaskLine.jsx";
 import { byName } from "../data/catalog.js";
-import { tasks, tracks } from "../data/tasks.js";
+import { tasks } from "../data/tasks.js";
 import { courses } from "../data/courses.js";
+import { SkillMap } from "../components/lessons/SkillMap.jsx";
+import { Today } from "../components/lessons/Today.jsx";
 import { articleURL } from "../utils/routes.js";
 
 export function Learn() {
@@ -26,9 +28,17 @@ export function Learn() {
         Обучение <em>с нуля</em>
       </h1>
       <p className="lead">
-        Идите сверху вниз или выберите нужное. Начните с «Рождения страницы»,
-        это две минуты.
+        Каждый день три коротких шага: вспомнить, прочитать, сделать.
       </p>
+      <Today />
+      <h2>Карта навыков</h2>
+      <p>
+        Восемь навыков по три шага. Нажмите на кружок, чтобы увидеть задания.
+      </p>
+      <SkillMap />
+      <Daily />
+      <h2>Темы простыми словами</h2>
+      <TopicList />
       <div className="start-path">
         <a href="#/birth">
           <strong>Рождение страницы</strong>
@@ -43,18 +53,12 @@ export function Learn() {
           </span>
           <ArrowRight />
         </a>
-        <a href="#/trainer">
-          <strong>Тренажёр памяти</strong>
-          <span>
-            {words.due
-              ? "Пора повторить: " + words.due
-              : "Десять слов за подход"}
-          </span>
+        <a href="#/combinations">
+          <strong>Готовые примеры</strong>
+          <span>Как свойства работают вместе</span>
           <ArrowRight />
         </a>
       </div>
-      <h2>Темы простыми словами</h2>
-      <TopicList />
       <h2>Маршрут по CSS</h2>
       <section className="panel path-card">
         <div>
@@ -102,42 +106,6 @@ export function Learn() {
           <small>При смене маршрута решения сохраняются.</small>
         </div>
       </section>
-      <h2>От основ до анимаций</h2>
-      <p>
-        В каждой теме три шага. Повторите пример, найдите ошибку и соберите свой
-        вариант.
-      </p>
-      <div className="lessons">
-        {tracks.map(({ name, description, topic, units }, i) => {
-          const count = units.filter((t) => done.includes(t.id)).length;
-          return (
-            <section className="panel lesson track" key={topic}>
-              <div className="row">
-                <small>0{i + 1} / 08</small>
-                <h3>{name}</h3>
-                <span className="grow" />
-                <small>{count} из 3</small>
-              </div>
-              <Progress value={count} max={3} />
-              <p>{description}</p>
-              <a className="chip" href={articleURL(byName(topic))}>
-                Разобрать {topic}
-              </a>
-              {units.map((t, j) => (
-                <a className="track-step" key={t.id} href={taskURL(t)}>
-                  <small>
-                    {done.includes(t.id) ? "✓ " : ""}
-                    {["Повторить", "Исправить", "Собрать"][j]}
-                  </small>
-                  {t.title}
-                  <ArrowRight />
-                </a>
-              ))}
-            </section>
-          );
-        })}
-      </div>
-      <Daily />
       <h2>Этапы маршрута</h2>
       {tiers.map((tier, i) => {
         const items = route.filter((t) => t.tier === i);

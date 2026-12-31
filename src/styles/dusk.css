@@ -104,12 +104,6 @@
   height: 145px;
   border-bottom: 1px solid var(--line);
 }
-.round i {
-  background: linear-gradient(130deg, #efbbff, #ac7bfd 60%, #7554ef);
-  box-shadow:
-    inset 1px 2px 2px #fffd,
-    0 10px 36px #905bff50;
-}
 .gradient i {
   box-shadow:
     inset 1px 2px 2px #fffa,

@@ -111,7 +111,8 @@ export function ValueBook({ a, current, pick }) {
         .map((v) => ({ v, text: describe(a, v), kind: valueKind(v) }))
         .filter(
           (x) =>
-            !q || (x.v + " " + x.text + " " + x.kind[0]).toLowerCase().includes(q),
+            !q ||
+            (x.v + " " + x.text + " " + x.kind[0]).toLowerCase().includes(q),
         ),
     }))
     .filter((g) => g.items.length);

@@ -516,45 +516,47 @@ export function Catalog({ favorites, query }) {
           ))}
         </div>
       </div>
-      {sections[category] && <p className="section-note">{sections[category]}</p>}
+      {sections[category] && (
+        <p className="section-note">{sections[category]}</p>
+      )}
       {view === "sections" ? (
         <Sections rows={rows} url={destination} />
       ) : (
-      <div className={view}>
-        {rows.slice(0, +limit || 24).map((a) => (
-          <article key={a.id}>
-            <a data-card={a.id} href={destination(a)}>
-              <Art a={a} />
-              <div className="info">
-                <div className="row">
-                  <h3>
-                    {a.n}
-                    {matches.has(a) && <em>: {matches.get(a)}</em>}
-                  </h3>
-                  <Badge level={a.level} />
+        <div className={view}>
+          {rows.slice(0, +limit || 24).map((a) => (
+            <article key={a.id}>
+              <a data-card={a.id} href={destination(a)}>
+                <Art a={a} />
+                <div className="info">
+                  <div className="row">
+                    <h3>
+                      {a.n}
+                      {matches.has(a) && <em>: {matches.get(a)}</em>}
+                    </h3>
+                    <Badge level={a.level} />
+                  </div>
+                  <p>{a.desc}</p>
+                  {labelFor(a) && (
+                    <small className="group-label">Внутри {labelFor(a)}</small>
+                  )}
+                  {grouped.has(a.n) && (
+                    <small className="group-label">
+                      {a.n === "display"
+                        ? "Flexbox · Grid · Block · Inline"
+                        : grouped
+                            .get(a.n)
+                            .slice(0, 2)
+                            .map((x) => x.n)
+                            .join(" · ")}
+                      　+{grouped.get(a.n).length}
+                    </small>
+                  )}
                 </div>
-                <p>{a.desc}</p>
-                {labelFor(a) && (
-                  <small className="group-label">Внутри {labelFor(a)}</small>
-                )}
-                {grouped.has(a.n) && (
-                  <small className="group-label">
-                    {a.n === "display"
-                      ? "Flexbox · Grid · Block · Inline"
-                      : grouped
-                          .get(a.n)
-                          .slice(0, 2)
-                          .map((x) => x.n)
-                          .join(" · ")}
-                    　+{grouped.get(a.n).length}
-                  </small>
-                )}
-              </div>
-            </a>
-            <Save a={a} />
-          </article>
-        ))}
-      </div>
+              </a>
+              <Save a={a} />
+            </article>
+          ))}
+        </div>
       )}
       <div className="more">
         {!rows.length ? (

@@ -2,10 +2,12 @@ import { useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
+  Ban,
   Check,
   CodeXml,
   Eye,
   GraduationCap,
+  Lightbulb,
   Plus,
   RotateCcw,
   ScanLine,
@@ -35,6 +37,10 @@ import { Badge, Save } from "../components/common/Controls.jsx";
 import { TaskLine } from "../components/common/TaskLine.jsx";
 import { Code } from "../components/editor/Editor.jsx";
 import { Copy } from "../components/editor/Copy.jsx";
+import { CopyText } from "../components/editor/CopyText.jsx";
+import { TagTries } from "../components/lessons/TagTries.jsx";
+import { tagGuide } from "../data/tagGuide.js";
+import { fullPage } from "../utils/page.js";
 import { Preview } from "../components/editor/Preview.jsx";
 import { tagBase } from "../components/editor/Mini.jsx";
 
@@ -50,7 +56,7 @@ function Anatomy({ t }) {
   return (
     <div className="anatomy">
       {parts.map(([kind, code, label], i) => (
-        <span className={"part-" + kind} key={i}>
+        <span className={"part-" + kind} key={i} style={{ "--i": i }}>
           <code>{code}</code>
           {label && <small>{label}</small>}
         </span>
@@ -63,7 +69,17 @@ export function Tag({ t }) {
   const [html, write] = useState(t.html),
     [style, restyle] = useState(t.style || ""),
     [tab, pick] = useState(1),
-    [scan, setScan] = useState(false);
+    [scan, setScan] = useState(false),
+    [sample, setSample] = useState(0);
+  const guide = tagGuide[t.n];
+  // Первый пример — из справочника, дальше дополнительные.
+  const samples = [["Основной", t.html, t.style || ""], ...guide.ex];
+  function load(k) {
+    setSample(k);
+    write(samples[k][1]);
+    restyle(samples[k][2] || "");
+    pick(1);
+  }
   const native = useMemo(() => {
     try {
       return browserStyle(t.n);
@@ -127,7 +143,49 @@ export function Tag({ t }) {
       <p className="lead">
         <strong>{t.desc}.</strong> {t.text}
       </p>
+      <section className="plain-words">
+        <p className="like">
+          <Lightbulb />
+          <span>{guide.like}</span>
+        </p>
+        <div>
+          <h2>{t.old ? "Когда встретится" : "Когда брать"}</h2>
+          <ul>
+            {guide.use.map((x) => (
+              <li key={x}>
+                <Check />
+                {x}
+              </li>
+            ))}
+          </ul>
+        </div>
+        {guide.not && (
+          <div className="not">
+            <h2>На что обратить внимание</h2>
+            <p>
+              <Ban />
+              {guide.not}
+            </p>
+          </div>
+        )}
+      </section>
+      <h2>Как он записан</h2>
       <Anatomy t={t} />
+      <h2>{t.demo ? "Пример" : "Пример, который можно менять"}</h2>
+      {!t.demo && samples.length > 1 && (
+        <div className="samples" role="group" aria-label="Примеры">
+          {samples.map(([title], k) => (
+            <button
+              type="button"
+              key={title}
+              aria-pressed={sample === k}
+              onClick={() => load(k)}
+            >
+              {title}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="tag-lab">
         <section className="panel">
           <div className="paneltop">
@@ -152,8 +210,8 @@ export function Tag({ t }) {
                 title="Вернуть пример"
                 aria-label="Вернуть пример"
                 onClick={() => {
-                  write(t.html);
-                  restyle(t.style || "");
+                  write(samples[sample][1]);
+                  restyle(samples[sample][2] || "");
                 }}
               >
                 <RotateCcw />
@@ -161,13 +219,13 @@ export function Tag({ t }) {
             </span>
           </div>
           <Code
-            key={tab}
+            key={tab + "-" + sample}
             isHTML={!!tab}
             readOnly={!!t.demo}
             text={tab ? html : style}
             other={tab ? style : html}
             change={tab ? write : restyle}
-            height="280px"
+            height="300px"
           />
         </section>
         <section className="panel">
@@ -200,11 +258,45 @@ export function Tag({ t }) {
           />
         </section>
       </div>
-      {t.demo && (
-        <p className="notice">
-          Этот тег в песочнице не выполняется, поэтому результат показан
-          рисунком, а код можно только прочитать и скопировать.
-        </p>
+      {t.demo ? (
+        <>
+          <p className="notice">
+            Этот тег в песочнице не выполняется, поэтому результат показан
+            рисунком, а код можно только прочитать и скопировать.
+          </p>
+          {guide.ex.map(([title, code]) => (
+            <figure className="read-sample" key={title}>
+              <figcaption>
+                {title}
+                <CopyText className="chip" text={code}>
+                  Копировать
+                </CopyText>
+              </figcaption>
+              <pre>{code}</pre>
+            </figure>
+          ))}
+        </>
+      ) : (
+        <div className="lab-actions">
+          <CopyText
+            className="btn primary"
+            text={() => fullPage(tagBase + "\n" + style, html)}
+          >
+            Скопировать весь код
+          </CopyText>
+          <button type="button" className="btn" onClick={sandbox}>
+            <CodeXml />
+            Продолжить в песочнице
+          </button>
+        </div>
+      )}
+      {!t.demo && guide.tries.length > 0 && (
+        <TagTries
+          name={t.n}
+          tries={guide.tries}
+          html={html}
+          base={samples[sample][1]}
+        />
       )}
       {t.types && (
         <>
@@ -338,12 +430,6 @@ export function Tag({ t }) {
                 ))}
               </div>
             </>
-          )}
-          {!t.demo && (
-            <button type="button" className="btn" onClick={sandbox}>
-              <CodeXml />
-              Продолжить в песочнице
-            </button>
           )}
         </section>
       </div>

@@ -117,3 +117,34 @@ export function withNumbers(v, edits) {
   let i = 0;
   return v.replace(token, (raw) => edits[i++] ?? raw);
 }
+
+// Свойства, где значение пишут сами: размер, число, угол или время.
+const words =
+  /^(background|text-decoration|font|font-weight|animation|transition|offset|mask|-webkit-mask|text-emphasis|view-transition.*)$/;
+const known = new Map();
+export function typedKey(key) {
+  if (!known.has(key))
+    known.set(
+      key,
+      !words.test(key) &&
+        ["13px", "13", "0.5", "300ms", "13deg"].some((v) =>
+          CSS.supports(key, v),
+        ),
+    );
+  return known.get(key);
+}
+export function cleanTyped(key, raw) {
+  const text = raw.trim().replace(/(\d),(\d)/g, "$1.$2");
+  if (!text) return { value: null };
+  if (/[;{}\\]|url\s*\(/i.test(text) || text.length > 120)
+    return { error: "Только само значение, без точки с запятой" };
+  if (CSS.supports(key, text)) return { value: text };
+  // Забытая единица: 24 превращаем в 24px.
+  const fixed = text.replace(/(?<![\w.#%-])(-?\d*\.?\d+)(?![\w.%])/g, "$1px");
+  if (fixed !== text && CSS.supports(key, fixed)) return { fixed };
+  if (/^-/.test(text) && CSS.supports(key, text.slice(1)))
+    return { error: "Отрицательное значение здесь не работает" };
+  if (/\d\s+(px|r?em|%|v[wh]|fr|deg|m?s)\b/.test(text))
+    return { error: "Уберите пробел между числом и единицей" };
+  return { error: "Такое значение браузер не примет" };
+}

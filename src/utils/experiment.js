@@ -1,4 +1,4 @@
-import { withNumbers } from "./numeric";
+import { typedKey, withNumbers } from "./numeric";
 import { tuneScene } from "./workshop";
 import { dress } from "../data/experiments";
 import { describe } from "../data/lessonHelp";
@@ -69,7 +69,7 @@ export function restore(a, value, raw) {
           choices.includes(v) ||
           (colorKey(key) && hex(v)) ||
           (!/[;{}\\]|url\s*\(/i.test(v) &&
-            choices.some((c) => pattern(c) === pattern(v)))
+            (typedKey(key) || choices.some((c) => pattern(c) === pattern(v))))
         )
           out.rules[key] = v;
       }

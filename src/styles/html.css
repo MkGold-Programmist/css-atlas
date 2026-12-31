@@ -745,3 +745,333 @@ header nav {
 :is(.doors, .start-path) a {
   align-content: start;
 }
+
+/* Объяснение простыми словами, примеры и задания */
+.plain-words {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 22px 0 8px;
+}
+.plain-words > * {
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: var(--box);
+}
+.page .plain-words .like {
+  display: flex;
+  gap: 16px;
+  grid-column: 1/-1;
+  margin: 0;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--g) 22%, var(--box)),
+    var(--box) 75%
+  );
+  color: var(--fg);
+  font-size: 1.16rem;
+  line-height: 1.55;
+}
+.like svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--g);
+}
+.plain-words > div:last-child:nth-child(2) {
+  grid-column: 1/-1;
+}
+.page .plain-words h2 {
+  margin: 0 0 10px;
+  font-size: 1.06rem;
+  letter-spacing: -0.01em;
+}
+.plain-words ul {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plain-words li,
+.page .not p {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  color: var(--fg);
+  line-height: 1.5;
+}
+.plain-words :is(li, .not p) svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+  color: var(--green);
+}
+.plain-words .not p svg {
+  color: var(--gold);
+}
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.samples button {
+  min-height: 40px;
+  padding: 6px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--box);
+  font-size: 0.9rem;
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.samples button:hover {
+  border-color: var(--g);
+}
+.samples button[aria-pressed="true"] {
+  border-color: var(--g);
+  background: color-mix(in srgb, var(--g) 20%, var(--box));
+}
+.tag-lab iframe {
+  height: 302px;
+}
+.lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 26px;
+}
+.read-sample {
+  margin: 18px 0;
+}
+.read-sample figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-weight: 620;
+}
+.read-sample pre {
+  margin: 0;
+  padding: 16px 18px;
+  overflow: auto;
+}
+.tries {
+  padding: 22px 24px;
+}
+.page .tries h2 {
+  margin: 0 0 4px;
+}
+.page .tries > p {
+  margin: 0;
+}
+.tries ol {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tries li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: var(--hover);
+  transition: background-color 0.3s;
+}
+.tries li > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.tries .done {
+  background: color-mix(in srgb, var(--green) 13%, var(--box));
+}
+.tries .done > span {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--box);
+}
+.tries .done svg {
+  width: 17px;
+  stroke-width: 3.4;
+}
+.tries .fresh > span {
+  animation: tick 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.page .tries .tries-end:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  color: var(--green);
+  font-weight: 600;
+}
+
+.page .first-tags h2 {
+  margin: 26px 0 12px;
+  font-size: 1.2rem;
+}
+.first-tags ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.first-tags a {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  height: 100%;
+  padding: 13px 16px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--g) 13%, var(--box));
+}
+.first-tags code {
+  color: var(--g);
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+.first-tags small {
+  line-height: 1.35;
+}
+.first-tags a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--g);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.first-tags a:is(:hover, :focus-visible, .known)::after {
+  scale: 1;
+}
+.page .cell-info .cell-like {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+/* Движение: таблица собирается волной, клетка под указателем поднимается */
+@media (prefers-reduced-motion: no-preference) {
+  .cell {
+    animation: cell-in 0.45s calc(var(--i) * 5ms) backwards
+      cubic-bezier(0.2, 0.8, 0.3, 1);
+    transition:
+      background-color 0.18s,
+      opacity 0.25s,
+      translate 0.22s cubic-bezier(0.2, 0.8, 0.3, 1),
+      box-shadow 0.22s;
+  }
+  .cell:is(:hover, :focus-visible) {
+    z-index: 2;
+    translate: 0 -5px;
+    box-shadow:
+      inset 0 0 0 2px var(--g),
+      0 12px 24px color-mix(in srgb, var(--g) 38%, transparent);
+  }
+  .cell.dim-cell {
+    scale: 0.9;
+  }
+  .first-tags li {
+    animation: cell-in 0.5s calc(var(--i) * 45ms) backwards
+      cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .cell-info > * {
+    animation: info-in 0.3s backwards;
+  }
+  .cell-info h2 {
+    animation-delay: 0.03s;
+  }
+  .cell-info :is(.mini, pre) {
+    animation-delay: 0.08s;
+  }
+  .anatomy span {
+    animation: part-in 0.5s calc(0.12s + var(--i) * 0.13s) backwards
+      cubic-bezier(0.3, 1.5, 0.6, 1);
+  }
+  .plain-words > * {
+    animation: cell-in 0.5s backwards cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .plain-words > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .plain-words > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+}
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+}
+@keyframes info-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+@keyframes part-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+.anatomy code {
+  transition: background-color 0.2s;
+}
+.anatomy span:hover code {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+@media (max-width: 880px) {
+  .plain-words {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 740px) {
+  .first-tags ol {
+    display: flex;
+    overflow-x: auto;
+    margin-inline: -4.5vw;
+    padding-inline: 4.5vw;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  .first-tags li {
+    flex: 0 0 150px;
+    scroll-snap-align: center;
+  }
+  .plain-words > * {
+    padding: 15px 17px;
+  }
+  .page .plain-words .like {
+    font-size: 1.04rem;
+  }
+  .lab-actions .btn {
+    flex: 1 1 200px;
+  }
+  .tries {
+    padding: 17px;
+  }
+}

@@ -9,7 +9,11 @@ import {
   ListTree,
   Maximize2,
   Minimize2,
-  MonitorSmartphone,
+  Monitor,
+  Tablet,
+  Smartphone,
+  AArrowDown,
+  AArrowUp,
   Pause,
   Play,
   RotateCcw,
@@ -27,7 +31,9 @@ import { Copy } from "./Copy.jsx";
 import { DomTree, outline } from "./DomTree.jsx";
 import { blocks, plainBase, starter } from "../../data/blocks.js";
 import { problems, lineAt } from "../../utils/diagnose.js";
-import { resolveAssets } from "../../utils/assets.js";
+import { fullPage, download } from "../../utils/page.js";
+import { CopyText } from "./CopyText.jsx";
+import { AllCode } from "./AllCode.jsx";
 
 // Порядок в хранилище прежний: CSS, HTML, база. Старые черновики открываются без изменений.
 const files = [
@@ -36,42 +42,24 @@ const files = [
   [2, "base.css", Settings2, "Начальные настройки, их можно не трогать"],
 ];
 const panels = [
-  ["files", "Файлы", Files],
-  ["blocks", "Готовые блоки", Blocks],
-  ["tree", "Дерево страницы", ListTree],
-  ["issues", "Проблемы", TriangleAlert],
-  ["keys", "Подсказки", CircleHelp],
+  ["files", "Файлы", Files, "Файлы"],
+  ["blocks", "Готовые блоки", Blocks, "Блоки"],
+  ["tree", "Дерево страницы", ListTree, "Дерево"],
+  ["issues", "Проблемы", TriangleAlert, "Ошибки"],
+  ["keys", "Подсказки", CircleHelp, "Помощь"],
 ];
 const devices = [
-  ["100%", "Вся ширина"],
-  ["768px", "Планшет"],
-  ["375px", "Телефон"],
+  ["100%", "Вся ширина", Monitor],
+  ["768px", "Планшет", Tablet],
+  ["375px", "Телефон", Smartphone],
 ];
-function save(css, html) {
-  const isPage = /<html[\s>]/i.test(html);
-  const style = "<style>\n" + css + "\n</style>\n";
-  const body = isPage
-    ? /<\/head>/i.test(html)
-      ? html.replace(/<\/head>/i, () => style + "</head>")
-      : style + html
-    : '<!doctype html>\n<html lang="ru">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Моя страница</title>\n' +
-      style +
-      "</head>\n<body>\n" +
-      html +
-      "\n</body>\n</html>\n";
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(
-    new Blob([resolveAssets(body)], { type: "text/html" }),
-  );
-  link.download = "my-page.html";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-}
 export function Ide({ storageKey = "sandbox" }) {
   const initial = [...starter, plainBase];
   const [text, set] = useLocal("atlas-file-" + storageKey, initial);
   const [tab, pick] = useState(1),
     [split, setSplit] = useLocal("atlas-ide-split", true),
+    [size, setSize] = useLocal("atlas-ide-size", 15),
+    [share, setShare] = useLocal("atlas-ide-share", 50),
     [panel, open] = useState(() => (innerWidth > 1100 ? "files" : "")),
     [width, resize] = useState(0),
     [full, expand] = useState(false),
@@ -82,7 +70,30 @@ export function Ide({ storageKey = "sandbox" }) {
     [spot, show] = useState(""),
     [cursor, setCursor] = useState({ line: 1, col: 1 }),
     [undo, remember] = useState(null);
-  const views = useRef({});
+  const views = useRef({}),
+    frame = useRef();
+  const clamp = (v) => Math.round(Math.min(75, Math.max(25, v)));
+  // Граница между кодом и результатом: мышь, палец или стрелки.
+  function drag(e) {
+    e.preventDefault();
+    const handle = e.currentTarget,
+      box = frame.current.querySelector(".ide-editor").getBoundingClientRect(),
+      end = frame.current.querySelector(".ide-view").getBoundingClientRect();
+    handle.setPointerCapture(e.pointerId);
+    const go = (x) =>
+      setShare(clamp(((x.clientX - box.left) / (end.right - box.left)) * 100));
+    const stop = () => {
+      handle.removeEventListener("pointermove", go);
+      handle.removeEventListener("pointerup", stop);
+      handle.removeEventListener("pointercancel", stop);
+      frame.current?.classList.remove("dragging");
+    };
+    // Без этого класса просмотр перехватил бы указатель.
+    frame.current.classList.add("dragging");
+    handle.addEventListener("pointermove", go);
+    handle.addEventListener("pointerup", stop);
+    handle.addEventListener("pointercancel", stop);
+  }
   const issues = useMemo(
     () =>
       files.flatMap(([i, name]) =>
@@ -187,320 +198,378 @@ export function Ide({ storageKey = "sandbox" }) {
     </div>
   );
   const shown = split && tab !== 2 ? [1, 0] : [tab];
+  const css = text[2] + "\n" + text[0];
   return (
-    <div
-      className={
-        "ide" + (full ? " expanded" : "") + (panel ? " with-side" : "")
-      }
-      onKeyDown={(e) =>
-        e.key === "Escape" &&
-        !e.defaultPrevented &&
-        !e.target.closest(".cm-editor") &&
-        expand(false)
-      }
-    >
-      <nav className="ide-rail" aria-label="Панели песочницы">
-        {panels.map(([id, label, Icon]) => (
-          <button
-            key={id}
-            type="button"
-            title={label}
-            aria-label={label}
-            aria-pressed={panel === id}
-            onClick={() => open(panel === id ? "" : id)}
-          >
-            <Icon />
-            {id === "issues" && issues.length > 0 && (
-              <b className={errors ? "bad" : ""}>{issues.length}</b>
-            )}
-          </button>
-        ))}
-      </nav>
-      {panel && (
-        <aside className="ide-side">
-          <h2>{panels.find((p) => p[0] === panel)[1]}</h2>
-          {panel === "files" && (
-            <>
-              {files.map(([i, name, Icon, note]) => (
-                <button
-                  type="button"
-                  className="side-item"
-                  key={i}
-                  aria-pressed={shown.includes(i)}
-                  onClick={() => pick(i)}
-                >
-                  <Icon />
-                  <span>
-                    {name}
-                    <small>{note}</small>
-                  </span>
-                </button>
-              ))}
-              <p className="side-note">
-                Готовые картинки и звук: <code>cat.jpg</code>{" "}
-                <code>mountain.jpg</code> <code>avatar.png</code>{" "}
-                <code>logo.svg</code> <code>sound.mp3</code>{" "}
-                <code>movie.webm</code>
-              </p>
-              <button
-                type="button"
-                className="side-item"
-                onClick={() => replace(["", "", plainBase], "Чистый лист")}
-              >
-                <FileCode />
-                <span>Чистый лист</span>
-              </button>
-            </>
-          )}
-          {panel === "blocks" &&
-            blocks.map((b) => (
-              <button
-                type="button"
-                className="side-item"
-                key={b[0]}
-                onClick={() => insert(b)}
-              >
-                <Blocks />
-                <span>
-                  {b[1]}
-                  <small>{b[2]}</small>
-                </span>
-              </button>
-            ))}
-          {panel === "tree" && <DomTree html={text[1]} onShow={show} />}
-          {panel === "issues" &&
-            (issues.length ? (
-              issues.map((x, i) => (
-                <div className={"issue " + x.severity} key={i}>
-                  <button type="button" onClick={() => go(x)}>
-                    {x.message}
-                    <small>
-                      {x.name}, строка {x.line}
-                    </small>
-                  </button>
-                  {x.fix && (
-                    <button
-                      type="button"
-                      className="chip"
-                      onClick={() => fix(x)}
-                    >
-                      {x.fix.name}
-                    </button>
-                  )}
-                </div>
-              ))
-            ) : (
-              <p className="side-note">Ошибок нет. Отличная работа!</p>
-            ))}
-          {panel === "keys" && (
-            <dl className="keys">
-              <dt>
-                <kbd>Ctrl</kbd> <kbd>Пробел</kbd>
-              </dt>
-              <dd>Показать подсказки</dd>
-              <dt>
-                <kbd>↑</kbd> <kbd>↓</kbd>
-              </dt>
-              <dd>Примерить значение, не вставляя его</dd>
-              <dt>
-                <kbd>Enter</kbd> или <kbd>Tab</kbd>
-              </dt>
-              <dd>Вставить</dd>
-              <dt>
-                <code>ul&gt;li*3</code> <kbd>Tab</kbd>
-              </dt>
-              <dd>Развернуть сокращение</dd>
-              <dt>
-                <code>!</code> <kbd>Tab</kbd>
-              </dt>
-              <dd>Заготовка страницы</dd>
-              <dt>«тень» в style.css</dt>
-              <dd>Найти свойство русским словом</dd>
-              <dt>Щелчок по числу</dt>
-              <dd>Внизу появится ползунок</dd>
-              <dt>
-                <kbd>Ctrl</kbd> <kbd>/</kbd>
-              </dt>
-              <dd>Закомментировать строку</dd>
-              <dt>
-                <kbd>Ctrl</kbd> <kbd>Z</kbd>
-              </dt>
-              <dd>Отменить</dd>
-              <dt>
-                <kbd>Esc</kbd>, затем <kbd>Tab</kbd>
-              </dt>
-              <dd>Выйти из редактора</dd>
-            </dl>
-          )}
-        </aside>
-      )}
-      <section className="ide-editor" aria-label="Редактор">
-        <div className="ide-tabs">
-          {files.map(([i, name, Icon]) => (
+    <>
+      <div
+        ref={frame}
+        style={{
+          "--share": share + "fr",
+          "--rest": 100 - share + "fr",
+          "--code": size + "px",
+        }}
+        className={
+          "ide" + (full ? " expanded" : "") + (panel ? " with-side" : "")
+        }
+        onKeyDown={(e) =>
+          e.key === "Escape" &&
+          !e.defaultPrevented &&
+          !e.target.closest(".cm-editor") &&
+          expand(false)
+        }
+      >
+        <nav className="ide-rail" aria-label="Панели песочницы">
+          {panels.map(([id, label, Icon, short]) => (
             <button
+              key={id}
               type="button"
-              key={i}
-              className={shown.includes(i) ? "on" : ""}
-              aria-pressed={shown.includes(i)}
-              onClick={() => pick(i)}
+              title={label}
+              aria-label={label}
+              aria-pressed={panel === id}
+              onClick={() => open(panel === id ? "" : id)}
             >
               <Icon />
-              {name}
-              {issues.some((x) => x.file === i && x.severity === "error") && (
-                <i className="dot-bad" aria-label="есть ошибки" />
+              <small aria-hidden="true">{short}</small>
+              {id === "issues" && issues.length > 0 && (
+                <b className={errors ? "bad" : ""}>{issues.length}</b>
               )}
             </button>
           ))}
-          <span className="grow" />
-          <button
-            type="button"
-            className="icon wide-only"
-            title="HTML и CSS рядом"
-            aria-label="HTML и CSS рядом"
-            aria-pressed={split}
-            onClick={() => setSplit(!split)}
-          >
-            <Columns2 />
-          </button>
-          <Copy text={text[tab]} />
-          <button
-            type="button"
-            className="icon"
-            title="Начать заново"
-            aria-label="Начать заново"
-            onClick={() => replace(initial, "Пример восстановлен")}
-          >
-            <RotateCcw />
-          </button>
-        </div>
-        <div className={"ide-code" + (shown.length > 1 ? " two" : "")}>
-          {shown.map(pane)}
-        </div>
-      </section>
-      <section className="ide-view" aria-label="Результат">
-        <div className="ide-tabs">
-          <span className="ide-title">
-            <Eye />
-            {fit ? (
+        </nav>
+        {panel && (
+          <aside className="ide-side">
+            <h2>{panels.find((p) => p[0] === panel)[1]}</h2>
+            {panel === "files" && (
               <>
-                Примерка:{" "}
-                <code>
-                  {fit.property}: {fit.value}
-                </code>
+                {files.map(([i, name, Icon, note]) => (
+                  <button
+                    type="button"
+                    className="side-item"
+                    key={i}
+                    aria-pressed={shown.includes(i)}
+                    onClick={() => pick(i)}
+                  >
+                    <Icon />
+                    <span>
+                      {name}
+                      <small>{note}</small>
+                    </span>
+                  </button>
+                ))}
+                <p className="side-note">
+                  Готовые картинки и звук: <code>cat.jpg</code>{" "}
+                  <code>mountain.jpg</code> <code>avatar.png</code>{" "}
+                  <code>logo.svg</code> <code>sound.mp3</code>{" "}
+                  <code>movie.webm</code>
+                </p>
+                <button
+                  type="button"
+                  className="side-item"
+                  onClick={() => replace(["", "", plainBase], "Чистый лист")}
+                >
+                  <FileCode />
+                  <span>Чистый лист</span>
+                </button>
               </>
-            ) : (
-              "Результат"
             )}
-          </span>
-          <span className="grow" />
-          <button
-            type="button"
-            className="icon"
-            title={devices[width][1]}
-            aria-label={"Ширина: " + devices[width][1]}
-            aria-pressed={width > 0}
-            onClick={() => resize((width + 1) % devices.length)}
-          >
-            <MonitorSmartphone />
-          </button>
-          <button
-            type="button"
-            className="icon"
-            title="Показать без CSS"
-            aria-label="Показать без CSS"
-            aria-pressed={plain}
-            onClick={() => strip(!plain)}
-          >
-            <Contrast />
-          </button>
-          <button
-            type="button"
-            className="icon"
-            title={paused ? "Продолжить анимацию" : "Остановить анимацию"}
-            aria-label={paused ? "Продолжить анимацию" : "Остановить анимацию"}
-            onClick={() => {
-              if (paused) replay(restart + 1);
-              pause(!paused);
-            }}
-          >
-            {paused ? <Play /> : <Pause />}
-          </button>
-          <button
-            type="button"
-            className="icon"
-            title="Скачать страницу"
-            aria-label="Скачать страницу"
-            onClick={() => save(text[2] + "\n" + text[0], text[1])}
-          >
-            <Download />
-          </button>
-          <button
-            type="button"
-            className="icon"
-            title={full ? "Свернуть" : "На весь экран"}
-            aria-label={full ? "Свернуть" : "На весь экран"}
-            onClick={() => expand(!full)}
-          >
-            {full ? <Minimize2 /> : <Maximize2 />}
-          </button>
-        </div>
-        <div className="ide-stage">
-          <div style={{ width: devices[width][0] }}>
-            <Preview
-              paused={paused}
-              restart={restart}
-              html={text[1]}
-              baseStyle={plain ? "" : text[2]}
-              style={(plain ? "" : (fit?.text ?? text[0])) + outline(spot)}
-            />
+            {panel === "blocks" &&
+              blocks.map((b) => (
+                <button
+                  type="button"
+                  className="side-item"
+                  key={b[0]}
+                  onClick={() => insert(b)}
+                >
+                  <Blocks />
+                  <span>
+                    {b[1]}
+                    <small>{b[2]}</small>
+                  </span>
+                </button>
+              ))}
+            {panel === "tree" && <DomTree html={text[1]} onShow={show} />}
+            {panel === "issues" &&
+              (issues.length ? (
+                issues.map((x, i) => (
+                  <div className={"issue " + x.severity} key={i}>
+                    <button type="button" onClick={() => go(x)}>
+                      {x.message}
+                      <small>
+                        {x.name}, строка {x.line}
+                      </small>
+                    </button>
+                    {x.fix && (
+                      <button
+                        type="button"
+                        className="chip"
+                        onClick={() => fix(x)}
+                      >
+                        {x.fix.name}
+                      </button>
+                    )}
+                  </div>
+                ))
+              ) : (
+                <p className="side-note">Ошибок нет. Отличная работа!</p>
+              ))}
+            {panel === "keys" && (
+              <dl className="keys">
+                <dt>
+                  <kbd>Ctrl</kbd> <kbd>Пробел</kbd>
+                </dt>
+                <dd>Показать подсказки</dd>
+                <dt>
+                  <kbd>↑</kbd> <kbd>↓</kbd>
+                </dt>
+                <dd>Примерить значение, не вставляя его</dd>
+                <dt>
+                  <kbd>Enter</kbd> или <kbd>Tab</kbd>
+                </dt>
+                <dd>Вставить</dd>
+                <dt>
+                  <code>ul&gt;li*3</code> <kbd>Tab</kbd>
+                </dt>
+                <dd>Развернуть сокращение</dd>
+                <dt>
+                  <code>!</code> <kbd>Tab</kbd>
+                </dt>
+                <dd>Заготовка страницы</dd>
+                <dt>«тень» в style.css</dt>
+                <dd>Найти свойство русским словом</dd>
+                <dt>Щелчок по числу</dt>
+                <dd>Внизу появится ползунок</dd>
+                <dt>
+                  <kbd>Ctrl</kbd> <kbd>/</kbd>
+                </dt>
+                <dd>Закомментировать строку</dd>
+                <dt>
+                  <kbd>Ctrl</kbd> <kbd>Z</kbd>
+                </dt>
+                <dd>Отменить</dd>
+                <dt>
+                  <kbd>Esc</kbd>, затем <kbd>Tab</kbd>
+                </dt>
+                <dd>Выйти из редактора</dd>
+              </dl>
+            )}
+          </aside>
+        )}
+        <section className="ide-editor" aria-label="Редактор">
+          <div className="ide-tabs">
+            {files.map(([i, name, Icon]) => (
+              <button
+                type="button"
+                key={i}
+                className={shown.includes(i) ? "on" : ""}
+                aria-pressed={shown.includes(i)}
+                onClick={() => pick(i)}
+              >
+                <Icon />
+                {name}
+                {issues.some((x) => x.file === i && x.severity === "error") && (
+                  <i className="dot-bad" aria-label="есть ошибки" />
+                )}
+              </button>
+            ))}
+            <span className="grow" />
+            <button
+              type="button"
+              className="icon wide-only"
+              title="HTML и CSS рядом"
+              aria-label="HTML и CSS рядом"
+              aria-pressed={split}
+              onClick={() => setSplit(!split)}
+            >
+              <Columns2 />
+            </button>
+            <Copy text={text[tab]} />
+            <button
+              type="button"
+              className="icon"
+              title="Начать заново"
+              aria-label="Начать заново"
+              onClick={() => replace(initial, "Пример восстановлен")}
+            >
+              <RotateCcw />
+            </button>
           </div>
-        </div>
-      </section>
-      <footer className="ide-status">
-        <button
-          type="button"
-          onClick={() => open(panel === "issues" ? "" : "issues")}
-        >
-          <TriangleAlert />
-          {errors
-            ? "Ошибок: " + errors
-            : issues.length
-              ? "Замечаний: " + issues.length
-              : "Ошибок нет"}
-        </button>
-        {number && (
-          <label className="scrub">
-            <code>{number.value + number.unit}</code>
-            <input
-              type="range"
-              aria-label="Изменить число под курсором"
-              min={number.value < 0 ? -span : 0}
-              max={span}
-              step={span <= 5 ? 0.1 : 1}
-              value={number.value}
-              onChange={(e) => slide(e.target.value)}
-            />
-          </label>
-        )}
-        <span className="grow" />
-        {undo && (
+          <div className={"ide-code" + (shown.length > 1 ? " two" : "")}>
+            {shown.map(pane)}
+          </div>
+        </section>
+        <div
+          className="ide-divider"
+          role="separator"
+          tabIndex={0}
+          aria-label="Ширина редактора"
+          aria-orientation="vertical"
+          aria-valuemin={25}
+          aria-valuemax={75}
+          aria-valuenow={share}
+          title="Потяните, чтобы изменить ширину. Двойной щелчок вернёт половину"
+          onPointerDown={drag}
+          onDoubleClick={() => setShare(50)}
+          onKeyDown={(e) => {
+            const by = { ArrowLeft: -4, ArrowRight: 4 }[e.key];
+            if (by) setShare(clamp(share + by));
+          }}
+        />
+        <section className="ide-view" aria-label="Результат">
+          <div className="ide-tabs">
+            <span className="ide-title">
+              <Eye />
+              {fit ? (
+                <>
+                  Примерка:{" "}
+                  <code>
+                    {fit.property}: {fit.value}
+                  </code>
+                </>
+              ) : (
+                "Результат"
+              )}
+            </span>
+            <span className="grow" />
+            <span className="device-keys" role="group" aria-label="Ширина окна">
+              {devices.map(([size, label, Icon], i) => (
+                <button
+                  type="button"
+                  key={size}
+                  className="icon"
+                  title={label}
+                  aria-label={"Ширина: " + label}
+                  aria-pressed={width === i}
+                  onClick={() => resize(i)}
+                >
+                  <Icon />
+                </button>
+              ))}
+            </span>
+            <button
+              type="button"
+              className="icon"
+              title="Показать без CSS"
+              aria-label="Показать без CSS"
+              aria-pressed={plain}
+              onClick={() => strip(!plain)}
+            >
+              <Contrast />
+            </button>
+            <button
+              type="button"
+              className="icon"
+              title={paused ? "Продолжить анимацию" : "Остановить анимацию"}
+              aria-label={
+                paused ? "Продолжить анимацию" : "Остановить анимацию"
+              }
+              onClick={() => {
+                if (paused) replay(restart + 1);
+                pause(!paused);
+              }}
+            >
+              {paused ? <Play /> : <Pause />}
+            </button>
+            <button
+              type="button"
+              className="icon"
+              title="Скачать страницу"
+              aria-label="Скачать страницу"
+              onClick={() => download(css, text[1])}
+            >
+              <Download />
+            </button>
+            <button
+              type="button"
+              className="icon"
+              title={full ? "Свернуть" : "На весь экран"}
+              aria-label={full ? "Свернуть" : "На весь экран"}
+              onClick={() => expand(!full)}
+            >
+              {full ? <Minimize2 /> : <Maximize2 />}
+            </button>
+          </div>
+          <div className="ide-stage">
+            <div style={{ width: devices[width][0] }}>
+              <Preview
+                paused={paused}
+                restart={restart}
+                html={text[1]}
+                baseStyle={plain ? "" : text[2]}
+                style={(plain ? "" : (fit?.text ?? text[0])) + outline(spot)}
+              />
+            </div>
+          </div>
+        </section>
+        <footer className="ide-status">
           <button
             type="button"
-            onClick={() => {
-              set(undo.text);
-              remember(null);
-            }}
+            onClick={() => open(panel === "issues" ? "" : "issues")}
           >
-            <span role="status">{undo.label}</span>
-            <Undo2 />
-            Вернуть
+            <TriangleAlert />
+            {errors
+              ? "Ошибок: " + errors
+              : issues.length
+                ? "Замечаний: " + issues.length
+                : "Ошибок нет"}
           </button>
-        )}
-        <span className="position">
-          Строка {cursor.line}, столбец {cursor.col}
-        </span>
-        <span className="saved-note">Сохраняется в браузере</span>
-      </footer>
-    </div>
+          {number && (
+            <label className="scrub">
+              <code>{number.value + number.unit}</code>
+              <input
+                type="range"
+                aria-label="Изменить число под курсором"
+                min={number.value < 0 ? -span : 0}
+                max={span}
+                step={span <= 5 ? 0.1 : 1}
+                value={number.value}
+                onChange={(e) => slide(e.target.value)}
+              />
+            </label>
+          )}
+          <span className="grow" />
+          {undo && (
+            <button
+              type="button"
+              onClick={() => {
+                set(undo.text);
+                remember(null);
+              }}
+            >
+              <span role="status">{undo.label}</span>
+              <Undo2 />
+              Вернуть
+            </button>
+          )}
+          <button
+            type="button"
+            className="letter-size"
+            title="Мельче"
+            aria-label="Уменьшить буквы в коде"
+            disabled={size <= 12}
+            onClick={() => setSize(size - 1)}
+          >
+            <AArrowDown />
+          </button>
+          <button
+            type="button"
+            className="letter-size"
+            title="Крупнее"
+            aria-label="Увеличить буквы в коде"
+            disabled={size >= 22}
+            onClick={() => setSize(size + 1)}
+          >
+            <AArrowUp />
+          </button>
+          <span className="position">
+            Строка {cursor.line}, столбец {cursor.col}
+          </span>
+          <span className="saved-note">Сохраняется в браузере</span>
+          <CopyText className="copy-all" text={() => fullPage(css, text[1])}>
+            Скопировать весь код
+          </CopyText>
+        </footer>
+      </div>
+      <AllCode css={css.trim()} html={text[1]} />
+    </>
   );
 }

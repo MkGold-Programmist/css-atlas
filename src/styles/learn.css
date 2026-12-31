@@ -1,0 +1,637 @@
+/* Обучение: три шага на сегодня */
+.today,
+.skill-road,
+.skill-steps,
+.shelf-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.today {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 26px 0 8px;
+}
+.today a {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  height: 100%;
+  min-height: 196px;
+  padding: 22px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--tone) 15%, var(--box));
+  transition: translate 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.today li {
+  --tone: var(--violet);
+}
+.today li:nth-child(2) {
+  --tone: var(--green);
+}
+.today li:nth-child(3) {
+  --tone: var(--gold);
+}
+.today-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 24%, var(--box));
+}
+.today svg {
+  width: 23px;
+  height: 23px;
+  color: color-mix(in srgb, var(--tone) 80%, var(--fg));
+}
+.today strong {
+  color: var(--fg);
+  font-size: 1.16rem;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.today a > span:not(.today-icon) {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.today .today-go {
+  position: absolute;
+  top: 32px;
+  right: 22px;
+  transition: translate 0.25s;
+}
+.today a:hover {
+  translate: 0 -4px;
+}
+.today a:hover .today-go {
+  translate: 5px 0;
+}
+
+/* Карта навыков */
+.skills {
+  margin: 18px 0 26px;
+}
+.skill-road {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.skill-road li {
+  position: relative;
+}
+/* Дорога между кружками */
+.skill-road li + li::before {
+  content: "";
+  position: absolute;
+  top: 40px;
+  right: calc(50% + 36px);
+  left: calc(-50% + 36px);
+  height: 4px;
+  border-radius: 4px;
+  background: var(--track);
+}
+.skill-road li.done + li::before {
+  background: var(--green);
+}
+.skill-road button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  height: auto;
+  padding: 10px 2px 14px;
+  border-radius: 18px;
+  font-size: 0.88rem;
+  text-align: center;
+}
+.skill-road strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 620;
+  line-height: 1.25;
+}
+.ring {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--box) 58%, transparent 60%),
+    conic-gradient(
+      var(--green) calc(var(--part) * 1turn),
+      var(--track) calc(var(--part) * 1turn)
+    );
+  font-size: 1.14rem;
+  font-weight: 700;
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.skill-road button:hover .ring {
+  scale: 1.08;
+}
+.skill-road [aria-pressed="true"] .ring {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.skill-road [aria-pressed="true"] strong {
+  color: var(--accent);
+}
+.skill-road .done .ring {
+  background: var(--green);
+  color: var(--box);
+}
+.ring svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 3;
+}
+.skill-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  gap: 28px;
+  margin-top: 10px;
+  padding: 26px;
+}
+.page .skill-about h3 {
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+}
+.skill-about .chip {
+  height: auto;
+  min-height: 38px;
+}
+.skill-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.skill-steps a {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  height: 100%;
+  padding: 18px;
+  border: 1px solid transparent;
+  border-radius: 17px;
+  background: var(--hover);
+  line-height: 1.4;
+  transition: border-color 0.2s;
+}
+.skill-steps a:is(:hover, .now) {
+  border-color: var(--accent);
+}
+.skill-steps strong {
+  color: var(--fg);
+}
+.step-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--accent);
+}
+.skill-steps .done .step-icon {
+  background: var(--green);
+  color: var(--box);
+}
+.step-note {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.step-go {
+  position: absolute;
+  top: 27px;
+  right: 18px;
+  color: var(--accent);
+}
+
+/* Карточка с двумя сторонами */
+.flip {
+  --x: 0px;
+  position: relative;
+  perspective: 1500px;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
+  translate: var(--x);
+  rotate: calc(var(--x) / 1px * 0.035deg);
+  transition:
+    translate 0.24s ease-out,
+    rotate 0.24s ease-out,
+    opacity 0.24s;
+}
+.flip:active {
+  transition: none;
+}
+/* Край следующих карточек в стопке */
+.flip::before,
+.flip::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 22px -10px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--box);
+  opacity: 0.7;
+}
+.flip::after {
+  z-index: -2;
+  inset: 0 44px -20px;
+  opacity: 0.4;
+}
+.flip-body {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.flip.back .flip-body {
+  transform: rotateY(180deg);
+}
+.side {
+  display: flex;
+  grid-area: 1/1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 420px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--box);
+  text-align: center;
+  backface-visibility: hidden;
+}
+.side-front {
+  background:
+    radial-gradient(ellipse at 50% 0, var(--soft), transparent 72%), var(--box);
+}
+.side-back {
+  justify-content: center;
+  transform: rotateY(180deg);
+}
+.side-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.side-main {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.side .mono {
+  max-width: 100%;
+  color: var(--accent);
+  font-size: clamp(1.9rem, 7vw, 3.4rem);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.side .words {
+  max-width: 26ch;
+  font-size: clamp(1.25rem, 4vw, 1.7rem);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.side-back .mono {
+  font-size: 1.5rem;
+}
+.side-back .words {
+  font-size: 1.24rem;
+}
+.page .side p {
+  max-width: 54ch;
+  margin: 0;
+  font-size: 0.95rem;
+}
+/* Просмотр не должен перехватывать смахивание */
+.side .mini {
+  width: 100%;
+  height: 178px;
+  flex: none;
+  border-radius: 16px;
+  pointer-events: none;
+}
+.flip[data-side="yes"] .side {
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 2px var(--green);
+}
+.flip[data-side="no"] .side {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+.flip.go-right {
+  translate: 70% 0;
+  rotate: 12deg;
+  opacity: 0;
+}
+.flip.go-left {
+  translate: -70% 0;
+  rotate: -12deg;
+  opacity: 0;
+}
+.flip + .verdict {
+  min-height: 78px;
+  margin-top: 34px;
+}
+.page .verdict > p {
+  grid-column: 1/-1;
+  align-self: center;
+  margin: 0;
+  text-align: center;
+}
+.memory {
+  display: inline-flex;
+  gap: 3px;
+}
+.memory i {
+  width: 6px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.memory .on {
+  background: var(--green);
+}
+
+/* Ход подхода */
+.round-line {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.round-line i {
+  flex: 1;
+  height: 8px;
+  border-radius: 5px;
+  background: var(--track);
+  transition: background-color 0.3s;
+}
+.round-line .good {
+  background: var(--green);
+}
+.round-line .bad {
+  background: var(--red);
+}
+.round-line .now {
+  background: var(--accent);
+}
+.combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gold);
+  font-size: 0.88rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.combo svg {
+  width: 18px;
+}
+.score {
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  margin: 10px 0 20px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--bg) 60%, transparent 61.5%),
+    conic-gradient(
+      var(--green) calc(var(--fill) * 1turn),
+      var(--track) calc(var(--fill) * 1turn)
+    );
+  font-size: 1.9rem;
+  font-weight: 750;
+  --fill: var(--part);
+}
+@property --fill {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.deck-bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin: 0 0 24px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.deck-bar i {
+  flex: 0 0 0;
+  background: var(--track);
+  transition: flex-grow 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.deck-bar .known {
+  background: var(--green);
+}
+.deck-bar .going {
+  background: var(--gold);
+}
+
+/* Все карточки колоды */
+.shelf {
+  margin-top: 46px;
+}
+.shelf-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.shelf-list li {
+  position: relative;
+  perspective: 800px;
+}
+.shelf .tile {
+  display: grid;
+  width: 100%;
+  height: 124px;
+  padding: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.tile.back {
+  transform: rotateY(180deg);
+}
+.tile > span {
+  display: flex;
+  grid-area: 1/1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-width: 0;
+  height: 100%;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--box);
+  backface-visibility: hidden;
+}
+.tile:hover > span {
+  border-color: var(--accent);
+}
+.tile code {
+  max-width: 100%;
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 650;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.tile > .tile-back {
+  justify-content: flex-start;
+  padding-right: 34px;
+  background: var(--soft);
+  color: var(--fg);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  transform: rotateY(180deg);
+}
+.shelf-list a {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .today li,
+  .skill-road li,
+  .skill-steps li,
+  .shelf-list li {
+    animation: cell-in 0.45s calc(var(--i) * 45ms) backwards
+      cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .skill-road .now .ring {
+    animation: here 2.4s ease-in-out infinite;
+  }
+  .flip {
+    animation: deal 0.36s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .combo svg {
+    animation: tick 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
+  }
+  .score {
+    animation: fill-up 1s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip,
+  .flip-body,
+  .shelf .tile {
+    transition: none;
+  }
+}
+@keyframes here {
+  50% {
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.95);
+  }
+}
+@keyframes fill-up {
+  from {
+    --fill: 0;
+  }
+}
+
+@media (max-width: 1000px) {
+  .skill-road {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 8px;
+  }
+  .skill-road li:nth-child(5)::before {
+    display: none;
+  }
+  .skill-open {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+@media (max-width: 740px) {
+  .today {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .today a {
+    grid-template-columns: 46px minmax(0, 1fr);
+    column-gap: 14px;
+    min-height: 0;
+    padding: 16px 44px 16px 16px;
+  }
+  .today-icon {
+    grid-row: 1 / 4;
+    margin: 0;
+  }
+  .today .today-go {
+    top: calc(50% - 11px);
+    right: 14px;
+  }
+  .skill-road button {
+    font-size: 0.8rem;
+  }
+  .ring {
+    width: 52px;
+    height: 52px;
+  }
+  .skill-road li + li::before {
+    top: 35px;
+    right: calc(50% + 30px);
+    left: calc(-50% + 30px);
+  }
+  .skill-open {
+    padding: 18px;
+  }
+  .skill-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shelf-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .side {
+    min-height: 390px;
+    padding: 18px 16px;
+  }
+  .side .mini {
+    height: 150px;
+  }
+  .combo {
+    display: none;
+  }
+}
+.modes button:first-child {
+  grid-column: 1/-1;
+}
+.side-back .words {
+  max-width: 40ch;
+}
+.deck-bar i[style*="flex-grow: 0"] {
+  display: none;
+}

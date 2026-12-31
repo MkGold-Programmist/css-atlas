@@ -1,0 +1,264 @@
+/* Фигуры на карточках каталога. Движением управляет cardPlay.js. */
+.art {
+  --ease: cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.art i {
+  display: block;
+  box-sizing: border-box;
+  width: 126px;
+  height: 78px;
+  color: var(--fg);
+  font-style: normal;
+}
+.art.s-box i {
+  border-radius: 12px;
+  background: linear-gradient(130deg, #c6a8ff, #8755f6);
+  box-shadow: inset 0 2px 1px #fff8;
+}
+.art b {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #8fb6ff;
+  color: #17265a;
+  font: 700 0.8rem Consolas, monospace;
+}
+.art b:nth-child(2) {
+  background: #ff9dbd;
+  color: #571332;
+}
+.art b:nth-child(3) {
+  background: #7fdccf;
+  color: #0b443d;
+}
+.art b:nth-child(n + 4) {
+  background: #ffcf8a;
+  color: #553100;
+}
+.art.s-text i,
+.art.s-symbol i {
+  display: grid;
+  place-items: center;
+  width: 87%;
+  height: auto;
+  color: var(--accent);
+  text-align: center;
+  font: 700 3.8rem/1.2 Inter, sans-serif;
+}
+.art.s-symbol i {
+  padding: 10px;
+  border-radius: 14px;
+  font:
+    600 1.6rem Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.art.s-tiles i {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 170px;
+  height: 84px;
+}
+.art.s-pick i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 190px;
+}
+.art.s-pick b {
+  width: 30px;
+  height: 40px;
+  background: color-mix(in srgb, var(--accent) 25%, var(--box));
+  color: var(--fg);
+}
+.art.s-pick b.hit {
+  background: #ff7aa8;
+  color: #40071f;
+  scale: 1.16;
+}
+.art.s-grid i {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 170px;
+  height: 84px;
+}
+.art.s-nest i {
+  width: 150px;
+  height: 88px;
+  border: 2px dashed var(--accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.art.s-nest b {
+  width: 44px;
+  height: 40px;
+  background: linear-gradient(130deg, #ffc6d9, #ff7aa8);
+}
+.art.s-para i,
+.art.s-wrap i {
+  width: 170px;
+  height: auto;
+  max-height: 96px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.art.s-wrap b {
+  margin: 0 8px 2px 0;
+}
+.art.s-list i {
+  width: 110px;
+  height: auto;
+  padding-left: 26px;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.art.s-list b:nth-child(n) {
+  display: list-item;
+  list-style: inherit;
+  background: none;
+  color: var(--fg);
+  font: 600 1rem/1.6 Inter, sans-serif;
+}
+.art.s-list b::marker {
+  color: var(--accent);
+}
+.art.s-photo i {
+  display: grid;
+  place-items: center;
+}
+.art.s-photo img {
+  width: 100px;
+  height: 90px;
+  border-radius: 10px;
+  background: #8883;
+}
+.art.s-svg i {
+  width: 120px;
+  height: 90px;
+}
+.art.s-svg svg {
+  display: block;
+  width: 120px;
+  height: 90px;
+  overflow: visible;
+}
+.art.s-svg path {
+  fill: #a98af5;
+  stroke: #ff7aa8;
+  stroke-width: 5px;
+}
+.art.s-cursor i {
+  display: grid;
+  place-items: center;
+  width: 170px;
+  height: 62px;
+  border: 2px dashed var(--accent);
+  border-radius: 14px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: inherit;
+}
+article a:has(.s-cursor.playing) {
+  cursor: inherit;
+}
+.art :is(i, b, img, path) {
+  transition: all 0.6s var(--ease);
+}
+.art.playing.s-symbol.odd i {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  scale: 1.06;
+}
+.art-caption:empty {
+  display: none;
+}
+.art-caption {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  max-width: calc(100% - 20px);
+  padding: 2px 9px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--box) 88%, transparent);
+  color: var(--fg);
+  font:
+    600 0.72rem/1.5 Consolas,
+    monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% 8px;
+  transition:
+    opacity 0.25s,
+    translate 0.25s;
+}
+.playing .art-caption {
+  opacity: 1;
+  translate: -50% 0;
+}
+.art.shimmer.s-box i {
+  background-color: #8755f6 !important;
+  background-image: linear-gradient(
+    115deg,
+    #ffb648,
+    #ff7aa8 22%,
+    #8755f6 44%,
+    #28bfae 66%,
+    #ffb648 88%
+  ) !important;
+  background-size: 320% 320% !important;
+  animation: art-shimmer 3s linear infinite alternate;
+}
+.art.breathe i {
+  animation: art-breathe 1.05s ease-in-out infinite alternate;
+}
+@keyframes art-breathe {
+  from {
+    transform: translateY(3px);
+  }
+  to {
+    transform: translateY(-5px) scale(1.05);
+  }
+}
+@keyframes art-shimmer {
+  to {
+    background-position: 100% 100%;
+    filter: hue-rotate(40deg);
+  }
+}
+@keyframes art-jump {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: translateY(-20px) rotate(12deg);
+  }
+}
+@keyframes art-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes art-pulse {
+  to {
+    transform: scale(1.35);
+    opacity: 0.55;
+  }
+}
+@keyframes art-slide {
+  from {
+    transform: translateX(-56px);
+  }
+  to {
+    transform: translateX(56px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art :is(i, b, img, path),
+  .art-caption {
+    transition: none;
+  }
+}

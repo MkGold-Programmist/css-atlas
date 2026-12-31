@@ -50,7 +50,7 @@ const pw = require("playwright-core"),
       .locator(".tile")
       .nth(1)
       .click();
-    await label("Значение order").selectOption("-1");
+    await label("Значение order").fill("-1");
     await label("Сохранить пример").click();
     await label("Название примера").fill("Тест A");
     await p.locator(".lab-tools form button").click();

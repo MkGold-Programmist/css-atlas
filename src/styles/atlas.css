@@ -491,17 +491,6 @@ body:has(.expanded) {
 .art {
   position: relative;
 }
-.mini-scene {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.mini-scene iframe {
-  width: 166.67%;
-  height: 166.67%;
-  transform-origin: left top;
-  transform: scale(0.6);
-}
 .field-guide {
   margin-top: 14px;
   padding-top: 12px;

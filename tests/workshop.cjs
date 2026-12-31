@@ -69,7 +69,7 @@ async function run(engine) {
     await label("Значение flex-direction").selectOption("column");
     await style("flex-direction", "column");
     await click("Элемент B");
-    await label("Значение order").selectOption("-1");
+    await label("Значение order").fill("-1");
     await p.waitForTimeout(100);
     assert.equal(
       await frame

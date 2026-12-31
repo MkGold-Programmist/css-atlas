@@ -21,6 +21,10 @@ import { Progress } from "../components/common/Controls.jsx";
 import { matchTags } from "../utils/matchTags.js";
 import { splitAttribute, written } from "../utils/tagTools.js";
 
+// Десять тегов, с которых складывается почти любая страница.
+const firstSteps = "h1 p a img ul li div button input form"
+  .split(" ")
+  .map((n) => tags.find((t) => t.n === n));
 const numbers = new Map(tags.map((t, i) => [t.n, i + 1]));
 export function Html({ query }) {
   const { words } = useApp();
@@ -28,7 +32,15 @@ export function Html({ query }) {
   const [q, find] = useState(params.get("q") || ""),
     [group, choose] = useState(params.get("group") || ""),
     [active, show] = useState("details"),
-    [copied, copy] = useState("");
+    [copied, copy] = useState(""),
+    [guide, setGuide] = useState(null);
+  useEffect(() => {
+    let live = true;
+    import("../data/tagGuide.js").then((m) => live && setGuide(m.tagGuide));
+    return () => {
+      live = false;
+    };
+  }, []);
   const input = useRef();
   useEffect(() => {
     const next = new URLSearchParams();
@@ -72,6 +84,23 @@ export function Html({ query }) {
           </a>
         </div>
       </div>
+      <section className="first-tags" aria-label="Первые десять тегов">
+        <h2>Начните с этих десяти</h2>
+        <ol>
+          {firstSteps.map((t, i) => (
+            <li key={t.n} style={{ "--i": i }} data-group={t.group}>
+              <a
+                href={tagURL(t)}
+                className={words.learned(t.id) ? "known" : ""}
+                title={t.desc}
+              >
+                <code>&lt;{t.n}&gt;</code>
+                <small>{t.desc}</small>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
       <div className="html-filter">
         <label className="search">
           <Search />
@@ -114,11 +143,12 @@ export function Html({ query }) {
       </div>
       <div className="periodic">
         <div className="cells">
-          {tags.map((t) => {
+          {tags.map((t, i) => {
             const learned = words.learned(t.id);
             return (
               <a
                 key={t.n}
+                style={{ "--i": i }}
                 href={tagURL(t)}
                 data-card={t.id}
                 data-group={t.group}
@@ -150,10 +180,11 @@ export function Html({ query }) {
             </p>
           )}
         </div>
-        <aside className="cell-info panel" data-group={tag.group}>
+        <aside className="cell-info panel" key={tag.n} data-group={tag.group}>
           <span className="group-name">{tagGroups[tag.group][0]}</span>
           <h2>&lt;{tag.n}&gt;</h2>
           <p>{tag.desc}</p>
+          {guide && <p className="cell-like">{guide[tag.n].like}</p>}
           <Mini
             key={tag.n}
             html={tag.demo || tag.html}

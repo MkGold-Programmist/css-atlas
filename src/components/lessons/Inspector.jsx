@@ -10,7 +10,12 @@ import { byName } from "../../data/catalog";
 import { describe } from "../../data/lessonHelp";
 import { optionsFor } from "../../utils/lessonOptions";
 import { articleURL } from "../../utils/routes";
-import { numericFields, withNumbers } from "../../utils/numeric";
+import {
+  cleanTyped,
+  numericFields,
+  typedKey,
+  withNumbers,
+} from "../../utils/numeric";
 import { colorKey } from "../../utils/workshop";
 import { Range } from "../editor/Range";
 import { useLocal } from "../../hooks/useLocal";
@@ -98,6 +103,75 @@ export function PaintPicker({ value, change, name }) {
     </div>
   );
 }
+const sample = (key) =>
+  CSS.supports(key, "13fr")
+    ? "1fr 2fr"
+    : CSS.supports(key, "13px")
+      ? "24px, 2rem, 50%"
+      : CSS.supports(key, "300ms")
+        ? "300ms"
+        : CSS.supports(key, "13deg")
+          ? "45deg"
+          : "число";
+// Размер пишут сами. Правильное значение применяется сразу, стрелки меняют число.
+function OwnValue({ name, value, pick, focus }) {
+  const [draft, write] = useState(null),
+    [note, tell] = useState("");
+  const text = draft ?? value ?? "";
+  const { error, fixed } = draft === null ? {} : cleanTyped(name, draft);
+  function type(raw) {
+    write(raw);
+    tell("");
+    const next = cleanTyped(name, raw);
+    if (next.value !== undefined) pick(next.value);
+  }
+  function finish() {
+    if (fixed) {
+      pick(fixed);
+      tell("Добавили px: без единицы размер не работает");
+    }
+    write(null);
+  }
+  return (
+    <span className={"own-value" + (error || fixed ? " wait" : "")}>
+      <input
+        aria-label={"Значение " + name}
+        aria-invalid={!!error}
+        value={text}
+        placeholder={sample(name)}
+        title="Напишите своё значение. Стрелки ↑ ↓ меняют число"
+        autoCapitalize="none"
+        autoComplete="off"
+        spellCheck={false}
+        onFocus={focus}
+        onBlur={finish}
+        onChange={(e) => type(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") finish();
+          if (e.key === "Escape") write(null);
+          const by = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+          const n = by && /-?\d*\.?\d+/.exec(text);
+          if (!n) return;
+          e.preventDefault();
+          const step =
+            /\.\d/.test(n[0]) ||
+            /^\s*(r?em|s)\b/.test(text.slice(n.index + n[0].length))
+              ? 0.1
+              : 1;
+          const next = +(+n[0] + by * step * (e.shiftKey ? 10 : 1)).toFixed(2);
+          type(
+            text.slice(0, n.index) + next + text.slice(n.index + n[0].length),
+          );
+        }}
+      />
+      {(error || fixed || note) && (
+        <small role="status">
+          {error || (fixed ? "Нужна единица. Enter поставит " + fixed : note)}
+        </small>
+      )}
+    </span>
+  );
+}
 function Rule({ entry, active, selected, change, select, last }) {
   const { key, val, help } = entry;
   const a = byName(key);
@@ -105,7 +179,8 @@ function Rule({ entry, active, selected, change, select, last }) {
   const options = [...new Set([current, val, ...optionsFor(a).main])].filter(
     (v) => CSS.supports(key, v),
   );
-  const fields = numericFields(key, current);
+  const fields = numericFields(key, current),
+    typed = typedKey(key);
   const pick = (v) => {
     change(key, v);
   };
@@ -130,16 +205,25 @@ function Rule({ entry, active, selected, change, select, last }) {
         >
           {key}
         </button>
-        <select
-          aria-label={"Значение " + key}
-          value={active || ""}
-          onChange={(e) => pick(e.target.value || null)}
-        >
-          <option value="">Выкл.</option>
-          {options.map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
+        {typed ? (
+          <OwnValue
+            name={key}
+            value={active}
+            pick={pick}
+            focus={() => !selected && select(key)}
+          />
+        ) : (
+          <select
+            aria-label={"Значение " + key}
+            value={active || ""}
+            onChange={(e) => pick(e.target.value || null)}
+          >
+            <option value="">Выкл.</option>
+            {options.map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+          </select>
+        )}
       </div>
       {selected && (
         <div className="rule-more">
@@ -153,6 +237,20 @@ function Rule({ entry, active, selected, change, select, last }) {
               <BookOpen />
             </a>
           </div>
+          {typed && (
+            <div className="quick-values" aria-label="Готовые значения">
+              {options.slice(0, 6).map((v) => (
+                <button
+                  type="button"
+                  key={v}
+                  aria-pressed={active === v}
+                  onClick={() => pick(v)}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+          )}
           {active &&
             fields.map(({ index, ...field }) => (
               <Range
@@ -268,7 +366,8 @@ export function Inspector({
           </button>
         )}
       <small className="rule-hint">
-        Нажмите на название для пояснения. Выбор значения включает свойство.
+        Размеры и числа пишите сами: 24px, 2rem, 50%. Слова выбирайте из списка.
+        Нажмите на название, чтобы увидеть пояснение.
       </small>
     </section>
   );

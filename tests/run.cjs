@@ -7,19 +7,25 @@ const { resolve } = require("node:path");
   try {
     await server.listen();
     const ATLAS_URL = server.resolvedUrls.local[0];
-    for (const suite of ["html", "quests", "lab", "workshop", "special"]) {
-      await new Promise((done, fail) => {
-        const worker = spawn(
-          process.execPath,
-          [resolve(__dirname, suite + ".cjs"), process.argv[2] || "chrome"],
-          { stdio: "inherit", env: { ...process.env, ATLAS_URL } },
-        );
-        worker.on("error", fail);
-        worker.on("exit", (code) =>
-          code === 0 ? done() : fail(Error(suite + " failed")),
-        );
-      });
-    }
+    // Наборы не зависят друг от друга, поэтому идут одновременно.
+    const results = await Promise.allSettled(
+      ["html", "quests", "lab", "workshop", "special", "cards", "study"].map(
+        (suite) =>
+          new Promise((done, fail) => {
+            const worker = spawn(
+              process.execPath,
+              [resolve(__dirname, suite + ".cjs"), process.argv[2] || "chrome"],
+              { stdio: "inherit", env: { ...process.env, ATLAS_URL } },
+            );
+            worker.on("error", fail);
+            worker.on("exit", (code) =>
+              code === 0 ? done() : fail(Error(suite + " failed")),
+            );
+          }),
+      ),
+    );
+    const failed = results.filter((r) => r.status === "rejected");
+    if (failed.length) throw Error(failed.map((r) => r.reason.message).join());
   } finally {
     await server.close();
   }

@@ -423,426 +423,437 @@ export function ValuePicker({ a, initial, focus, setting, raw }) {
   }
   return (
     <>
-    <section
-      className={
-        "explore" +
-        (hasPanel ? " with-rules" : "") +
-        (display ? " displays" : "")
-      }
-    >
-      {a.n === "display" && (
-        <div className="mode-bar" aria-label="Быстрый выбор display">
-          {modes
-            .filter((v) => main.includes(v))
-            .map((v) => (
-              <button
-                key={v}
-                aria-pressed={value === v}
-                onClick={() => {
-                  search("");
-                  pick(v);
-                }}
-              >
-                <ValueMark a={a} v={v} />
-                {v}
-              </button>
-            ))}
-          <button
-            aria-expanded={more}
-            onClick={() => {
-              search("");
-              toggleMore(!more);
-            }}
-          >
-            {more
-              ? "Скрыть"
-              : modes.includes(value)
-                ? "Ещё " + (all.length - modes.length)
-                : value || "Все"}
-          </button>
-        </div>
-      )}
-      <aside className="panel" hidden={display && !more}>
-        <h2>
-          Значения{" "}
-          <span title="Пройдено заданий">
-            {all.filter(finished).length} / {all.length}
-          </span>
-        </h2>
-        <label className="control">
-          <Search />
-          <input
-            type="search"
-            placeholder="Найти значение"
-            aria-label="Найти значение"
-            value={q}
-            onChange={(e) => {
-              search(e.target.value);
-              compare(false);
-            }}
-          />
-        </label>
-        <div ref={list} className="value-list" key={q}>
-          {groups.map((g) => {
-            const items = g.values.filter((v) => visible.includes(v));
-            if (!items.length) return null;
-            return (
-              <details className="value-group" key={g.id} open={!!open(g)}>
-                <summary
-                  title={g.note}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    fold({ ...folded, [g.id]: !open(g) });
-                  }}
-                >
-                  <span>{g.title}</span>
-                  {items.length}
-                </summary>
-                {items.map(option)}
-              </details>
-            );
-          })}
-        </div>
-      </aside>
-      {!lesson ? (
-        <div className="panel empty-value">
-          <p>Нет подходящих значений</p>
-          <button
-            className="btn"
-            onClick={() => {
-              search("");
-              compare(false);
-            }}
-          >
-            Очистить поиск
-          </button>
-        </div>
-      ) : (
-        <section className="panel experiment">
-          <div className="row">
-            <code>
-              {lesson.primary.key}: <em>{current}</em>;
-            </code>
-            <span className="value-step">
-              <button
-                type="button"
-                className="icon"
-                title="Предыдущее значение"
-                aria-label="Предыдущее значение"
-                onClick={() => step(-1)}
-              >
-                <ChevronLeft />
-              </button>
-              <button
-                type="button"
-                className="icon"
-                title="Следующее значение"
-                aria-label="Следующее значение"
-                onClick={() => step(1)}
-              >
-                <ChevronRight />
-              </button>
-              <Copy text={lesson.primary.key + ": " + current + ";"} />
-            </span>
-          </div>
-          <p aria-live="polite">
-            {paint
-              ? "Выбран цвет " + paint + ". " + a.desc + "."
-              : edited
-                ? describe(a, current)
-                : lesson.primary.help}
-          </p>
-          {palette && (
-            <PaintPicker
-              key={value}
-              name={a.n}
-              value={current}
-              change={(paint) => update({ paint })}
-            />
-          )}
-          {/shadow|background|border$|outline$/.test(a.n) &&
-            !paint &&
-            value.match(/#[0-9a-f]{6}/i) && (
-              <div className="ink-row">
-                {[...value.matchAll(/#[0-9a-f]{6}/gi)].map((match, i) => {
-                  const offset = match.index,
-                    ink = match[0];
-                  return (
-                    <label key={offset}>
-                      <input
-                        type="color"
-                        value={session.inks?.[offset] || ink}
-                        onChange={(e) =>
-                          update({
-                            inks: { ...session.inks, [offset]: e.target.value },
-                          })
-                        }
-                      />{" "}
-                      Цвет {i + 1}
-                    </label>
-                  );
-                })}
-              </div>
-            )}
-          {a.n === "text-overflow" && (
-            <Range
-              label="Ширина строки"
-              min={120}
-              max={420}
-              value={sceneWidth}
-              unit="px"
-              onChange={setSceneWidth}
-            />
-          )}
-          {controls.length > 0 && (
-            <div className="ranges adjust">
-              {controls.map(({ index, ...field }) => (
-                <Range
-                  key={index}
-                  {...field}
-                  value={
-                    edits[index] !== undefined
-                      ? parseFloat(edits[index])
-                      : field.value
-                  }
-                  onChange={(num) => {
-                    const next = { ...edits, [index]: num + field.unit };
-                    if (
-                      CSS.supports(lesson.primary.key, withNumbers(value, next))
-                    ) {
-                      adjust(next);
-                      compare(false);
-                    }
-                  }}
-                />
-              ))}
-              {edited && (
-                <button className="chip" onClick={resetNumbers}>
-                  <RotateCcw />
-                  Вернуть {value}
-                </button>
-              )}
-            </div>
-          )}
-          {lesson.supported ? (
-            <>
-              <div className="row compare">
-                <button aria-pressed={!before} onClick={() => compare(false)}>
-                  Свойство включено
-                </button>
+      <section
+        className={
+          "explore" +
+          (hasPanel ? " with-rules" : "") +
+          (display ? " displays" : "")
+        }
+      >
+        {a.n === "display" && (
+          <div className="mode-bar" aria-label="Быстрый выбор display">
+            {modes
+              .filter((v) => main.includes(v))
+              .map((v) => (
                 <button
-                  aria-pressed={before}
+                  key={v}
+                  aria-pressed={value === v}
                   onClick={() => {
-                    displayA(false);
-                    compare(true);
+                    search("");
+                    pick(v);
                   }}
                 >
-                  Без свойства
+                  <ValueMark a={a} v={v} />
+                  {v}
                 </button>
-                <button
-                  className="lab-game"
-                  aria-label="Мини-игры"
-                  onClick={() => openGame(true)}
-                >
-                  <Gamepad2 />
-                  <span>Мини-игры</span>
-                </button>
-              </div>
-              {pin && (
-                <div className="lab-ab">
-                  <button
-                    aria-pressed={showA}
-                    onClick={() => {
-                      displayA(true);
-                      compare(false);
+              ))}
+            <button
+              aria-expanded={more}
+              onClick={() => {
+                search("");
+                toggleMore(!more);
+              }}
+            >
+              {more
+                ? "Скрыть"
+                : modes.includes(value)
+                  ? "Ещё " + (all.length - modes.length)
+                  : value || "Все"}
+            </button>
+          </div>
+        )}
+        <aside className="panel" hidden={display && !more}>
+          <h2>
+            Значения{" "}
+            <span title="Пройдено заданий">
+              {all.filter(finished).length} / {all.length}
+            </span>
+          </h2>
+          <label className="control">
+            <Search />
+            <input
+              type="search"
+              placeholder="Найти значение"
+              aria-label="Найти значение"
+              value={q}
+              onChange={(e) => {
+                search(e.target.value);
+                compare(false);
+              }}
+            />
+          </label>
+          <div ref={list} className="value-list" key={q}>
+            {groups.map((g) => {
+              const items = g.values.filter((v) => visible.includes(v));
+              if (!items.length) return null;
+              return (
+                <details className="value-group" key={g.id} open={!!open(g)}>
+                  <summary
+                    title={g.note}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      fold({ ...folded, [g.id]: !open(g) });
                     }}
                   >
-                    A · {pin.primary.val}
-                  </button>
-                  <button aria-pressed={!showA} onClick={() => displayA(false)}>
-                    B · {current}
-                  </button>
-                </div>
-              )}
-              <MeasuredExample
-                lesson={visibleExample}
-                before={before}
-                overlay={overlay}
-                showA={showA}
-                device={session.device}
-                active={rules}
-                changeRule={changeRule}
-                onPick={(tab) => {
-                  if (display && entries.some((e) => e.sel !== ".box"))
-                    update({ tab });
-                }}
-              />
-              <LabTools
-                key={showA ? "saved:" + pin?.v : value}
-                lab={{ ...lab, share: showA && pin ? pin.share : shared }}
-                example={visibleExample}
-                update={update}
-                css={css}
-                overlay={overlay}
-                scan={scan}
-                pin={pin}
-                setPin={(p) => {
-                  setPin(
-                    p
-                      ? { ...p, share: shared, css: codeFor(example, active) }
-                      : null,
-                  );
-                  displayA(false);
-                  compare(false);
-                }}
-                game={game}
-                openGame={openGame}
-              />
-
-              {lesson.note && <p>{lesson.note}</p>}
-              {display &&
-                lesson.kind === "flex" &&
-                rules["align-content"] &&
-                !/wrap/.test(
-                  (rules["flex-wrap"] || rules["flex-flow"] || "").replace(
-                    "nowrap",
-                    "",
-                  ),
-                ) && (
-                  <p className="hint">
-                    Для align-content включите перенос строк через flex-wrap.
-                  </p>
-                )}
-              {lesson.supported && (
-                <div className="live-code">
-                  <div className="row">
-                    <strong>CSS</strong>
-                    <span className="grow" />
-                    <button onClick={openEditor}>
-                      <CodeXml />В редактор
-                    </button>
-                    <Copy text={showA && pin ? pin.css : css} />
-                  </div>
-                  <Difference
-                    css={showA && pin ? pin.css : css}
-                    previous={
-                      pin?.css ||
-                      (previous.current?.includes(a.n + ": " + current + ";")
-                        ? previous.current
-                        : css)
-                    }
-                  />
-                  {storageError && (
-                    <small>
-                      Не удалось сохранить копию. Скопируйте код кнопкой выше.
-                    </small>
-                  )}
-                </div>
-              )}
-            </>
-          ) : (
-            <>
-              <div className="row compare">
-                <button
-                  className="lab-game"
-                  aria-label="Мини-игры"
-                  onClick={() => openGame(true)}
-                >
-                  <Gamepad2 />
-                  Мини-игры
-                </button>
-              </div>
-              {game && <Arcade lesson={lesson} close={() => openGame(false)} />}
-              <UnsupportedExample lesson={lesson} />
-            </>
-          )}
-          <ValueActions key={value} lesson={lesson} />
-          <details className="field-guide">
-            <summary>Когда применять и что проверить</summary>
-            <p>{guide[a.n] || guide[a.cat] || guide["Другое"]}</p>
-            {active.map(({ key, val, help }) => (
-              <p key={key}>
-                <code>
-                  {key}: {val}
-                </code>{" "}
-                — {help}
-              </p>
-            ))}
-            <p>
-              Выберите «Без свойства» и сравните результат. Если разницы нет,
-              проверьте начальное значение, наследование и размер контейнера.
-            </p>
-          </details>
-          <div className="row experiment-foot">
-            <a
-              className="btn primary"
-
-              href={shared.replace("?preview=", "?value=")}
-            >
-              {edited
-                ? "Урок по исходному значению"
-                : lesson.supported
-                  ? "Урок и практика"
-                  : "Разбор и тест"}{" "}
-              <ArrowRight />
-            </a>
-            {studio && (
-              <a
-                className="chip"
-                href={
-                  "#/play?mode=" +
-                  (a.n === "box-shadow" ? "shadow" : "gradient")
-                }
-              >
-                <Palette />
-                Градиенты и тени
-              </a>
-            )}
-            <details>
-              <summary>
-                <BookOpen /> HTML и базовые стили
-              </summary>
-
-              <small>Базовые стили CSS</small>
-              <pre>{visibleExample.base}</pre>
-              <small>Разметка HTML</small>
-              <pre>{visibleExample.html}</pre>
-            </details>
+                    <span>{g.title}</span>
+                    {items.length}
+                  </summary>
+                  {items.map(option)}
+                </details>
+              );
+            })}
           </div>
-        </section>
-      )}
-      {hasPanel && (
-        <Inspector
-          key={value}
-          lesson={lesson}
-          session={session}
-          update={update}
-          mode={lab.mode}
-          entries={entries}
-          last={session.last}
-          rules={rules}
-          focus={focusKey}
-          count={count}
-          setCount={(count) => update({ count })}
-          change={changeRule}
-          reset={() => {
-            update({
-              rules: initialRules,
-              chosen: focusKey || "",
-              sceneWidth: 220,
-              preset: -1,
-              tab: "box",
-              last: {},
-              inks: {},
-              paint: null,
-              edits: {},
-              count: defaultCount,
-            });
-          }}
-        />
-      )}
-    </section>
-    <ValueBook a={a} current={value} pick={show} />
+        </aside>
+        {!lesson ? (
+          <div className="panel empty-value">
+            <p>Нет подходящих значений</p>
+            <button
+              className="btn"
+              onClick={() => {
+                search("");
+                compare(false);
+              }}
+            >
+              Очистить поиск
+            </button>
+          </div>
+        ) : (
+          <section className="panel experiment">
+            <div className="row">
+              <code>
+                {lesson.primary.key}: <em>{current}</em>;
+              </code>
+              <span className="value-step">
+                <button
+                  type="button"
+                  className="icon"
+                  title="Предыдущее значение"
+                  aria-label="Предыдущее значение"
+                  onClick={() => step(-1)}
+                >
+                  <ChevronLeft />
+                </button>
+                <button
+                  type="button"
+                  className="icon"
+                  title="Следующее значение"
+                  aria-label="Следующее значение"
+                  onClick={() => step(1)}
+                >
+                  <ChevronRight />
+                </button>
+                <Copy text={lesson.primary.key + ": " + current + ";"} />
+              </span>
+            </div>
+            <p aria-live="polite">
+              {paint
+                ? "Выбран цвет " + paint + ". " + a.desc + "."
+                : edited
+                  ? describe(a, current)
+                  : lesson.primary.help}
+            </p>
+            {palette && (
+              <PaintPicker
+                key={value}
+                name={a.n}
+                value={current}
+                change={(paint) => update({ paint })}
+              />
+            )}
+            {/shadow|background|border$|outline$/.test(a.n) &&
+              !paint &&
+              value.match(/#[0-9a-f]{6}/i) && (
+                <div className="ink-row">
+                  {[...value.matchAll(/#[0-9a-f]{6}/gi)].map((match, i) => {
+                    const offset = match.index,
+                      ink = match[0];
+                    return (
+                      <label key={offset}>
+                        <input
+                          type="color"
+                          value={session.inks?.[offset] || ink}
+                          onChange={(e) =>
+                            update({
+                              inks: {
+                                ...session.inks,
+                                [offset]: e.target.value,
+                              },
+                            })
+                          }
+                        />{" "}
+                        Цвет {i + 1}
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            {a.n === "text-overflow" && (
+              <Range
+                label="Ширина строки"
+                min={120}
+                max={420}
+                value={sceneWidth}
+                unit="px"
+                onChange={setSceneWidth}
+              />
+            )}
+            {controls.length > 0 && (
+              <div className="ranges adjust">
+                {controls.map(({ index, ...field }) => (
+                  <Range
+                    key={index}
+                    {...field}
+                    value={
+                      edits[index] !== undefined
+                        ? parseFloat(edits[index])
+                        : field.value
+                    }
+                    onChange={(num) => {
+                      const next = { ...edits, [index]: num + field.unit };
+                      if (
+                        CSS.supports(
+                          lesson.primary.key,
+                          withNumbers(value, next),
+                        )
+                      ) {
+                        adjust(next);
+                        compare(false);
+                      }
+                    }}
+                  />
+                ))}
+                {edited && (
+                  <button className="chip" onClick={resetNumbers}>
+                    <RotateCcw />
+                    Вернуть {value}
+                  </button>
+                )}
+              </div>
+            )}
+            {lesson.supported ? (
+              <>
+                <div className="row compare">
+                  <button aria-pressed={!before} onClick={() => compare(false)}>
+                    Свойство включено
+                  </button>
+                  <button
+                    aria-pressed={before}
+                    onClick={() => {
+                      displayA(false);
+                      compare(true);
+                    }}
+                  >
+                    Без свойства
+                  </button>
+                  <button
+                    className="lab-game"
+                    aria-label="Мини-игры"
+                    onClick={() => openGame(true)}
+                  >
+                    <Gamepad2 />
+                    <span>Мини-игры</span>
+                  </button>
+                </div>
+                {pin && (
+                  <div className="lab-ab">
+                    <button
+                      aria-pressed={showA}
+                      onClick={() => {
+                        displayA(true);
+                        compare(false);
+                      }}
+                    >
+                      A · {pin.primary.val}
+                    </button>
+                    <button
+                      aria-pressed={!showA}
+                      onClick={() => displayA(false)}
+                    >
+                      B · {current}
+                    </button>
+                  </div>
+                )}
+                <MeasuredExample
+                  lesson={visibleExample}
+                  before={before}
+                  overlay={overlay}
+                  showA={showA}
+                  device={session.device}
+                  active={rules}
+                  changeRule={changeRule}
+                  onPick={(tab) => {
+                    if (display && entries.some((e) => e.sel !== ".box"))
+                      update({ tab });
+                  }}
+                />
+                <LabTools
+                  key={showA ? "saved:" + pin?.v : value}
+                  lab={{ ...lab, share: showA && pin ? pin.share : shared }}
+                  example={visibleExample}
+                  update={update}
+                  css={css}
+                  overlay={overlay}
+                  scan={scan}
+                  pin={pin}
+                  setPin={(p) => {
+                    setPin(
+                      p
+                        ? { ...p, share: shared, css: codeFor(example, active) }
+                        : null,
+                    );
+                    displayA(false);
+                    compare(false);
+                  }}
+                  game={game}
+                  openGame={openGame}
+                />
+
+                {lesson.note && <p>{lesson.note}</p>}
+                {display &&
+                  lesson.kind === "flex" &&
+                  rules["align-content"] &&
+                  !/wrap/.test(
+                    (rules["flex-wrap"] || rules["flex-flow"] || "").replace(
+                      "nowrap",
+                      "",
+                    ),
+                  ) && (
+                    <p className="hint">
+                      Для align-content включите перенос строк через flex-wrap.
+                    </p>
+                  )}
+                {lesson.supported && (
+                  <div className="live-code">
+                    <div className="row">
+                      <strong>CSS</strong>
+                      <span className="grow" />
+                      <button onClick={openEditor}>
+                        <CodeXml />В редактор
+                      </button>
+                      <Copy text={showA && pin ? pin.css : css} />
+                    </div>
+                    <Difference
+                      css={showA && pin ? pin.css : css}
+                      previous={
+                        pin?.css ||
+                        (previous.current?.includes(a.n + ": " + current + ";")
+                          ? previous.current
+                          : css)
+                      }
+                    />
+                    {storageError && (
+                      <small>
+                        Не удалось сохранить копию. Скопируйте код кнопкой выше.
+                      </small>
+                    )}
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="row compare">
+                  <button
+                    className="lab-game"
+                    aria-label="Мини-игры"
+                    onClick={() => openGame(true)}
+                  >
+                    <Gamepad2 />
+                    Мини-игры
+                  </button>
+                </div>
+                {game && (
+                  <Arcade lesson={lesson} close={() => openGame(false)} />
+                )}
+                <UnsupportedExample lesson={lesson} />
+              </>
+            )}
+            <ValueActions key={value} lesson={lesson} />
+            <details className="field-guide">
+              <summary>Когда применять и что проверить</summary>
+              <p>{guide[a.n] || guide[a.cat] || guide["Другое"]}</p>
+              {active.map(({ key, val, help }) => (
+                <p key={key}>
+                  <code>
+                    {key}: {val}
+                  </code>{" "}
+                  — {help}
+                </p>
+              ))}
+              <p>
+                Выберите «Без свойства» и сравните результат. Если разницы нет,
+                проверьте начальное значение, наследование и размер контейнера.
+              </p>
+            </details>
+            <div className="row experiment-foot">
+              <a
+                className="btn primary"
+
+                href={shared.replace("?preview=", "?value=")}
+              >
+                {edited
+                  ? "Урок по исходному значению"
+                  : lesson.supported
+                    ? "Урок и практика"
+                    : "Разбор и тест"}{" "}
+                <ArrowRight />
+              </a>
+              {studio && (
+                <a
+                  className="chip"
+                  href={
+                    "#/play?mode=" +
+                    (a.n === "box-shadow" ? "shadow" : "gradient")
+                  }
+                >
+                  <Palette />
+                  Градиенты и тени
+                </a>
+              )}
+              <details>
+                <summary>
+                  <BookOpen /> HTML и базовые стили
+                </summary>
+
+                <small>Базовые стили CSS</small>
+                <pre>{visibleExample.base}</pre>
+                <small>Разметка HTML</small>
+                <pre>{visibleExample.html}</pre>
+              </details>
+            </div>
+          </section>
+        )}
+        {hasPanel && (
+          <Inspector
+            key={value}
+            lesson={lesson}
+            session={session}
+            update={update}
+            mode={lab.mode}
+            entries={entries}
+            last={session.last}
+            rules={rules}
+            focus={focusKey}
+            count={count}
+            setCount={(count) => update({ count })}
+            change={changeRule}
+            reset={() => {
+              update({
+                rules: initialRules,
+                chosen: focusKey || "",
+                sceneWidth: 220,
+                preset: -1,
+                tab: "box",
+                last: {},
+                inks: {},
+                paint: null,
+                edits: {},
+                count: defaultCount,
+              });
+            }}
+          />
+        )}
+      </section>
+      <ValueBook a={a} current={value} pick={show} />
     </>
   );
 }

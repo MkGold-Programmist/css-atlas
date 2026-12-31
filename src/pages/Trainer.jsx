@@ -1,21 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
-  Check,
   Eye,
+  Flame,
   Keyboard,
   Layers,
   RotateCcw,
+  Sparkles,
   Timer,
   X,
 } from "lucide-react";
 import { useApp } from "../context/AppContext.js";
 import { useLocal } from "../hooks/useLocal.js";
-import { gaps } from "../hooks/useWords.js";
+import { FlashCard } from "../components/lessons/FlashCard.jsx";
+import { DeckShelf } from "../components/lessons/DeckShelf.jsx";
 import { decks, options, plan, shuffle, visible } from "../data/deck.js";
 import { Mini } from "../components/editor/Mini.jsx";
 
 const modes = {
+  smart: [
+    "Умный подход",
+    "Новое на карточках, знакомое угадываете, выученное печатаете",
+    Sparkles,
+  ],
   cards: [
     "Карточки",
     "Вспомните значение, переверните и отметьте честно",
@@ -43,85 +50,6 @@ function Result({ card, spot = false }) {
       }
       title="Пример"
     />
-  );
-}
-const days = (n) =>
-  n === 0
-    ? "сегодня"
-    : n === 1
-      ? "завтра"
-      : "через " +
-        n +
-        (n % 10 > 1 && n % 10 < 5 && (n < 10 || n > 20) ? " дня" : " дней");
-
-function Cards({ card, step, onAnswer }) {
-  const [open, flip] = useState(false),
-    [reverse] = useState(() => Math.random() < 0.35);
-  useEffect(() => {
-    const key = (e) => {
-      if (e.target.closest("input,button,a,select")) return;
-      if (e.code === "Space" || e.key === "Enter") {
-        e.preventDefault();
-        flip(true);
-      }
-      if (open && e.key === "1") onAnswer(false);
-      if (open && e.key === "2") onAnswer(true);
-    };
-    document.addEventListener("keydown", key);
-    return () => document.removeEventListener("keydown", key);
-  });
-  return (
-    <>
-      <div className={"flash" + (open ? " open" : "")}>
-        <div className="flash-front">
-          <small>{reverse ? "Как это называется?" : "Что это делает?"}</small>
-          <strong className={reverse ? "words" : "mono"}>
-            {reverse ? card.desc : card.face}
-          </strong>
-          {!open && (
-            <button
-              type="button"
-              className="btn primary"
-              autoFocus
-              onClick={() => flip(true)}
-            >
-              Показать ответ
-            </button>
-          )}
-        </div>
-        {open && (
-          <div className="flash-back">
-            <strong className={reverse ? "mono" : "words"}>
-              {reverse ? card.face : card.desc}
-            </strong>
-            {card.text && <p>{card.text}</p>}
-            <Result card={card} />
-          </div>
-        )}
-      </div>
-      {open && (
-        <div className="verdict">
-          <button
-            type="button"
-            className="btn no"
-            onClick={() => onAnswer(false)}
-          >
-            <X />
-            Не помню
-            <small>повторим сегодня</small>
-          </button>
-          <button
-            type="button"
-            className="btn yes"
-            onClick={() => onAnswer(true)}
-          >
-            <Check />
-            Помню
-            <small>{days(gaps[Math.min(step + 1, gaps.length - 1)])}</small>
-          </button>
-        </div>
-      )}
-    </>
   );
 }
 function Choice({ card, deck, quick, picture, onAnswer }) {
@@ -292,7 +220,7 @@ export function Trainer({ query }) {
         ? params.get("deck")
         : "html",
     ),
-    [mode, setMode] = useState("cards");
+    [mode, setMode] = useState("smart");
   const [round, start] = useState(null),
     [at, go] = useState(0),
     [log, write] = useState([]),
@@ -326,18 +254,34 @@ export function Trainer({ query }) {
         : cards || plan(pool, words.words, journey.today),
     );
   }
+  const again = Array.isArray(round) && round.indexOf(round[at]) < at;
+  // В умном подходе вид вопроса зависит от того, насколько слово знакомо.
+  function kindOf(card) {
+    if (mode !== "smart") return mode;
+    const step = words.words[card.id]?.[0] ?? 0;
+    if (step >= 3) return "type";
+    return again || words.words[card.id] ? "guess" : "cards";
+  }
   function answer(ok) {
     const card = round[at];
     words.answer(card.id, ok);
     const next = [...log, [card, ok]];
     write(next);
-    if (at + 1 < round.length) go(at + 1);
-    else
+    // Забытое слово один раз возвращается в конце этого же подхода.
+    const more = !ok && !again;
+    if (more) start([...round, card]);
+    if (more || at + 1 < round.length) go(at + 1);
+    else {
+      // Счёт идёт по первой попытке.
+      const first = next.filter(
+        ([c], i) => next.findIndex((x) => x[0] === c) === i,
+      );
       finish({
-        good: next.filter((x) => x[1]).length,
-        total: next.length,
-        missed: next.filter((x) => !x[1]).map((x) => x[0]),
+        good: first.filter((x) => x[1]).length,
+        total: first.length,
+        missed: first.filter((x) => !x[1]).map((x) => x[0]),
       });
+    }
   }
   const leave = () => {
     start(null);
@@ -346,6 +290,15 @@ export function Trainer({ query }) {
   if (end)
     return (
       <div className="page trainer finish">
+        {!end.blitz && (
+          <div
+            className="score"
+            style={{ "--part": end.good / end.total }}
+            aria-hidden="true"
+          >
+            <span>{Math.round((end.good / end.total) * 100)}%</span>
+          </div>
+        )}
         <h1>
           {end.blitz
             ? "Верных ответов: " + end.good
@@ -392,6 +345,9 @@ export function Trainer({ query }) {
     );
   if (round) {
     const card = round[at];
+    const kind = round === "blitz" ? "" : kindOf(card);
+    let combo = 0;
+    while (log[log.length - 1 - combo]?.[1]) combo++;
     return (
       <div className="page trainer">
         <div className="row trainer-top">
@@ -401,11 +357,32 @@ export function Trainer({ query }) {
           </button>
           {round !== "blitz" && (
             <>
-              <progress
-                max={round.length}
-                value={at}
-                aria-label="Пройдено карточек"
-              />
+              <span
+                className="round-line"
+                role="img"
+                aria-label={"Пройдено карточек: " + at}
+              >
+                {round.map((_, i) => (
+                  <i
+                    key={i}
+                    className={
+                      i < at
+                        ? log[i]?.[1]
+                          ? "good"
+                          : "bad"
+                        : i === at
+                          ? "now"
+                          : ""
+                    }
+                  />
+                ))}
+              </span>
+              {combo > 2 && (
+                <span className="combo" key={combo}>
+                  <Flame />
+                  {combo} подряд
+                </span>
+              )}
               <small>
                 {at + 1} из {round.length}
               </small>
@@ -421,20 +398,21 @@ export function Trainer({ query }) {
               finish({ blitz: true, good, missed, record });
             }}
           />
-        ) : mode === "type" ? (
+        ) : kind === "type" ? (
           <Typing key={at} card={card} onAnswer={answer} />
-        ) : mode === "guess" ? (
+        ) : kind === "guess" ? (
           <Choice
             key={at}
             card={card}
             deck={deck}
-            picture={card.kind === "html"}
+            picture={card.kind === "html" && visible.has(card.name)}
             onAnswer={answer}
           />
         ) : (
-          <Cards
+          <FlashCard
             key={at}
             card={card}
+            again={again}
             step={words.words[card.id]?.[0] ?? 0}
             onAnswer={answer}
           />
@@ -473,6 +451,11 @@ export function Trainer({ query }) {
           </div>
         ))}
       </div>
+      <div className="deck-bar" aria-hidden="true">
+        <i className="known" style={{ flexGrow: stats[0][0] }} />
+        <i className="going" style={{ flexGrow: stats[1][0] }} />
+        <i style={{ flexGrow: stats[3][0] }} />
+      </div>
       <div className="modes" role="group" aria-label="Режим">
         {Object.entries(modes).map(([k, [label, note, Symbol]]) => (
           <button
@@ -502,6 +485,7 @@ export function Trainer({ query }) {
         Слово считается выученным после трёх верных ответов в разные дни. За
         каждое выученное слово +5 XP.
       </p>
+      <DeckShelf key={name} deck={deck} words={words} onPlay={play} />
     </div>
   );
 }
