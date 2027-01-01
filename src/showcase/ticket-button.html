@@ -1,0 +1,90 @@
+<!-- {"title":"Кнопка-билет","cat":"Кнопки","text":"Наведите, и корешок оторвётся. Полукруглые вырезы сделаны маской, поэтому фон страницы виден насквозь.","tune":{"--paper":"Цвет билета"}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #17352f;
+  }
+  .ticket {
+    --paper: #ffd166;
+    display: flex;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: #17352f;
+    cursor: pointer;
+    text-align: left;
+    font:
+      700 16px/1.25 system-ui,
+      sans-serif;
+    filter: drop-shadow(0 14px 16px #0006);
+  }
+  .ticket > span {
+    display: grid;
+    align-content: center;
+    height: 92px;
+    background: var(--paper);
+    transition: transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+  .main {
+    padding: 0 26px 0 30px;
+    border-radius: 16px 0 0 16px;
+    mask:
+      radial-gradient(circle 9px at 100% 0, #0000 97%, #000) 0 0 / 100% 51%
+        no-repeat,
+      radial-gradient(circle 9px at 100% 100%, #0000 97%, #000) 0 100% / 100%
+        51% no-repeat;
+  }
+  .main small {
+    font-weight: 500;
+    opacity: 0.75;
+  }
+  .main b {
+    font-size: 21px;
+    letter-spacing: -0.02em;
+  }
+  .stub {
+    place-items: center;
+    width: 74px;
+    border-left: 3px dashed #17352f66;
+    border-radius: 0 16px 16px 0;
+    transform-origin: 0 100%;
+    mask:
+      radial-gradient(circle 9px at 0 0, #0000 97%, #000) 0 0 / 100% 51%
+        no-repeat,
+      radial-gradient(circle 9px at 0 100%, #0000 97%, #000) 0 100% / 100% 51%
+        no-repeat;
+  }
+  .stub svg {
+    width: 30px;
+  }
+  .ticket:is(:hover, :focus-visible) .main {
+    transform: rotate(-2deg) translateX(-4px);
+  }
+  .ticket:is(:hover, :focus-visible) .stub {
+    transform: translate(12px, 4px) rotate(12deg);
+  }
+  .ticket:active .stub {
+    transform: translate(30px, 26px) rotate(34deg);
+  }
+</style>
+<button class="ticket">
+  <span class="main"><small>Сегодня, 19:00</small><b>Занять место</b></span>
+  <span class="stub"
+    ><svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12h14m-6-6 6 6-6 6" /></svg
+  ></span>
+</button>

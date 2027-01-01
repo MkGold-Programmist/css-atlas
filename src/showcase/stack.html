@@ -1,0 +1,94 @@
+<!-- {"title":"Карточки в стопку","cat":"Прокрутка","text":"Прокручивайте вниз: каждая карточка ложится поверх прошлой, а нижние отступают. Держит их position: sticky.","need":"Уменьшение нижних карточек видно в Chrome, Edge и Safari 26. Прилипание работает везде.","tune":{"--step":["Ступенька",0,30,1]}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: #ece7dd;
+    font:
+      16px/1.45 system-ui,
+      sans-serif;
+  }
+  .stack {
+    --step: 14px;
+    width: min(460px, 90vw);
+    margin: auto;
+    padding: 24px 0 46vh;
+  }
+  .stack h1 {
+    margin: 0 0 16px;
+    font-size: 30px;
+    letter-spacing: -0.04em;
+  }
+  .stack section {
+    position: sticky;
+    top: calc(20px + var(--i) * var(--step));
+    height: 210px;
+    margin-bottom: 26px;
+    padding: 24px;
+    overflow: hidden;
+    border-radius: 28px;
+    background: var(--c);
+    color: var(--t, #fff);
+    transform-origin: 50% 0;
+    box-shadow: 0 -12px 24px -14px #0005;
+  }
+  .stack b {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 27px;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+  }
+  .stack p {
+    max-width: 22ch;
+    margin: 0;
+  }
+  .stack span {
+    position: absolute;
+    right: 6px;
+    bottom: -46px;
+    font:
+      900 190px/1 system-ui,
+      sans-serif;
+    letter-spacing: -0.08em;
+    opacity: 0.16;
+  }
+  @supports (animation-timeline: view()) {
+    .stack section:not(:last-child) {
+      animation: back linear forwards;
+      animation-timeline: view();
+      animation-range: exit-crossing 0% exit-crossing 90%;
+    }
+  }
+  @keyframes back {
+    to {
+      scale: calc(0.86 + var(--i) * 0.03);
+      filter: brightness(0.82);
+    }
+  }
+</style>
+<main class="stack">
+  <h1>Как мы печём</h1>
+  <section style="--i: 0; --c: #b8442f">
+    <b>Замес</b>
+    <p>Мука, вода, соль и закваска. Больше ничего.</p>
+    <span>1</span>
+  </section>
+  <section style="--i: 1; --c: #e8a33d; --t: #33200a">
+    <b>Отдых</b>
+    <p>Тесто спит под полотенцем до рассвета.</p>
+    <span>2</span>
+  </section>
+  <section style="--i: 2; --c: #2f6f63">
+    <b>Узор</b>
+    <p>Чекичем накалываем середину, чтобы не вздулась.</p>
+    <span>3</span>
+  </section>
+  <section style="--i: 3; --c: #27364f">
+    <b>Тандыр</b>
+    <p>Пять минут у горячей стенки, и можно звать соседей.</p>
+    <span>4</span>
+  </section>
+</main>

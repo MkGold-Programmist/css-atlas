@@ -1,0 +1,67 @@
+<!-- {"title":"Кубики в ритме","cat":"Загрузка","text":"Девять объёмных кубиков поднимаются волной. Каждый собран из трёх граней настоящим 3D-преобразованием.","tune":{"--c":"Цвет","--beat":["Ритм",0.8,4,0.1]}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #1d2b35;
+    overflow: hidden;
+  }
+  .cubes {
+    --c: #ffb020;
+    --beat: 1.8s;
+    display: grid;
+    grid-template-columns: repeat(3, 42px);
+    gap: 8px;
+    transform: rotateX(55deg) rotateZ(45deg);
+    transform-style: preserve-3d;
+  }
+  .cubes i {
+    position: relative;
+    height: 42px;
+    border-radius: 3px;
+    background: var(--c);
+    transform-style: preserve-3d;
+    animation: lift var(--beat) calc(var(--i) * 0.11s) infinite ease-in-out;
+  }
+  .cubes i::before,
+  .cubes i::after {
+    content: "";
+    position: absolute;
+    width: 42px;
+    height: 42px;
+  }
+  .cubes i::before {
+    top: 100%;
+    left: 0;
+    background: color-mix(in oklab, var(--c), #000 32%);
+    transform-origin: 0 0;
+    transform: rotateX(-90deg);
+  }
+  .cubes i::after {
+    top: 0;
+    left: 100%;
+    background: color-mix(in oklab, var(--c), #000 52%);
+    transform-origin: 0 0;
+    transform: rotateY(90deg);
+  }
+  @keyframes lift {
+    0%,
+    60%,
+    100% {
+      transform: translateZ(0);
+    }
+    30% {
+      transform: translateZ(44px);
+    }
+  }
+</style>
+<div class="cubes" role="status" aria-label="Загрузка">
+  <i style="--i: 0"></i><i style="--i: 1"></i><i style="--i: 2"></i
+  ><i style="--i: 1"></i><i style="--i: 2"></i><i style="--i: 3"></i
+  ><i style="--i: 2"></i><i style="--i: 3"></i><i style="--i: 4"></i>
+</div>

@@ -1,0 +1,105 @@
+<!-- {"title":"Луч по рамке","cat":"Кнопки","text":"Свет бежит по краю: угол градиента стал настоящим числом через @property, и его можно анимировать.","tune":{"--glow":"Цвет луча","--speed":["Круг за",1,8,0.5]}} -->
+<style>
+  @property --angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 120%, #2b2114, #0c0d10 60%);
+  }
+  .beam {
+    --glow: #ffb224;
+    --speed: 3s;
+    position: relative;
+    isolation: isolate;
+    padding: 2px;
+    border: 0;
+    border-radius: 18px;
+    background: #ffffff1f;
+    cursor: pointer;
+    transition: scale 0.25s;
+  }
+  .beam::before,
+  .beam::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--angle),
+      transparent 60%,
+      var(--glow) 86%,
+      #fff 95%,
+      transparent
+    );
+    animation: turn var(--speed) linear infinite;
+  }
+  .beam::after {
+    inset: -4px;
+    filter: blur(18px);
+    opacity: 0.7;
+    transition: opacity 0.3s;
+  }
+  .beam span {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 30px;
+    border-radius: 16px;
+    background: linear-gradient(#22242a, #121317);
+    color: #fff;
+    font:
+      600 17px/1 system-ui,
+      sans-serif;
+  }
+  .beam svg {
+    width: 18px;
+    transition: translate 0.3s;
+  }
+  .beam:hover {
+    scale: 1.04;
+  }
+  .beam:hover::after {
+    opacity: 1;
+  }
+  .beam:hover svg {
+    translate: 5px 0;
+  }
+  .beam:active {
+    scale: 0.97;
+  }
+  .beam:focus-visible {
+    outline: 3px solid var(--glow);
+    outline-offset: 5px;
+  }
+  @keyframes turn {
+    to {
+      --angle: 1turn;
+    }
+  }
+</style>
+<button class="beam">
+  <span>
+    Забронировать
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 12h16m-6-6 6 6-6 6" />
+    </svg>
+  </span>
+</button>

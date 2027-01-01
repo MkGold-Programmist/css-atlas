@@ -1,0 +1,109 @@
+<!-- {"title":"Живое море","cat":"Фоны","text":"Четыре слоя волн едут с разной скоростью, лодка качается на них. Работает как фон для первого экрана.","tune":{"--sea":"Цвет моря","--sky":"Цвет неба"}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    overflow: hidden;
+  }
+  .ocean {
+    --sea: #0e7490;
+    --sky: #ffd9a8;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle at 74% 34%,
+        #fff6df 0 34px,
+        #fff6df66 36px 52px,
+        #0000 54px
+      ),
+      linear-gradient(var(--sky), #fff3e0 60%);
+  }
+  .ocean svg:not(.boat) {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 200%;
+    height: var(--h);
+    fill: color-mix(in oklab, var(--sea), var(--mix));
+    animation: slide var(--t) linear infinite;
+  }
+  .ocean svg:nth-of-type(even):not(.boat) {
+    animation-direction: reverse;
+  }
+  .boat {
+    position: absolute;
+    left: 24%;
+    bottom: calc(44% - 12px);
+    width: 92px;
+    animation: rock 4s ease-in-out infinite alternate;
+    transform-origin: 50% 90%;
+  }
+  @keyframes slide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes rock {
+    from {
+      rotate: -6deg;
+      translate: -10px 3px;
+    }
+    to {
+      rotate: 7deg;
+      translate: 12px -5px;
+    }
+  }
+</style>
+<div class="ocean">
+  <svg
+    style="--h: 50%; --t: 19s; --mix: #fff 55%"
+    viewBox="0 0 800 100"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M0 20q50-16 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v80H0z"
+    />
+  </svg>
+  <svg class="boat" viewBox="0 0 92 84" aria-hidden="true">
+    <path d="M46 4v56" stroke="#6b3b1f" stroke-width="4" />
+    <path d="M50 8q30 22 30 46H50z" fill="#fff" />
+    <path d="M42 16Q20 32 16 54h26z" fill="#e2553d" />
+    <path d="M6 60h80q-6 20-20 20H24Q10 80 6 60z" fill="#7a4323" />
+  </svg>
+  <svg
+    style="--h: 42%; --t: 13s; --mix: #fff 28%"
+    viewBox="0 0 800 100"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M0 20q50-20 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v80H0z"
+    />
+  </svg>
+  <svg
+    style="--h: 30%; --t: 10s; --mix: #fff 4%"
+    viewBox="0 0 800 100"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M0 24q50-26 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v80H0z"
+    />
+  </svg>
+  <svg
+    style="--h: 17%; --t: 7s; --mix: #001 32%"
+    viewBox="0 0 800 100"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M0 30q50-34 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v80H0z"
+    />
+  </svg>
+</div>

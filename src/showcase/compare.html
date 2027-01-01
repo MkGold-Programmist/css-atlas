@@ -1,0 +1,97 @@
+<!-- {"title":"До и после","cat":"Галереи","text":"Потяните белую ручку: зимний рисунок уступит летнему. Ширину меняет свойство resize, без скриптов.","tune":{"--start":["Начало, %",10,90,1]}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #dfe5e8;
+  }
+  .ba {
+    --start: 50%;
+    position: relative;
+    width: 340px;
+    height: 226px;
+    overflow: hidden;
+    border-radius: 24px;
+    box-shadow: 0 26px 46px -24px #14252ecc;
+  }
+  .ba svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 340px;
+    height: 226px;
+  }
+  .top {
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 0 0;
+    width: var(--start);
+    min-width: 24px;
+    max-width: 322px;
+    overflow: hidden;
+    resize: horizontal;
+    border-right: 4px solid #fff;
+  }
+  .top::-webkit-resizer {
+    background: none;
+  }
+  .top::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 14px 0 0;
+    background: linear-gradient(
+        90deg,
+        #0000 30%,
+        #17313d 0 38%,
+        #0000 0 46%,
+        #17313d 0 54%,
+        #0000 0 62%,
+        #17313d 0 70%,
+        #0000 0
+      )
+      50% / 100% 14px no-repeat #fff;
+    pointer-events: none;
+  }
+</style>
+<div class="ba">
+  <svg viewBox="0 0 340 226" aria-hidden="true">
+    <path d="M0 0h340v226H0z" fill="#ffe0a6" />
+    <circle cx="250" cy="56" r="26" fill="#ff9d4d" />
+    <path d="M0 130 80 60l60 54 50-44 150 84v72H0z" fill="#5fa777" />
+    <path d="M0 168q85-34 170 0t170-8v66H0z" fill="#2f7d4f" />
+    <path d="M116 190v-44h6v44z" fill="#7a4a2b" />
+    <circle cx="119" cy="128" r="30" fill="#3f9a5f" />
+    <path d="M210 190v-30l24-18 24 18v30z" fill="#fff3dd" />
+    <path d="m202 162 32-26 32 26z" fill="#d5503f" />
+  </svg>
+  <div class="top">
+    <svg viewBox="0 0 340 226" aria-hidden="true">
+      <path d="M0 0h340v226H0z" fill="#9fb9cf" />
+      <circle cx="250" cy="56" r="26" fill="#eef4f8" />
+      <path d="M0 130 80 60l60 54 50-44 150 84v72H0z" fill="#dfe9f1" />
+      <path d="M0 168q85-34 170 0t170-8v66H0z" fill="#fff" />
+      <path d="M116 190v-44h6v44z" fill="#5d4b42" />
+      <path
+        d="M119 150V96m0 34-22-20m22 8 20-20m-20 34 24-10"
+        stroke="#5d4b42"
+        stroke-width="5"
+        stroke-linecap="round"
+      />
+      <path d="M210 190v-30l24-18 24 18v30z" fill="#b9a795" />
+      <path d="m202 162 32-26 32 26z" fill="#fff" />
+      <path
+        d="M40 40h4v4h-4zm60 30h4v4h-4zm70-44h4v4h-4zm40 70h4v4h-4zM300 110h4v4h-4zM60 110h4v4h-4zm230-90h4v4h-4zM150 140h4v4h-4z"
+        fill="#fff"
+      />
+    </svg>
+  </div>
+</div>

@@ -1,0 +1,133 @@
+<!-- {"title":"Капля в панели","cat":"Меню","text":"Нижнее меню для телефона. Круг переезжает к выбранному разделу, а панель под ним прогибается.","tune":{"--dot":"Цвет круга","--bar":"Цвет панели"}} -->
+<style>
+  @property --x {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #ffd9c7;
+  }
+  .bar {
+    --dot: #ff5b2e;
+    --bar: #20202b;
+    --w: min(330px, 90vw);
+    --step: calc(var(--w) / 4);
+    --c: calc(var(--step) * (var(--x) + 0.5));
+    position: relative;
+    display: flex;
+    width: var(--w);
+    height: 74px;
+    filter: drop-shadow(0 18px 20px #a2401f66);
+    transition: --x 0.55s cubic-bezier(0.4, 1.5, 0.5, 1);
+  }
+  .bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    background: var(--bar);
+    mask: radial-gradient(circle 37px at var(--c) 2px, #0000 97%, #000);
+  }
+  .bar::after {
+    content: "";
+    position: absolute;
+    top: -27px;
+    left: calc(var(--c) - 28px);
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 25%, #ffffff8c, #0000 50%), var(--dot);
+  }
+  .bar label {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    color: #9d9db0;
+    cursor: pointer;
+  }
+  .bar input {
+    position: absolute;
+    opacity: 0;
+  }
+  .bar svg {
+    width: 25px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition:
+      translate 0.45s cubic-bezier(0.4, 1.5, 0.5, 1),
+      color 0.3s;
+  }
+  .bar b {
+    position: absolute;
+    bottom: 12px;
+    color: #fff;
+    font:
+      600 12px system-ui,
+      sans-serif;
+    opacity: 0;
+    translate: 0 8px;
+    transition: 0.3s;
+  }
+  .bar :checked ~ svg {
+    translate: 0 -36px;
+    color: #fff;
+  }
+  .bar :checked ~ b {
+    opacity: 1;
+    translate: none;
+  }
+  .bar label:has(:focus-visible) {
+    outline: 2px solid var(--dot);
+    border-radius: 20px;
+  }
+  .bar:has(label:nth-child(1) :checked) {
+    --x: 0;
+  }
+  .bar:has(label:nth-child(2) :checked) {
+    --x: 1;
+  }
+  .bar:has(label:nth-child(3) :checked) {
+    --x: 2;
+  }
+  .bar:has(label:nth-child(4) :checked) {
+    --x: 3;
+  }
+</style>
+<nav class="bar">
+  <label
+    ><input type="radio" name="tab" /><svg viewBox="0 0 24 24">
+      <path d="m3 11 9-8 9 8v10h-6v-6H9v6H3z" /></svg
+    ><b>Дом</b></label
+  >
+  <label
+    ><input type="radio" name="tab" checked /><svg viewBox="0 0 24 24">
+      <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm5-2 5 5" /></svg
+    ><b>Поиск</b></label
+  >
+  <label
+    ><input type="radio" name="tab" /><svg viewBox="0 0 24 24">
+      <path d="M5 8h14l-1 13H6zM9 8a3 3 0 0 1 6 0" /></svg
+    ><b>Корзина</b></label
+  >
+  <label
+    ><input type="radio" name="tab" /><svg viewBox="0 0 24 24">
+      <path
+        d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7"
+      /></svg
+    ><b>Профиль</b></label
+  >
+</nav>

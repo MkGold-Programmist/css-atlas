@@ -1,0 +1,88 @@
+<!-- {"title":"Неоновая вывеска","cat":"Текст","text":"Трубки светятся на кирпичной стене и иногда мигают, как старая вывеска. Свет падает и на кирпич.","tune":{"--tube":"Верхняя строка","--second":"Нижняя строка"}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(ellipse at center, #0000 20%, #0009 90%),
+      linear-gradient(#0000 92%, #120a0c 0) 0 0 / 60px 24px,
+      linear-gradient(90deg, #0000 96.5%, #120a0c 0) 0 0 / 60px 48px,
+      linear-gradient(90deg, #0000 46.5%, #120a0c 0 50%, #0000 0) 0 24px / 60px
+        48px #43242a;
+  }
+  .sign {
+    --tube: #ff4d6d;
+    --second: #35e0ff;
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 26px 34px;
+    border: 4px solid #fff;
+    border-radius: 26px;
+    text-align: center;
+    color: #fff;
+  }
+  .sign,
+  .sign b {
+    box-shadow:
+      0 0 6px var(--second),
+      0 0 22px var(--second),
+      0 0 70px color-mix(in srgb, var(--second), #0000 45%),
+      inset 0 0 14px var(--second),
+      inset 0 0 50px color-mix(in srgb, var(--second), #0000 70%);
+  }
+  .sign b {
+    box-shadow: none;
+    font:
+      italic 800 clamp(44px, 15vw, 70px)/1 Georgia,
+      serif;
+    letter-spacing: -0.03em;
+    text-shadow:
+      0 0 4px #fff,
+      0 0 14px var(--tube),
+      0 0 34px var(--tube),
+      0 0 90px var(--tube);
+  }
+  .sign b i {
+    animation: flicker 5s infinite;
+  }
+  .sign small {
+    font:
+      600 16px/1 system-ui,
+      sans-serif;
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+    text-shadow:
+      0 0 3px #fff,
+      0 0 12px var(--second),
+      0 0 30px var(--second);
+    animation: flicker 7s 1s infinite;
+  }
+  @keyframes flicker {
+    0%,
+    18%,
+    21%,
+    24%,
+    54%,
+    57%,
+    100% {
+      opacity: 1;
+    }
+    19%,
+    23%,
+    55% {
+      opacity: 0.25;
+      text-shadow: none;
+    }
+  }
+</style>
+<div class="sign">
+  <b>Ча<i>й</i></b
+  ><small>ДО УТРА</small>
+</div>

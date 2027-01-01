@@ -25,11 +25,14 @@ import {
   Settings2,
   TriangleAlert,
   Undo2,
+  X,
   Columns2,
   CircleHelp,
   Contrast,
 } from "lucide-react";
 import { useLocal } from "../../hooks/useLocal.js";
+import { useKeyboard, usePhone } from "../../hooks/usePhone.js";
+import { Keys } from "./Keys.jsx";
 import { Preview } from "./Preview.jsx";
 import { Code } from "./Editor.jsx";
 import { Copy } from "./Copy.jsx";
@@ -93,11 +96,39 @@ export function Ide({ storageKey = "sandbox" }) {
     [picked, setPicked] = useState(null),
     [back, rewind] = useState(null),
     [note, say] = useState("");
+  // Телефон: сверху просмотр, снизу один файл. Высоту просмотра меняют пальцем, до нуля.
+  const phone = usePhone(),
+    typing = useKeyboard(phone),
+    [peek, setPeek] = useLocal("atlas-ide-peek", 36),
+    [solo, watch] = useState(false);
   const steps = usePast(text);
   // Пока листаем историю, редактор хранит настоящую страницу, а результат показывает прошлую.
   const shownText = back === null ? text : (steps[back]?.text ?? text);
   const views = useRef({}),
     frame = useRef();
+  function pull(e) {
+    e.preventDefault();
+    const handle = e.currentTarget,
+      box = frame.current.getBoundingClientRect(),
+      top = frame.current
+        .querySelector(".ide-stage")
+        .getBoundingClientRect().top;
+    handle.setPointerCapture(e.pointerId);
+    frame.current.classList.add("dragging");
+    const go = (x) => {
+      const part = ((x.clientY - top) / box.height) * 100;
+      setPeek(part < 9 ? 0 : Math.round(Math.min(66, part)));
+    };
+    const stop = () => {
+      handle.removeEventListener("pointermove", go);
+      handle.removeEventListener("pointerup", stop);
+      handle.removeEventListener("pointercancel", stop);
+      frame.current?.classList.remove("dragging");
+    };
+    handle.addEventListener("pointermove", go);
+    handle.addEventListener("pointerup", stop);
+    handle.addEventListener("pointercancel", stop);
+  }
   const clamp = (v) => Math.round(Math.min(75, Math.max(25, v)));
   // Граница между кодом и результатом: мышь, палец или стрелки.
   function drag(e) {
@@ -192,7 +223,8 @@ export function Ide({ storageKey = "sandbox" }) {
     );
   }
   function select(file, from, to) {
-    pick(file === 0 && split ? 1 : file);
+    watch(false);
+    pick(file === 0 && split && !phone ? 1 : file);
     setTimeout(() => {
       const view = views.current[file];
       if (!view?.dom.isConnected) return;
@@ -230,7 +262,8 @@ export function Ide({ storageKey = "sandbox" }) {
   }
   function go(issue) {
     // Рядом видны HTML и CSS, поэтому для CSS достаточно вкладки HTML.
-    pick(issue.file === 0 && split ? 1 : issue.file);
+    watch(false);
+    pick(issue.file === 0 && split && !phone ? 1 : issue.file);
     setTimeout(() => {
       const view = views.current[issue.file];
       if (!view?.dom.isConnected) return;
@@ -272,7 +305,7 @@ export function Ide({ storageKey = "sandbox" }) {
         : Math.max(100, Math.ceil(Math.abs(number.value) / 100) * 200));
   const pane = (i) => (
     <div className="ide-pane" key={i}>
-      {split && tab !== 2 && (
+      {both && (
         <div className="ide-file">{files.find((f) => f[0] === i)[1]}</div>
       )}
       <Code
@@ -287,7 +320,8 @@ export function Ide({ storageKey = "sandbox" }) {
       />
     </div>
   );
-  const shown = split && tab !== 2 ? [1, 0] : [tab];
+  const both = split && !phone && tab !== 2;
+  const shown = both ? [1, 0] : [tab];
   const css = text[2] + "\n" + text[0];
   return (
     <>
@@ -297,9 +331,15 @@ export function Ide({ storageKey = "sandbox" }) {
           "--share": share + "fr",
           "--rest": 100 - share + "fr",
           "--code": size + "px",
+          "--peek": peek + "%",
         }}
         className={
-          "ide" + (full ? " expanded" : "") + (panel ? " with-side" : "")
+          "ide" +
+          (full ? " expanded" : "") +
+          (panel ? " with-side" : "") +
+          (phone ? " phone" : "") +
+          (phone && solo ? " solo" : "") +
+          (typing && !solo ? " typing" : "")
         }
         onKeyDown={(e) =>
           e.key === "Escape" &&
@@ -328,7 +368,19 @@ export function Ide({ storageKey = "sandbox" }) {
         </nav>
         {panel && (
           <aside className="ide-side">
-            <h2>{panels.find((p) => p[0] === panel)[1]}</h2>
+            <div className="side-head">
+              <h2>{panels.find((p) => p[0] === panel)[1]}</h2>
+              {phone && (
+                <button
+                  type="button"
+                  className="icon"
+                  aria-label={tr("Закрыть")}
+                  onClick={() => open("")}
+                >
+                  <X />
+                </button>
+              )}
+            </div>
             {panel === "files" && (
               <>
                 {files.map(([i, name, Icon, note]) => (
@@ -475,9 +527,15 @@ export function Ide({ storageKey = "sandbox" }) {
               <button
                 type="button"
                 key={i}
-                className={shown.includes(i) ? "on" : ""}
-                aria-pressed={shown.includes(i)}
-                onClick={() => pick(i)}
+                className={
+                  (!solo && shown.includes(i) ? "on" : "") +
+                  (i === 2 && tab !== 2 ? " spare" : "")
+                }
+                aria-pressed={!solo && shown.includes(i)}
+                onClick={() => {
+                  watch(false);
+                  pick(i);
+                }}
               >
                 <Icon />
                 {name}
@@ -486,6 +544,17 @@ export function Ide({ storageKey = "sandbox" }) {
                 )}
               </button>
             ))}
+            {phone && (
+              <button
+                type="button"
+                className={solo ? "on" : ""}
+                aria-pressed={solo}
+                onClick={() => watch(!solo)}
+              >
+                <Eye />
+                {tr("Результат")}
+              </button>
+            )}
             <span className="grow" />
             <button
               type="button"
@@ -512,6 +581,27 @@ export function Ide({ storageKey = "sandbox" }) {
             {shown.map(pane)}
           </div>
         </section>
+        {phone && (
+          <button
+            type="button"
+            className="ide-pull"
+            aria-label={peek ? "Убрать просмотр" : "Показать просмотр"}
+            title="Потяните, чтобы изменить высоту"
+            onPointerDown={pull}
+            onDoubleClick={() => setPeek(peek ? 0 : 36)}
+            onKeyDown={(e) => {
+              const by = { ArrowUp: -6, ArrowDown: 6 }[e.key];
+              if (by) setPeek(Math.max(0, Math.min(66, peek + by)));
+              if (e.key === "Enter") setPeek(peek ? 0 : 36);
+            }}
+          />
+        )}
+        {phone && !solo && (
+          <Keys
+            kind={tab === 1 ? "html" : "css"}
+            view={() => views.current[tab]}
+          />
+        )}
         <div
           className="ide-divider"
           role="separator"

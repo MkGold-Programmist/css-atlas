@@ -11,7 +11,8 @@ import {
   CodeXml,
   GraduationCap,
   Target,
-  Blend,
+  Sparkles,
+  Menu,
   Brain,
   Search,
   Tags,
@@ -25,6 +26,7 @@ import {
   Snowflake,
   SunMedium,
 } from "lucide-react";
+import { More } from "./More.jsx";
 import { Garland } from "../season/Garland.jsx";
 import { seasons } from "../../utils/season.js";
 import { morph } from "../../utils/motion.js";
@@ -43,6 +45,7 @@ export function Header({ page, onSearch }) {
   const { theme, setTheme, journey, saved, season, buddy, setBuddy } = useApp();
   const { projector, setProjector, lang, setLang } = useApp();
   const [open, setOpen] = useState(false),
+    [more, showMore] = useState(false),
     menu = useRef(),
     trigger = useRef();
   const themes = {
@@ -57,6 +60,7 @@ export function Header({ page, onSearch }) {
       tag: "html",
       attributes: "html",
       goals: "",
+      combinations: "showcase",
       topic: "learn",
       topics: "learn",
       birth: "learn",
@@ -68,6 +72,21 @@ export function Header({ page, onSearch }) {
       set: "learn",
     }[page] ?? page;
   const Icon = themes[theme]?.[1] || Moon;
+  // На телефоне шапка уходит при прокрутке вниз и возвращается, как только потянули вверх.
+  useEffect(() => {
+    let last = scrollY;
+    const slide = () => {
+      const by = scrollY - last;
+      if (Math.abs(by) < 10) return;
+      last = scrollY;
+      document.documentElement.toggleAttribute(
+        "data-down",
+        by > 0 && scrollY > 120,
+      );
+    };
+    addEventListener("scroll", slide, { passive: true });
+    return () => removeEventListener("scroll", slide);
+  }, []);
   useEffect(() => {
     if (!open) return;
     function close(e) {
@@ -100,7 +119,7 @@ export function Header({ page, onSearch }) {
             ["learn", "Обучение", GraduationCap],
             ["practice", "Практика", Target],
             ["trainer", "Тренажёр", Brain],
-            ["combinations", "Примеры", Blend],
+            ["showcase", "Витрина", Sparkles],
             ["play", "Песочница", CodeXml],
           ].map(([id, label, Icon]) => (
             <a
@@ -116,6 +135,18 @@ export function Header({ page, onSearch }) {
               {tr(label)}
             </a>
           ))}
+          <button
+            type="button"
+            className={
+              "more-tab" +
+              (["html", "", "learn", "play"].includes(section) ? "" : " active")
+            }
+            aria-expanded={more}
+            onClick={() => showMore(!more)}
+          >
+            <Menu />
+            {tr("Ещё")}
+          </button>
         </nav>
         <div className="tools">
           <button
@@ -137,7 +168,7 @@ export function Header({ page, onSearch }) {
             {journey.xp} XP
           </a>
           <a
-            className={"icon " + (page === "saved" ? "active" : "")}
+            className={"icon to-saved " + (page === "saved" ? "active" : "")}
             aria-label={tr("Избранное")}
             title={tr("Избранное")}
             href="#/saved"
@@ -267,6 +298,7 @@ export function Header({ page, onSearch }) {
           </div>
         </div>
       </div>
+      {more && <More page={page} close={() => showMore(false)} />}
       {season.holiday === "newyear" && <Garland />}
     </header>
   );

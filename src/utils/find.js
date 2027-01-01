@@ -8,6 +8,7 @@ import { htmlTasks } from "../data/htmlTasks.js";
 import { tasks } from "../data/tasks.js";
 import { goals, goalURL } from "../data/goals.js";
 import { articleURL, taskURL } from "./routes.js";
+import { showcase, showcaseURL } from "../data/showcase.js";
 import { allAttributes, attributeURL } from "./attributes.js";
 // Слова сравниваем по началу: «круглую», «круглая» и «круг» должны находить одно и то же.
 const stem = (w) =>
@@ -45,6 +46,7 @@ export function goalsFor(text) {
 }
 const places = [
   ["Хочу сделать", "Готовые ответы на задачи", "#/goals"],
+  ["Витрина", "Красивые элементы и страницы с готовым кодом", "#/showcase"],
   ["Песочница", "HTML и CSS с подсказками", "#/play"],
   ["Тренажёр памяти", "Карточки, угадай, блиц", "#/trainer"],
   ["Все теги HTML", "Таблица элементов", "#/html"],
@@ -114,6 +116,12 @@ export function search(q) {
       note,
       url,
       kind: "Раздел",
+    })),
+    ...showcase.map((x) => ({
+      label: x.title,
+      note: x.text,
+      url: showcaseURL(x),
+      kind: "Витрина",
     })),
     ...topics.map((t) => ({
       label: t.title,

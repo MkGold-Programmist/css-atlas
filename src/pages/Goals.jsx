@@ -137,6 +137,11 @@ export function Goals({ query }) {
       ) : (
         <p className="lead">
           Скажите, что нужно, обычными словами. Внутри готовый код и объяснение.
+          За красотой загляните в{" "}
+          <a className="crumb" href="#/showcase">
+            витрину
+          </a>
+          .
         </p>
       )}
       <div className="goal-find">

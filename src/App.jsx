@@ -69,6 +69,7 @@ const Project = screen(
 );
 const Works = screen(() => import("./pages/Works.jsx"), "Works");
 const Games = screen(() => import("./pages/Games.jsx"), "Games");
+const Showcase = screen(() => import("./pages/Showcase.jsx"), "Showcase");
 const Teacher = screen(() => import("./pages/Teacher.jsx"), "Teacher");
 const TaskSet = screen(() => import("./pages/Teacher.jsx"), "TaskSet");
 const TaskRoute = screen(() => import("./pages/TaskRoute.jsx"), "default");
@@ -90,6 +91,7 @@ const screens = {
   attributes: Attributes,
   project: Project,
   works: Works,
+  showcase: Showcase,
   games: Games,
   teacher: Teacher,
   set: TaskSet,
@@ -277,6 +279,7 @@ export function App() {
       awards: "Достижения",
       project: "Проект",
       works: "Мои работы",
+      showcase: "Витрина",
       games: "Игры",
       teacher: "Учителю",
       set: "Подборка заданий",
@@ -307,6 +310,8 @@ export function App() {
   else if (page === "awards") content = <Awards />;
   else if (page === "play") content = <Sandbox key={query} query={query} />;
   else if (page === "project") content = <Project key={id} id={id} />;
+  else if (page === "showcase")
+    content = <Showcase key={id} id={id} query={query} />;
   else if (page === "works") content = <Works query={query} />;
   else if (page === "games") content = <Games key={query} query={query} />;
   else if (page === "teacher") content = <Teacher />;

@@ -1,0 +1,364 @@
+<!-- {"title":"Презентация наушников","cat":"Целые страницы","page":true,"text":"Страница одного товара: наушники парят в круге света, слова загораются при прокрутке, цвет выбирается кнопками.","need":"Слова загораются по прокрутке в Chrome, Edge и Safari 26. В остальных они просто белые.","tune":{}} -->
+<style>
+  @property --tone {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #ff6a2b;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    --tone: #ff6a2b;
+    margin: 0;
+    background: #0b0c0e;
+    color: #fff;
+    font:
+      17px/1.5 system-ui,
+      sans-serif;
+    transition: --tone 0.8s;
+  }
+  body:has([value="mint"]:checked) {
+    --tone: #2fd6a3;
+  }
+  body:has([value="sand"]:checked) {
+    --tone: #ecc98f;
+  }
+  body:has([value="blue"]:checked) {
+    --tone: #4aa3ff;
+  }
+  .in {
+    width: min(1120px, 90%);
+    margin: auto;
+  }
+  .hero {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    min-height: min(100vh, 860px);
+    padding: 26px 0 30px;
+    overflow: hidden;
+    text-align: center;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    width: min(120vmin, 900px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--tone), #0000 35%),
+      #0000 62%
+    );
+    animation: breathe 5s ease-in-out infinite alternate;
+  }
+  .hero > * {
+    position: relative;
+  }
+  .hero h1 {
+    margin: 26px 0 0;
+    font-size: clamp(64px, 19vw, 250px);
+    font-weight: 850;
+    line-height: 0.8;
+    letter-spacing: -0.085em;
+  }
+  .phones {
+    width: min(74vw, 420px);
+    margin-top: clamp(-110px, -9vw, -34px);
+    overflow: visible;
+    filter: drop-shadow(0 50px 50px #000c);
+    animation: float 6s ease-in-out infinite;
+  }
+  .tint {
+    fill: var(--tone);
+  }
+  .deep {
+    fill: color-mix(in oklab, var(--tone), #000 42%);
+  }
+  .band {
+    stroke: color-mix(in oklab, var(--tone), #000 20%);
+  }
+  .pick {
+    display: flex;
+    gap: 14px;
+    margin: 12px 0;
+  }
+  .pick label {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--c);
+    cursor: pointer;
+    box-shadow:
+      0 0 0 3px #0b0c0e,
+      0 0 0 5px #fff3;
+    transition: 0.3s;
+  }
+  .pick label:has(:checked) {
+    box-shadow:
+      0 0 0 3px #0b0c0e,
+      0 0 0 6px var(--c);
+    scale: 1.12;
+  }
+  .pick input {
+    position: absolute;
+    opacity: 0;
+  }
+  .buy {
+    display: inline-grid;
+    place-items: center;
+    min-height: 54px;
+    padding: 0 32px;
+    border-radius: 99px;
+    background: #fff;
+    color: #0b0c0e;
+    font-weight: 750;
+    text-decoration: none;
+    transition: scale 0.25s;
+  }
+  .buy:hover {
+    scale: 1.05;
+  }
+  .say {
+    padding: 16vh 0;
+    font-size: clamp(34px, 6.6vw, 84px);
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.05em;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+    padding-bottom: 90px;
+  }
+  .grid section {
+    position: relative;
+    grid-column: span var(--w);
+    min-height: 290px;
+    padding: 26px;
+    overflow: hidden;
+    border-radius: 32px;
+    background: #17191d;
+  }
+  .grid b {
+    display: block;
+    font-size: 27px;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .grid p {
+    max-width: 30ch;
+    margin: 8px 0 0;
+    color: #aeb4bd;
+  }
+  .wave {
+    position: absolute;
+    inset: auto 24px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 110px;
+  }
+  .wave i {
+    width: 2.2%;
+    height: 100%;
+    border-radius: 9px;
+    background: var(--tone);
+    animation: bar 1.1s calc(var(--i) * -0.17s) ease-in-out infinite alternate;
+  }
+  .power {
+    position: absolute;
+    right: 26px;
+    bottom: 26px;
+    width: 150px;
+    height: 74px;
+    padding: 7px;
+    border: 5px solid #fff;
+    border-radius: 20px;
+  }
+  .power::before {
+    content: "";
+    display: block;
+    height: 100%;
+    border-radius: 8px;
+    background: var(--tone);
+    animation: charge 4s infinite;
+  }
+  .touch i {
+    position: absolute;
+    right: 70px;
+    bottom: 76px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--tone);
+  }
+  .touch i + i {
+    background: none;
+    border: 3px solid var(--tone);
+    animation: ping 1.8s calc(var(--i) * 0.6s) infinite;
+  }
+  @supports (animation-timeline: view()) {
+    .say span {
+      animation: lit linear both;
+      animation-timeline: view();
+      animation-range: cover 22% cover 46%;
+    }
+  }
+  @media (max-width: 780px) {
+    .grid section {
+      grid-column: 1 / -1;
+    }
+  }
+  @keyframes breathe {
+    to {
+      scale: 1.14;
+      opacity: 0.75;
+    }
+  }
+  @keyframes float {
+    50% {
+      translate: 0 -18px;
+      rotate: 3deg;
+    }
+  }
+  @keyframes bar {
+    from {
+      height: 12%;
+    }
+    to {
+      height: 100%;
+    }
+  }
+  @keyframes charge {
+    from {
+      width: 8%;
+    }
+    70%,
+    100% {
+      width: 100%;
+    }
+  }
+  @keyframes ping {
+    to {
+      scale: 4;
+      opacity: 0;
+    }
+  }
+  @keyframes lit {
+    from {
+      opacity: 0.14;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>
+<section class="hero">
+  <div>Наушники, в которых тихо</div>
+  <h1>ТИШЬ</h1>
+  <svg class="phones" viewBox="0 0 400 380" aria-hidden="true">
+    <path
+      class="band"
+      d="M70 220C60 20 340 20 330 220"
+      fill="none"
+      stroke-width="30"
+      stroke-linecap="round"
+    />
+    <path
+      d="M82 170C92 50 308 50 318 170"
+      fill="none"
+      stroke="#fff"
+      stroke-opacity=".3"
+      stroke-width="6"
+      stroke-linecap="round"
+    />
+    <rect class="deep" x="96" y="186" width="42" height="136" rx="21" />
+    <rect class="deep" x="262" y="186" width="42" height="136" rx="21" />
+    <rect x="112" y="196" width="30" height="116" rx="15" fill="#1b1c20" />
+    <rect x="258" y="196" width="30" height="116" rx="15" fill="#1b1c20" />
+    <rect class="tint" x="44" y="180" width="72" height="150" rx="36" />
+    <rect class="tint" x="284" y="180" width="72" height="150" rx="36" />
+    <path
+      d="M60 212c0-14 8-20 18-20"
+      fill="none"
+      stroke="#fff"
+      stroke-opacity=".7"
+      stroke-width="8"
+      stroke-linecap="round"
+    />
+    <path
+      d="M300 212c0-14 8-20 18-20"
+      fill="none"
+      stroke="#fff"
+      stroke-opacity=".5"
+      stroke-width="8"
+      stroke-linecap="round"
+    />
+    <circle cx="80" cy="288" r="7" fill="#fff" fill-opacity=".85" />
+  </svg>
+  <div class="pick">
+    <label style="--c: #ff6a2b"
+      ><input
+        type="radio"
+        name="tone"
+        value="fire"
+        aria-label="Оранжевый"
+        checked /></label
+    ><label style="--c: #2fd6a3"
+      ><input
+        type="radio"
+        name="tone"
+        value="mint"
+        aria-label="Мятный" /></label
+    ><label style="--c: #ecc98f"
+      ><input
+        type="radio"
+        name="tone"
+        value="sand"
+        aria-label="Песочный" /></label
+    ><label style="--c: #4aa3ff"
+      ><input type="radio" name="tone" value="blue" aria-label="Голубой"
+    /></label>
+  </div>
+  <a class="buy" href="#more">Послушать</a>
+</section>
+<div class="in" id="more">
+  <p class="say">
+    <span>Поезд стих.</span> <span>Соседи ушли.</span>
+    <span>Осталась только</span> <span>музыка.</span>
+  </p>
+  <div class="grid">
+    <section style="--w: 4">
+      <b>Слышно каждую струну</b>
+      <p>Большие динамики и мягкие амбушюры.</p>
+      <div class="wave">
+        <i style="--i: 1"></i><i style="--i: 5"></i><i style="--i: 2"></i
+        ><i style="--i: 8"></i><i style="--i: 3"></i><i style="--i: 6"></i
+        ><i style="--i: 9"></i><i style="--i: 4"></i><i style="--i: 7"></i
+        ><i style="--i: 2"></i><i style="--i: 5"></i><i style="--i: 1"></i
+        ><i style="--i: 8"></i><i style="--i: 3"></i><i style="--i: 6"></i
+        ><i style="--i: 4"></i>
+      </div>
+    </section>
+    <section style="--w: 2">
+      <b>Заряд на два дня</b>
+      <p>Забудете, где лежит кабель.</p>
+      <div class="power"></div>
+    </section>
+    <section class="touch" style="--w: 2">
+      <b>Одно касание</b>
+      <p>Пауза, звонок, следующая песня.</p>
+      <i></i><i style="--i: 0"></i><i style="--i: 1"></i>
+    </section>
+    <section style="--w: 4; background: var(--tone); color: #0b0c0e">
+      <b style="font-size: clamp(34px, 5vw, 62px)">Наденьте и выдохните</b>
+      <p style="color: inherit">Весят как маленькое яблоко.</p>
+    </section>
+  </div>
+</div>

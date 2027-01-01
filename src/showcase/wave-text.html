@@ -1,0 +1,53 @@
+<!-- {"title":"Буквы с водой","cat":"Текст","text":"Внутри букв плещется море: волна лежит фоном, а background-clip обрезает её по тексту.","tune":{"--water":"Цвет воды","--level":["Уровень",10,90,1]}} -->
+<style>
+  @property --shift {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #f4f8f7;
+  }
+  .sea {
+    --water: #0b87c9;
+    --level: 48%;
+    margin: 0;
+    padding: 0.05em;
+    font:
+      900 clamp(76px, 27vw, 132px)/1 system-ui,
+      sans-serif;
+    letter-spacing: -0.06em;
+    color: #0000;
+    -webkit-text-stroke: 2.5px var(--water);
+    background:
+      radial-gradient(ellipse 52px 15px at 50% 0, #0000 98%, var(--water))
+        calc(var(--shift) * -1) 100% / 90px var(--level) repeat-x,
+      color-mix(in srgb, var(--water), #fff 86%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    animation:
+      flow 2.2s linear infinite,
+      tide 6s ease-in-out infinite alternate;
+  }
+  @keyframes flow {
+    to {
+      --shift: 90px;
+    }
+  }
+  @keyframes tide {
+    from {
+      translate: 0 -3px;
+    }
+    to {
+      translate: 0 3px;
+    }
+  }
+</style>
+<h1 class="sea">МОРЕ</h1>

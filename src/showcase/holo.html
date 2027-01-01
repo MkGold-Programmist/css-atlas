@@ -1,0 +1,175 @@
+<!-- {"title":"Голографическая карта","cat":"Карточки","tall":true,"text":"Ведите по карте: она наклоняется, а плёнка переливается. Над картой невидимая сетка из девяти зон, :has() узнаёт, какая под курсором.","tune":{"--a":"Верх","--b":"Низ"}} -->
+<style>
+  @property --rx {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 0deg;
+  }
+  @property --ry {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 0deg;
+  }
+  @property --shine {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 30%;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 30%, #26323d, #0a0d11);
+  }
+  .holo {
+    --a: #ff7a45;
+    --b: #1fb5a8;
+    position: relative;
+    width: 210px;
+    height: 290px;
+    perspective: 800px;
+    transition:
+      --rx 0.5s ease-out,
+      --ry 0.5s ease-out,
+      --shine 0.6s ease-out;
+    animation: sway 7s ease-in-out infinite;
+  }
+  .holo:hover {
+    animation: none;
+  }
+  .zones {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    grid: repeat(3, 1fr) / repeat(3, 1fr);
+  }
+  .holo:has(.zones i:nth-child(3n + 1):hover) {
+    --ry: -16deg;
+    --shine: 5%;
+  }
+  .holo:has(.zones i:nth-child(3n + 2):hover) {
+    --shine: 45%;
+  }
+  .holo:has(.zones i:nth-child(3n):hover) {
+    --ry: 16deg;
+    --shine: 90%;
+  }
+  .holo:has(.zones i:nth-child(-n + 3):hover) {
+    --rx: 14deg;
+  }
+  .holo:has(.zones i:nth-child(n + 7):hover) {
+    --rx: -14deg;
+  }
+  .card {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border: 7px solid #f5e6c4;
+    border-radius: 20px;
+    background: linear-gradient(165deg, var(--a), var(--b));
+    color: #fff;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    box-shadow:
+      0 34px 50px -24px #000,
+      inset 0 0 0 1px #0003;
+    font-family: system-ui, sans-serif;
+  }
+  .card svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: translate(
+        calc(var(--ry) / 1deg * 0.35px),
+        calc(var(--rx) / 1deg * -0.35px)
+      )
+      scale(1.07);
+  }
+  .card p {
+    position: absolute;
+    inset: auto 12px 12px;
+    margin: 0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #0b1318c9;
+    font-size: 12px;
+  }
+  .card b {
+    display: block;
+    font-size: 17px;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    mix-blend-mode: color-dodge;
+    opacity: 0.55;
+    background: repeating-linear-gradient(
+        115deg,
+        #ff5f8f 0 5%,
+        #ffd75e 9%,
+        #6effa8 14%,
+        #5ecbff 19%,
+        #b58bff 24%,
+        #ff5f8f 30%
+      )
+      var(--shine) 0 / 300% 100%;
+    mask: linear-gradient(
+      115deg,
+      #0000 calc(var(--shine) - 30%),
+      #000 var(--shine),
+      #0000 calc(var(--shine) + 34%)
+    );
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: radial-gradient(
+      circle at var(--shine) 20%,
+      #ffffff8c,
+      #0000 45%
+    );
+    mix-blend-mode: soft-light;
+  }
+  @keyframes sway {
+    0%,
+    100% {
+      --ry: -11deg;
+      --rx: 5deg;
+      --shine: 12%;
+    }
+    50% {
+      --ry: 11deg;
+      --rx: -5deg;
+      --shine: 84%;
+    }
+  }
+</style>
+<div class="holo">
+  <div class="zones">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <div class="card">
+    <svg
+      viewBox="0 0 196 276"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      <circle cx="98" cy="96" r="52" fill="#fff3cf" />
+      <path d="M0 190 50 110l34 46 30-62 82 110v72H0z" fill="#12323a" />
+      <path d="m114 94 20 27-14-3-9 8-12-4z" fill="#fff" />
+      <path d="M0 208q50-26 98 0t98-4v72H0z" fill="#0c2329" />
+      <path d="M128 196c4-20 18-30 20-46 8 12 2 24 8 46z" fill="#ffb347" />
+      <path d="M134 196c2-10 9-16 10-24 4 8 2 14 6 24z" fill="#fff0b8" />
+    </svg>
+    <p><b>Страж перевала</b>Редкая. Сила 88</p>
+  </div>
+</div>

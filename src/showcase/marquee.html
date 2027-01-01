@@ -1,0 +1,106 @@
+<!-- {"title":"Бегущие ленты","cat":"Текст","text":"Две ленты крест-накрест едут навстречу друг другу. Наведите, и они остановятся.","tune":{"--one":"Первая","--two":"Вторая","--time":["Скорость",6,30,1]}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #efe9dc;
+    overflow: hidden;
+  }
+  .tapes {
+    --one: #1f5c4a;
+    --two: #ff7b3a;
+    --time: 14s;
+    display: grid;
+    width: 130vw;
+  }
+  .tape {
+    grid-area: 1 / 1;
+    display: flex;
+    width: 100%;
+    padding: 15px 0;
+    background: var(--one);
+    color: #fff8ea;
+    font:
+      800 25px/1 system-ui,
+      sans-serif;
+    letter-spacing: -0.02em;
+    rotate: 5deg;
+    box-shadow: 0 10px 22px -8px #0006;
+  }
+  .tape + .tape {
+    rotate: -5deg;
+    background: var(--two);
+    color: #2a1206;
+  }
+  .tape span {
+    display: flex;
+    flex: none;
+    align-items: center;
+    animation: ride var(--time) linear infinite;
+  }
+  .tape + .tape span {
+    animation-direction: reverse;
+  }
+  .tape span::after,
+  .tape b::after {
+    content: "";
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    margin: 0 22px;
+    background: currentcolor;
+    vertical-align: -3px;
+    clip-path: polygon(
+      50% 0,
+      61% 35%,
+      100% 50%,
+      61% 65%,
+      50% 100%,
+      39% 65%,
+      0 50%,
+      39% 35%
+    );
+  }
+  .tape span::after {
+    display: none;
+  }
+  .tapes:hover span {
+    animation-play-state: paused;
+  }
+  @keyframes ride {
+    to {
+      translate: -100% 0;
+    }
+  }
+</style>
+<div class="tapes">
+  <div class="tape">
+    <span
+      ><b>Свежие лепёшки</b><b>Каждое утро</b><b>С шести часов</b
+      ><b>Тёплые</b></span
+    ><span aria-hidden="true"
+      ><b>Свежие лепёшки</b><b>Каждое утро</b><b>С шести часов</b
+      ><b>Тёплые</b></span
+    ><span aria-hidden="true"
+      ><b>Свежие лепёшки</b><b>Каждое утро</b><b>С шести часов</b
+      ><b>Тёплые</b></span
+    >
+  </div>
+  <div class="tape">
+    <span
+      ><b>Кунжут</b><b>Тмин</b><b>Кислое молоко</b><b>Тандыр</b
+      ><b>Мука и вода</b></span
+    ><span aria-hidden="true"
+      ><b>Кунжут</b><b>Тмин</b><b>Кислое молоко</b><b>Тандыр</b
+      ><b>Мука и вода</b></span
+    ><span aria-hidden="true"
+      ><b>Кунжут</b><b>Тмин</b><b>Кислое молоко</b><b>Тандыр</b
+      ><b>Мука и вода</b></span
+    >
+  </div>
+</div>

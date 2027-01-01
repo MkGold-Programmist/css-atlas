@@ -1,0 +1,88 @@
+<!-- {"title":"Краска в воде","cat":"Фоны","text":"Большие пятна цвета медленно смешиваются. Зернистость сверху нарисована SVG-фильтром и убирает полосы на градиенте.","tune":{"--a":"Пятно 1","--b":"Пятно 2","--c":"Пятно 3","--d":"Основа"}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    overflow: hidden;
+  }
+  .paint {
+    --a: #ff8552;
+    --b: #ffd166;
+    --c: #2a9d8f;
+    --d: #f7ead8;
+    position: fixed;
+    inset: 0;
+    display: grid;
+    align-content: end;
+    padding: 24px;
+    overflow: hidden;
+    background: var(--d);
+  }
+  .paint i {
+    position: absolute;
+    width: 75vmax;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--x) 0, #0000 62%);
+    animation: wander var(--t) ease-in-out infinite alternate;
+  }
+  .paint::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.4;
+    mix-blend-mode: soft-light;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .paint h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: #2b1a10;
+    font:
+      800 clamp(30px, 9vw, 60px)/1 system-ui,
+      sans-serif;
+    letter-spacing: -0.05em;
+  }
+  @keyframes wander {
+    to {
+      transform: translate(var(--tx), var(--ty)) scale(1.25);
+    }
+  }
+</style>
+<div class="paint">
+  <i
+    style="
+      --x: var(--a);
+      --t: 11s;
+      --tx: 30vw;
+      --ty: 24vh;
+      left: -25%;
+      top: -45%;
+    "
+  ></i>
+  <i
+    style="
+      --x: var(--b);
+      --t: 14s;
+      --tx: -28vw;
+      --ty: 20vh;
+      right: -30%;
+      top: -30%;
+    "
+  ></i>
+  <i
+    style="
+      --x: var(--c);
+      --t: 17s;
+      --tx: 24vw;
+      --ty: -30vh;
+      left: -20%;
+      bottom: -60%;
+    "
+  ></i>
+  <h1>Мастерская<br />цвета</h1>
+</div>

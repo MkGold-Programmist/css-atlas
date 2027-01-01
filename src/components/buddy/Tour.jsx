@@ -1,17 +1,30 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { calm } from "../../utils/motion.js";
 import { Figure } from "./Figure.jsx";
+import { beside, useFlight } from "./flight.js";
+
 const shown = (selector) =>
   [...document.querySelectorAll(selector)].find(
     (el) => el.getClientRects().length,
   );
-// Экскурсия: затемняет страницу и по очереди подсвечивает её части.
-export default function Tour({ steps, look, end }) {
+// Экскурсия: затемняет страницу, а робот летает от одной её части к другой и показывает рукой.
+export default function Tour({ steps, look, end, from }) {
   const [list] = useState(() => steps.filter(([s]) => shown(s)));
   const [at, go] = useState(0);
   const hole = useRef(),
     card = useRef(),
-    next = useRef();
+    next = useRef(),
+    robot = useRef(),
+    frameBox = useRef(null);
+  const size = innerWidth < 741 ? 84 : 118;
+  const drive = useFlight(
+    robot,
+    () =>
+      frameBox.current &&
+      card.current &&
+      beside(frameBox.current, size, card.current.getBoundingClientRect()),
+    from,
+  );
   const last = at === list.length - 1;
   useLayoutEffect(() => {
     if (!list.length) return end(false);
@@ -38,6 +51,14 @@ export default function Tour({ steps, look, end }) {
         width: Math.max(0, right - left) + "px",
         height: Math.max(0, bottom - top) + "px",
       });
+      frameBox.current = {
+        left,
+        top,
+        right,
+        bottom,
+        width: right - left,
+        height: bottom - top,
+      };
       const under = bottom + 14 + box.height < innerHeight,
         over = top - 14 - box.height > 0;
       const y = under
@@ -88,7 +109,6 @@ export default function Tour({ steps, look, end }) {
     >
       <div className="tour-hole" ref={hole} />
       <div className="tour-card" ref={card}>
-        <Figure look={look} mood="hi" />
         <div className="panel">
           <p aria-live="polite">{list[at][1]}</p>
           <div className="row">
@@ -113,6 +133,9 @@ export default function Tour({ steps, look, end }) {
             </button>
           </div>
         </div>
+      </div>
+      <div className="tour-robot" ref={robot} style={{ width: size }}>
+        <Figure look={look} mood="point" drive={drive} />
       </div>
     </div>
   );

@@ -1,0 +1,63 @@
+<!-- {"title":"Буквы-кубики","cat":"Текст","text":"Объём сложен из двенадцати теней текста. Каждая буква прыгает по очереди, как клавиши пианино.","tune":{"--front":"Лицо","--side":"Бок"}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #ffd23f;
+    overflow: hidden;
+  }
+  .pop {
+    --front: #fff;
+    --side: #e63946;
+    display: flex;
+    margin: 0;
+    font:
+      900 clamp(64px, 23vw, 108px)/1 ui-rounded,
+      system-ui,
+      sans-serif;
+    color: var(--front);
+    rotate: -6deg;
+    cursor: default;
+  }
+  .pop span {
+    text-shadow:
+      1px 1px var(--side),
+      2px 2px var(--side),
+      3px 3px var(--side),
+      4px 4px var(--side),
+      5px 5px var(--side),
+      6px 6px var(--side),
+      7px 7px var(--side),
+      8px 8px var(--side),
+      9px 9px var(--side),
+      10px 10px color-mix(in oklab, var(--side), #000 20%),
+      11px 11px color-mix(in oklab, var(--side), #000 20%),
+      22px 26px 14px #0003;
+    animation: jump 2.6s calc(var(--i) * 0.12s) infinite
+      cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  @keyframes jump {
+    0%,
+    40%,
+    100% {
+      translate: none;
+    }
+    18% {
+      translate: -5px -26px;
+      rotate: 5deg;
+    }
+    28% {
+      translate: 3px 3px;
+    }
+  }
+</style>
+<h1 class="pop" aria-label="САЛОМ">
+  <span style="--i: 0">С</span><span style="--i: 1">А</span
+  ><span style="--i: 2">Л</span><span style="--i: 3">О</span
+  ><span style="--i: 4">М</span>
+</h1>

@@ -1,0 +1,136 @@
+<!-- {"title":"Скелет, который оживает","cat":"Загрузка","tall":true,"text":"Пока данных нет, по заглушке бежит блик. Потом содержимое проявляется на том же месте, и страница не прыгает.","tune":{"--shine":"Цвет блика"}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #f0ece6;
+    font:
+      15px/1.45 system-ui,
+      sans-serif;
+    color: #2b2620;
+  }
+  .post {
+    --shine: #fffaf2;
+    position: relative;
+    width: min(290px, 88vw);
+    padding: 14px;
+    border-radius: 26px;
+    background: #fff;
+    box-shadow: 0 26px 50px -30px #5c4a3299;
+  }
+  .post > * {
+    position: relative;
+  }
+  .post svg {
+    display: block;
+    width: 100%;
+    border-radius: 16px;
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .who i {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff9f5a, #d9473f);
+  }
+  .who b {
+    display: block;
+  }
+  .post p {
+    margin: 10px 0 4px;
+  }
+  .post svg,
+  .who i,
+  .who div,
+  .post p {
+    animation: real 6s infinite;
+    animation-delay: calc(var(--i, 0) * 0.12s);
+  }
+  .ghost {
+    position: absolute !important;
+    inset: 14px;
+    display: grid;
+    grid-template: 150px 42px 42px / 42px 1fr;
+    gap: 14px 12px;
+    animation: ghost 6s infinite;
+  }
+  .ghost i {
+    border-radius: 12px;
+    background: linear-gradient(
+        100deg,
+        #e9e3da 40%,
+        var(--shine) 50%,
+        #e9e3da 60%
+      )
+      0 0 / 300% 100% fixed;
+    background-attachment: scroll;
+    animation: run 1.3s linear infinite;
+  }
+  .ghost i:first-child,
+  .ghost i:last-child {
+    grid-column: 1 / -1;
+  }
+  .ghost i:nth-child(2) {
+    border-radius: 50%;
+  }
+  @keyframes run {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+  @keyframes ghost {
+    0%,
+    44% {
+      opacity: 1;
+    }
+    52%,
+    96% {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes real {
+    0%,
+    44% {
+      opacity: 0;
+      scale: 0.96;
+    }
+    54%,
+    94% {
+      opacity: 1;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+</style>
+<article class="post">
+  <svg viewBox="0 0 262 150" aria-hidden="true">
+    <path d="M0 0h262v150H0z" fill="#8fd0e6" />
+    <circle cx="196" cy="46" r="22" fill="#fff2c2" />
+    <path d="M0 120 66 50l40 40 32-30 124 74v16H0z" fill="#2f6b6a" />
+    <path d="M0 132q66-26 131 0t131-4v22H0z" fill="#f0a35c" />
+  </svg>
+  <div class="who" style="--i: 1">
+    <i></i>
+    <div><b>Мехрона</b>2 минуты назад</div>
+  </div>
+  <p style="--i: 2">Дошли до озера к утру. Вода холодная, чай горячий.</p>
+  <div class="ghost"><i></i><i></i><i></i><i></i></div>
+</article>

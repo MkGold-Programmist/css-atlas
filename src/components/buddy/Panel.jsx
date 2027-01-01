@@ -6,6 +6,8 @@ import {
   Footprints,
   Lightbulb,
   Map,
+  ScanLine,
+  Sparkles,
   Search,
 } from "lucide-react";
 import { useApp } from "../../context/AppContext.js";
@@ -38,7 +40,7 @@ function nextStep({ words, recent, journey }) {
     ? ["Вернуться к " + last.n, articleURL(last)]
     : ["Открыть все теги", "#/html"];
 }
-export default function Panel({ start, close, speak }) {
+export default function Panel({ start, xray, close, speak }) {
   const app = useApp(),
     { setBuddy } = app;
   const [q, ask] = useState("");
@@ -104,6 +106,14 @@ export default function Panel({ start, close, speak }) {
               <Map />
               Показать, что на этой странице
             </button>
+            <button type="button" onClick={xray}>
+              <ScanLine />
+              Рентген: из чего сделан сайт
+            </button>
+            <a href="#/showcase" onClick={close}>
+              <Sparkles />
+              Красивые элементы с готовым кодом
+            </a>
             <a href={link} onClick={close}>
               <Footprints />
               <span>

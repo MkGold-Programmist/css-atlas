@@ -1,0 +1,98 @@
+<!-- {"title":"Обложки в прокрутке","cat":"Прокрутка","text":"Листайте вбок: обложка в центре выходит вперёд, остальные отворачиваются. Анимацию двигает сама прокрутка.","need":"Поворот виден в Chrome, Edge и Safari 26. В остальных браузерах лента листается без 3D.","tune":{"--turn":["Поворот",0,75,1],"--w":["Обложка",120,200,5]}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    align-items: center;
+    background: linear-gradient(#20313a, #0d1519);
+    overflow-x: hidden;
+  }
+  .flow {
+    --turn: 58deg;
+    --w: 158px;
+    display: flex;
+    margin: 0;
+    padding: 34px calc(50% - var(--w) / 2) 60px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    list-style: none;
+    perspective: 700px;
+  }
+  .flow::-webkit-scrollbar {
+    display: none;
+  }
+  .flow li:nth-child(4) {
+    scroll-initial-target: nearest;
+  }
+  .flow li {
+    flex: none;
+    width: var(--w);
+    scroll-snap-align: center;
+    view-timeline: --cover inline;
+  }
+  .flow div {
+    display: grid;
+    align-content: end;
+    aspect-ratio: 1;
+    padding: 14px;
+    border-radius: 14px;
+    color: #fff;
+    font:
+      800 21px/1.05 system-ui,
+      sans-serif;
+    letter-spacing: -0.03em;
+    background:
+      radial-gradient(circle at 72% 26%, var(--c) 0 22px, #0000 23px),
+      repeating-radial-gradient(circle at 72% 26%, #fff3 0 1px, #0000 2px 13px),
+      linear-gradient(140deg, var(--a), var(--b));
+    box-shadow: 0 30px 34px -18px #000c;
+    -webkit-box-reflect: below 6px linear-gradient(#0000 68%, #0005);
+  }
+  @supports (animation-timeline: view()) {
+    .flow div {
+      animation: cover linear both;
+      animation-timeline: --cover;
+    }
+  }
+  @keyframes cover {
+    0% {
+      transform: translateX(-30%) rotateY(calc(var(--turn) * -1)) scale(0.82);
+    }
+    38% {
+      transform: translateX(-16%) rotateY(calc(var(--turn) * -1)) scale(0.86);
+    }
+    50% {
+      transform: translateZ(90px);
+    }
+    62% {
+      transform: translateX(16%) rotateY(var(--turn)) scale(0.86);
+    }
+    100% {
+      transform: translateX(30%) rotateY(var(--turn)) scale(0.82);
+    }
+  }
+</style>
+<ul class="flow" tabindex="0" aria-label="Обложки">
+  <li>
+    <div style="--a: #ff7b54; --b: #8c1c3a; --c: #ffe29a">Пыль и солнце</div>
+  </li>
+  <li>
+    <div style="--a: #2a9d8f; --b: #0e3b43; --c: #f4f1de">Под мостом</div>
+  </li>
+  <li><div style="--a: #f2b134; --b: #b5541c; --c: #fff">Сухая трава</div></li>
+  <li>
+    <div style="--a: #4f6df5; --b: #14204f; --c: #ffd166">Поздний рейс</div>
+  </li>
+  <li>
+    <div style="--a: #ef476f; --b: #4d0f33; --c: #ffe0e9">Гранатовый</div>
+  </li>
+  <li>
+    <div style="--a: #7fb069; --b: #1f4d3a; --c: #fffbe6">Мятный двор</div>
+  </li>
+  <li><div style="--a: #c9ada7; --b: #4a3f55; --c: #fff">Туман</div></li>
+</ul>

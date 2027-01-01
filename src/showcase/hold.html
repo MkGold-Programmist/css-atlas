@@ -1,0 +1,91 @@
+<!-- {"title":"Удержать, чтобы удалить","cat":"Кнопки","text":"Опасное действие не случится от случайного нажатия: держите кнопку, пока она не заполнится. Отпустили раньше, и всё откатится.","tune":{"--danger":"Цвет","--time":["Держать",0.5,4,0.1]}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #f6f4f1;
+  }
+  .hold {
+    --danger: #d92d3a;
+    --time: 1.6s;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 34px;
+    border: 0;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--danger), #fff 86%);
+    color: var(--danger);
+    font:
+      700 17px/1 system-ui,
+      sans-serif;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition: scale 0.3s;
+  }
+  .hold::after {
+    content: "Держите, чтобы удалить";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: inherit;
+    background: var(--danger);
+    color: #fff;
+    clip-path: inset(0 100% 0 0 round 18px);
+    transition: clip-path 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .hold svg {
+    width: 21px;
+    overflow: visible;
+  }
+  .hold .lid {
+    transform-origin: 20px 6px;
+    transition: rotate 0.3s;
+  }
+  .hold:hover .lid {
+    rotate: 18deg;
+  }
+  .hold:active {
+    scale: 0.97;
+    animation: shiver 0.12s linear infinite alternate;
+  }
+  .hold:active::after {
+    clip-path: inset(0 0 0 0 round 18px);
+    transition: clip-path var(--time) linear;
+  }
+  .hold:focus-visible {
+    outline: 3px solid var(--danger);
+    outline-offset: 4px;
+  }
+  @keyframes shiver {
+    from {
+      translate: -0.7px 0;
+    }
+    to {
+      translate: 0.7px 0;
+    }
+  }
+</style>
+<button class="hold">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path class="lid" d="M3 6h18M8 6V4h8v2" />
+    <path d="M6 6l1 15h10l1-15M10 11v6M14 11v6" />
+  </svg>
+  Держите, чтобы удалить
+</button>

@@ -1,0 +1,102 @@
+<!-- {"title":"Карусель по кругу","cat":"Галереи","text":"Восемь афиш стоят кольцом и вращаются в 3D. Наведите, и кольцо замрёт, а афиша под курсором выйдет вперёд.","tune":{"--time":["Круг за",8,40,1],"--r":["Радиус",170,280,5]}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 70%, #5b2a2f, #170b10 70%);
+  }
+  .stage {
+    --r: 205px;
+    --time: 20s;
+    perspective: 1100px;
+  }
+  .wheel {
+    position: relative;
+    width: 124px;
+    height: 170px;
+    transform-style: preserve-3d;
+    animation: spin var(--time) linear infinite;
+  }
+  .wheel:hover {
+    animation-play-state: paused;
+  }
+  .wheel a {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: end;
+    padding: 11px;
+    border-radius: 13px;
+    color: #fff;
+    font:
+      800 18px/1.05 system-ui,
+      sans-serif;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    background:
+      radial-gradient(circle at var(--p) 32%, var(--q) 0 30px, #0000 31px),
+      linear-gradient(160deg, var(--a), var(--b));
+    transform: rotateY(calc(var(--i) * 45deg)) translateZ(var(--z, var(--r)));
+    transition: transform 0.4s;
+    box-shadow: inset 0 0 0 1px #fff3;
+    -webkit-box-reflect: below 8px linear-gradient(#0000 66%, #0006);
+  }
+  .wheel a:is(:hover, :focus-visible) {
+    --z: calc(var(--r) + 36px);
+    outline: 3px solid #fff;
+  }
+  @keyframes spin {
+    from {
+      transform: translateZ(-240px) rotateX(-9deg) rotateY(0);
+    }
+    to {
+      transform: translateZ(-240px) rotateX(-9deg) rotateY(-1turn);
+    }
+  }
+</style>
+<div class="stage">
+  <div class="wheel">
+    <a
+      href="#"
+      style="--i: 0; --a: #ff7b54; --b: #7a1f2b; --q: #ffe29a; --p: 60%"
+      >Жаркий полдень</a
+    >
+    <a
+      href="#"
+      style="--i: 1; --a: #2a9d8f; --b: #10393b; --q: #e9f5db; --p: 30%"
+      >Тихая вода</a
+    >
+    <a href="#" style="--i: 2; --a: #e9c46a; --b: #a4551f; --q: #fff; --p: 70%"
+      >Степь</a
+    >
+    <a
+      href="#"
+      style="--i: 3; --a: #3a5ba0; --b: #0d1b3d; --q: #ffd166; --p: 40%"
+      >Полночь</a
+    >
+    <a
+      href="#"
+      style="--i: 4; --a: #ef476f; --b: #5b1035; --q: #ffd6e0; --p: 55%"
+      >Гранат</a
+    >
+    <a
+      href="#"
+      style="--i: 5; --a: #8ab17d; --b: #264a3a; --q: #f4f1de; --p: 35%"
+      >Дальний сад</a
+    >
+    <a
+      href="#"
+      style="--i: 6; --a: #f4a261; --b: #6d2e46; --q: #fff1c9; --p: 65%"
+      >Дорога домой</a
+    >
+    <a href="#" style="--i: 7; --a: #48bfe3; --b: #1b3a6b; --q: #fff; --p: 45%"
+      >Первый снег</a
+    >
+  </div>
+</div>

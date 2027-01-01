@@ -1,0 +1,61 @@
+<!-- {"title":"Слова-барабан","cat":"Текст","text":"Конец фразы прокручивается, как табло на вокзале. Маска сверху и снизу прячет края.","tune":{"--mark":"Цвет слова","--time":["Круг за",4,16,1]}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #faf6ef;
+    color: #1e1a16;
+  }
+  .reel {
+    --mark: #d1462f;
+    --time: 9s;
+    margin: 0;
+    font:
+      800 clamp(34px, 11vw, 54px)/1.2 system-ui,
+      sans-serif;
+    letter-spacing: -0.04em;
+  }
+  .reel span {
+    display: block;
+    height: 1.2em;
+    overflow: hidden;
+    color: var(--mark);
+    mask: linear-gradient(#0000, #000 22% 78%, #0000);
+  }
+  .reel i {
+    display: block;
+    font-style: normal;
+    animation: roll var(--time) infinite cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  @keyframes roll {
+    0%,
+    20% {
+      translate: 0 0;
+    }
+    25%,
+    45% {
+      translate: 0 -100%;
+    }
+    50%,
+    70% {
+      translate: 0 -200%;
+    }
+    75%,
+    95% {
+      translate: 0 -300%;
+    }
+    to {
+      translate: 0 -400%;
+    }
+  }
+</style>
+<h1 class="reel">
+  Учимся делать<span
+    ><i>сайты</i><i>красиво</i><i>быстро</i><i>с душой</i><i>сайты</i></span
+  >
+</h1>

@@ -1,0 +1,74 @@
+<!-- {"title":"Жидкая кнопка","cat":"Кнопки","text":"При наведении внутри поднимается волна. Это два больших скруглённых квадрата, которые медленно крутятся.","tune":{"--sea":"Цвет воды","--foam":"Цвет пены"}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #f3ede2;
+  }
+  .liquid {
+    --sea: #0b7a75;
+    --foam: #7fd8c5;
+    position: relative;
+    overflow: hidden;
+    padding: 22px 46px;
+    border: 2px solid var(--sea);
+    border-radius: 99px;
+    background: #fffdf8;
+    color: var(--sea);
+    font:
+      700 18px/1 system-ui,
+      sans-serif;
+    cursor: pointer;
+    transition:
+      color 0.45s 0.1s,
+      box-shadow 0.5s,
+      scale 0.2s;
+  }
+  .liquid::before,
+  .liquid::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 300px;
+    aspect-ratio: 1;
+    margin-left: -150px;
+    border-radius: 42%;
+    background: var(--foam);
+    animation: swirl 5s linear infinite;
+    transition: top 0.9s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+  .liquid::after {
+    border-radius: 45%;
+    background: var(--sea);
+    animation-duration: 7s;
+  }
+  .liquid span {
+    position: relative;
+    z-index: 1;
+  }
+  .liquid:is(:hover, :focus-visible) {
+    color: #fff;
+    box-shadow: 0 16px 34px -12px var(--sea);
+  }
+  .liquid:is(:hover, :focus-visible)::before {
+    top: -42%;
+  }
+  .liquid:is(:hover, :focus-visible)::after {
+    top: -18%;
+  }
+  .liquid:active {
+    scale: 0.96;
+  }
+  @keyframes swirl {
+    to {
+      rotate: 1turn;
+    }
+  }
+</style>
+<button class="liquid"><span>Нырнуть</span></button>

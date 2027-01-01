@@ -1,0 +1,118 @@
+<!-- {"title":"Стопка снимков","cat":"Карточки","text":"Карточки лежат стопкой, а при наведении раскрываются веером. Угол каждой зависит от её номера.","tune":{"--spread":["Веер",6,24,1],"--step":["Шаг",30,90,1]}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #3c4f45;
+    background-image: radial-gradient(#ffffff14 1px, #0000 1px);
+    background-size: 14px 14px;
+  }
+  .pile {
+    --spread: 12deg;
+    --step: 44px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 320px;
+    height: 250px;
+    outline: 0;
+  }
+  .pile figure {
+    --o: calc(var(--i) - 2);
+    position: absolute;
+    width: 128px;
+    margin: 0;
+    padding: 8px 8px 30px;
+    background: #fffdf7;
+    box-shadow: 0 12px 20px -8px #0008;
+    rotate: calc(var(--o) * 4deg);
+    transform-origin: 50% 130%;
+    transition: 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .pile svg {
+    display: block;
+    width: 100%;
+  }
+  .pile figcaption {
+    position: absolute;
+    inset: auto 0 7px;
+    text-align: center;
+    font:
+      italic 14px Georgia,
+      serif;
+    color: #4b4237;
+  }
+  .pile:is(:hover, :focus) figure {
+    rotate: calc(var(--o) * var(--spread));
+    translate: calc(var(--o) * var(--step)) calc(var(--o) * var(--o) * 5px);
+  }
+  .pile figure:hover {
+    z-index: 1;
+    scale: 1.15;
+  }
+</style>
+<div class="pile" tabindex="0" aria-label="Снимки">
+  <figure style="--i: 0">
+    <svg viewBox="0 0 120 110" aria-hidden="true">
+      <path d="M0 0h120v110H0z" fill="#ffb07c" />
+      <circle cx="84" cy="44" r="17" fill="#fff0c9" />
+      <path d="M0 84q30-22 60 0t60-2v28H0z" fill="#b4453a" />
+    </svg>
+    <figcaption>Закат</figcaption>
+  </figure>
+  <figure style="--i: 1">
+    <svg viewBox="0 0 120 110" aria-hidden="true">
+      <path d="M0 0h120v110H0z" fill="#a8dbe8" />
+      <path d="M0 92 38 34l22 30 18-22 42 50v18H0z" fill="#41647d" />
+      <path d="m38 34 13 18-10-2-7 6-7-5z" fill="#fff" />
+    </svg>
+    <figcaption>Перевал</figcaption>
+  </figure>
+  <figure style="--i: 2">
+    <svg viewBox="0 0 120 110" aria-hidden="true">
+      <path d="M0 0h120v110H0z" fill="#f6d77a" />
+      <path d="M60 100V54" stroke="#3a7a4a" stroke-width="5" />
+      <g fill="#d93a4d">
+        <circle cx="46" cy="46" r="13" />
+        <circle cx="74" cy="46" r="13" />
+        <circle cx="60" cy="32" r="13" />
+        <circle cx="60" cy="56" r="13" />
+      </g>
+      <circle cx="60" cy="45" r="9" fill="#2b1a1a" />
+      <path d="M60 84c16 0 20-10 20-16-12 0-20 6-20 16z" fill="#3a7a4a" />
+    </svg>
+    <figcaption>Мак</figcaption>
+  </figure>
+  <figure style="--i: 3">
+    <svg viewBox="0 0 120 110" aria-hidden="true">
+      <path d="M0 0h120v110H0z" fill="#22304f" />
+      <path d="M76 24a20 20 0 1 0 16 30 17 17 0 0 1-16-30z" fill="#ffe9ad" />
+      <path
+        d="M20 30h2v2h-2zm22 20h2v2h-2zM30 62h3v3h-3zm26-36h2v2h-2zm46 44h2v2h-2z"
+        fill="#fff"
+      />
+      <path d="M0 92q40-20 120 0v18H0z" fill="#101a30" />
+    </svg>
+    <figcaption>Ночь</figcaption>
+  </figure>
+  <figure style="--i: 4">
+    <svg viewBox="0 0 120 110" aria-hidden="true">
+      <path d="M0 0h120v110H0z" fill="#c9e4c5" />
+      <path d="M28 62h64c0 24-12 34-32 34S28 86 28 62z" fill="#fff" />
+      <path d="M28 62h64v6H28z" fill="#b0602b" />
+      <path
+        d="M48 50c-6-8 6-10 0-20m14 20c-6-8 6-10 0-20m14 20c-6-8 6-10 0-20"
+        stroke="#fff"
+        stroke-width="4"
+        fill="none"
+        stroke-linecap="round"
+      />
+    </svg>
+    <figcaption>Чай</figcaption>
+  </figure>
+</div>

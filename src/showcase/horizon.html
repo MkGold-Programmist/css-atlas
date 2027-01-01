@@ -1,0 +1,83 @@
+<!-- {"title":"Горизонт","cat":"Фоны","text":"Дорога в закат: сетка лежит в перспективе и бежит на вас, солнце нарезано полосками.","tune":{"--sun":"Солнце","--line":"Линии","--speed":["Скорость",0.5,5,0.1]}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    overflow: hidden;
+  }
+  .ride {
+    --sun: #ff9f43;
+    --line: #ffe2b0;
+    --speed: 1.6s;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(
+      #2a1a3e,
+      #a13c52 42%,
+      #ffb36b 56%,
+      #2b1526 56.2%
+    );
+    perspective: 260px;
+  }
+  .ride::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 44%;
+    width: min(46vh, 60vw);
+    aspect-ratio: 1;
+    translate: -50% 32%;
+    border-radius: 50%;
+    background: linear-gradient(#fff0b3, var(--sun) 55%, #f0455a);
+    mask: linear-gradient(
+      #000 48%,
+      #0000 0 51%,
+      #000 0 60%,
+      #0000 0 64%,
+      #000 0 71%,
+      #0000 0 76%,
+      #000 0 82%,
+      #0000 0 88%,
+      #000 0
+    );
+    box-shadow: 0 0 80px var(--sun);
+  }
+  .floor {
+    position: absolute;
+    left: -100%;
+    right: -100%;
+    top: 56%;
+    height: 120%;
+    overflow: hidden;
+    transform: rotateX(62deg);
+    transform-origin: 50% 0;
+    background: #2b1526;
+  }
+  .floor::before {
+    content: "";
+    position: absolute;
+    inset: -60px 0 0;
+    background:
+      linear-gradient(var(--line) 2px, #0000 2px) 50% 0 / 60px 60px,
+      linear-gradient(90deg, var(--line) 2px, #0000 2px) 50% 0 / 60px 60px;
+    animation: run var(--speed) linear infinite;
+  }
+  .ride::after {
+    content: "";
+    position: absolute;
+    inset: 56% 0 auto;
+    height: 34%;
+    background: linear-gradient(#ffb36b, #0000);
+    opacity: 0.5;
+  }
+  @keyframes run {
+    to {
+      translate: 0 60px;
+    }
+  }
+</style>
+<div class="ride"><div class="floor"></div></div>

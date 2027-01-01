@@ -1,0 +1,219 @@
+<!-- {"title":"Товар с выбором цвета","cat":"Карточки","tall":true,"text":"Выберите цвет, и перекрасится вся карточка: фон, чайник, кнопка. Радиокнопка меняет одну переменную.","tune":{}} -->
+<style>
+  @property --tone {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #e2552f;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #efeae2;
+    font:
+      15px/1.4 system-ui,
+      sans-serif;
+    color: #221d18;
+  }
+  .item {
+    --tone: #e2552f;
+    width: min(286px, 88vw);
+    padding: 12px 12px 18px;
+    border-radius: 30px;
+    background: #fff;
+    box-shadow: 0 30px 50px -30px #4a2d1899;
+    transition: --tone 0.6s;
+  }
+  .item:has([value="sea"]:checked) {
+    --tone: #167f8c;
+  }
+  .item:has([value="sun"]:checked) {
+    --tone: #e0a100;
+  }
+  .item:has([value="ink"]:checked) {
+    --tone: #39405c;
+  }
+  .shot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 176px;
+    border-radius: 22px;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--tone), #fff 78%);
+  }
+  .shot::before {
+    content: "ЧАЙ";
+    position: absolute;
+    font:
+      900 92px/1 system-ui,
+      sans-serif;
+    letter-spacing: -0.05em;
+    color: color-mix(in oklab, var(--tone), #fff 60%);
+  }
+  .shot svg {
+    position: relative;
+    width: 176px;
+    overflow: visible;
+    transition:
+      rotate 0.6s cubic-bezier(0.3, 1.6, 0.5, 1),
+      translate 0.6s;
+  }
+  .item:hover .shot svg {
+    rotate: -12deg;
+    translate: -6px -6px;
+  }
+  .body {
+    fill: var(--tone);
+  }
+  .dark {
+    fill: color-mix(in oklab, var(--tone), #000 26%);
+  }
+  .line {
+    stroke: color-mix(in oklab, var(--tone), #000 26%);
+  }
+  .steam {
+    stroke: #fff;
+    stroke-dasharray: 30 60;
+    animation: steam 2.4s linear infinite;
+  }
+  .info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 14px 8px 12px;
+  }
+  .info b {
+    display: block;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+  .info span {
+    font-weight: 750;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .buy {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 8px;
+  }
+  .buy label {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--c);
+    cursor: pointer;
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 5px #0000;
+    transition: box-shadow 0.25s;
+  }
+  .buy input {
+    position: absolute;
+    opacity: 0;
+  }
+  .buy label:has(:checked) {
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 5px var(--c);
+  }
+  .buy button {
+    margin-left: auto;
+    height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--tone);
+    color: #fff;
+    font:
+      700 15px system-ui,
+      sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .buy button:active {
+    scale: 0.95;
+  }
+  @keyframes steam {
+    from {
+      stroke-dashoffset: 90;
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+</style>
+<article class="item">
+  <div class="shot">
+    <svg viewBox="0 0 180 130" aria-hidden="true">
+      <path
+        class="steam"
+        d="M12 30c-8-10 8-14 0-26"
+        fill="none"
+        stroke-width="5"
+        stroke-linecap="round"
+      />
+      <path
+        class="line"
+        d="M140 52c34-10 40 42-6 46"
+        fill="none"
+        stroke-width="11"
+        stroke-linecap="round"
+      />
+      <path class="dark" d="M46 72C26 70 24 44 10 38l10-6c18 4 22 22 36 24z" />
+      <path
+        class="body"
+        d="M44 66c0-26 20-36 48-36s50 10 50 38-16 50-50 50-48-24-48-52z"
+      />
+      <path
+        class="dark"
+        d="M62 36c2-10 14-14 30-14s28 4 30 14c-16 7-44 7-60 0z"
+      />
+      <circle class="dark" cx="92" cy="17" r="7" />
+      <path
+        d="M58 62c2-12 12-20 22-22"
+        fill="none"
+        stroke="#fff"
+        stroke-width="6"
+        stroke-linecap="round"
+        opacity=".55"
+      />
+      <path
+        d="M62 84l8-8 8 8-8 8zm22 0 8-8 8 8-8 8zm22 0 8-8 8 8-8 8z"
+        fill="#fff"
+        opacity=".85"
+      />
+    </svg>
+  </div>
+  <div class="info">
+    <div><b>Чайник «Пиала»</b>Керамика, 0,8 л</div>
+    <span>240 с.</span>
+  </div>
+  <div class="buy">
+    <label style="--c: #e2552f"
+      ><input type="radio" name="tone" value="red" aria-label="Красный" checked
+    /></label>
+    <label style="--c: #167f8c"
+      ><input type="radio" name="tone" value="sea" aria-label="Бирюзовый"
+    /></label>
+    <label style="--c: #e0a100"
+      ><input type="radio" name="tone" value="sun" aria-label="Жёлтый"
+    /></label>
+    <label style="--c: #39405c"
+      ><input type="radio" name="tone" value="ink" aria-label="Синий"
+    /></label>
+    <button>В корзину</button>
+  </div>
+</article>

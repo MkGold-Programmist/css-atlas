@@ -39,6 +39,7 @@ import {
 import { readAttribute, setAttribute } from "../utils/attributes.js";
 import { AttributeField } from "../components/lessons/AttributeField.jsx";
 import { Badge, Save } from "../components/common/Controls.jsx";
+import { Related } from "../components/showcase/Related.jsx";
 import { Tabs } from "../components/common/Tabs.jsx";
 import { Mistake } from "../components/lessons/Mistake.jsx";
 import { Recall } from "../components/lessons/Recall.jsx";
@@ -546,6 +547,7 @@ export function Tag({ t: source }) {
           },
         ]}
       />
+      {!t.old && <Related tag={t.n} />}
       <nav className="tag-steps" aria-label="Соседние теги">
         {prev ? (
           <a href={tagURL(prev)}>

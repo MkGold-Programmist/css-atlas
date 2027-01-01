@@ -1,0 +1,165 @@
+<!-- {"title":"Тариф с бегущими цифрами","cat":"Карточки","tall":true,"text":"Переключите месяц и год: цена досчитывает до нового числа. Анимируется целое число, объявленное через @property.","tune":{"--brand":"Цвет"}} -->
+<style>
+  @property --price {
+    syntax: "<integer>";
+    inherits: true;
+    initial-value: 90;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #e7ecef;
+    font:
+      15px/1.45 system-ui,
+      sans-serif;
+    color: #14212b;
+  }
+  .plan {
+    --brand: #0f6fde;
+    --price: 90;
+    width: min(300px, 90vw);
+    padding: 22px;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 30px 60px -34px #14212bb0;
+    transition: --price 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .plan:has([value="year"]:checked) {
+    --price: 65;
+  }
+  .period {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    border-radius: 15px;
+    background: #edf1f4;
+  }
+  .period::before {
+    content: "";
+    position: absolute;
+    inset: 4px 50% 4px 4px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 3px 8px #14212b26;
+    transition: translate 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .plan:has([value="year"]:checked) .period::before {
+    translate: 100% 0;
+  }
+  .period label {
+    position: relative;
+    padding: 9px;
+    text-align: center;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .period input {
+    position: absolute;
+    opacity: 0;
+  }
+  .period label:has(:focus-visible) {
+    outline: 2px solid var(--brand);
+    border-radius: 12px;
+  }
+  .sum {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 18px 0 2px;
+  }
+  .sum::before {
+    counter-reset: price var(--price);
+    content: counter(price);
+    font:
+      850 62px/1 system-ui,
+      sans-serif;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  .save {
+    display: inline-block;
+    margin: 0;
+    padding: 4px 10px;
+    border-radius: 9px;
+    background: #d9f5e4;
+    color: #0b6b3e;
+    font-weight: 650;
+    font-size: 13px;
+    scale: 0.7;
+    opacity: 0;
+    transform-origin: 0 50%;
+    transition: 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  .plan:has([value="year"]:checked) .save {
+    scale: 1;
+    opacity: 1;
+  }
+  .plan ul {
+    display: grid;
+    gap: 9px;
+    margin: 14px 0 18px;
+    padding: 0;
+    list-style: none;
+  }
+  .plan li {
+    display: flex;
+    gap: 10px;
+  }
+  .plan li::before {
+    content: "";
+    flex: none;
+    width: 20px;
+    height: 20px;
+    background: var(--brand);
+    clip-path: polygon(20% 48%, 30% 38%, 44% 53%, 71% 26%, 81% 37%, 44% 74%);
+    scale: 1.3;
+  }
+  .plan button {
+    width: 100%;
+    height: 52px;
+    border: 0;
+    border-radius: 16px;
+    background:
+      linear-gradient(100deg, #0000 40%, #ffffff66 50%, #0000 60%) 130% 0 / 250%
+        100%,
+      var(--brand);
+    color: #fff;
+    font:
+      700 16px system-ui,
+      sans-serif;
+    cursor: pointer;
+    transition:
+      background-position 0.7s,
+      scale 0.2s;
+  }
+  .plan button:hover {
+    background-position:
+      -60% 0,
+      0 0;
+  }
+  .plan button:active {
+    scale: 0.97;
+  }
+</style>
+<section class="plan">
+  <div class="period">
+    <label
+      ><input type="radio" name="period" value="month" checked />Месяц</label
+    >
+    <label><input type="radio" name="period" value="year" />Год</label>
+  </div>
+  <div class="sum">с. в месяц</div>
+  <p class="save">300 с. остаются вам</p>
+  <ul>
+    <li>Все уроки и проекты</li>
+    <li>Проверка от наставника</li>
+    <li>Работает без интернета</li>
+  </ul>
+  <button>Попробовать</button>
+</section>

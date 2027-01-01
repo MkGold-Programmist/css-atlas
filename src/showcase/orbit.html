@@ -1,0 +1,64 @@
+<!-- {"title":"Комета по восьмёрке","cat":"Загрузка","text":"Точки летят по нарисованной линии: offset-path принимает обычный путь из SVG.","tune":{"--head":"Голова","--tail":"Хвост","--lap":["Круг за",1,6,0.2]}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle, #12324a, #07131d);
+  }
+  .orbit {
+    --head: #fff;
+    --tail: #27d3c3;
+    --lap: 2.4s;
+    position: relative;
+    width: 220px;
+    height: 110px;
+  }
+  .orbit svg {
+    position: absolute;
+    inset: 0;
+    fill: none;
+    stroke: #ffffff17;
+    stroke-width: 10;
+  }
+  .orbit i {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: color-mix(
+      in oklab,
+      var(--head),
+      var(--tail) calc(var(--i) * 9%)
+    );
+    offset-path: path(
+      "M110 55C140 5 210 5 210 55S140 105 110 55 10 5 10 55 80 105 110 55z"
+    );
+    scale: calc(1 - var(--i) * 0.065);
+    opacity: calc(1 - var(--i) * 0.07);
+    animation: fly var(--lap) calc(var(--i) * 32ms) infinite linear;
+  }
+  .orbit i:nth-of-type(1) {
+    box-shadow: 0 0 24px 6px var(--tail);
+  }
+  @keyframes fly {
+    to {
+      offset-distance: 100%;
+    }
+  }
+</style>
+<div class="orbit" role="status" aria-label="Загрузка">
+  <svg viewBox="0 0 220 110" aria-hidden="true">
+    <path
+      d="M110 55C140 5 210 5 210 55S140 105 110 55 10 5 10 55 80 105 110 55z"
+    />
+  </svg>
+  <i style="--i: 0"></i><i style="--i: 1"></i><i style="--i: 2"></i
+  ><i style="--i: 3"></i><i style="--i: 4"></i><i style="--i: 5"></i
+  ><i style="--i: 6"></i><i style="--i: 7"></i><i style="--i: 8"></i
+  ><i style="--i: 9"></i><i style="--i: 10"></i><i style="--i: 11"></i>
+</div>

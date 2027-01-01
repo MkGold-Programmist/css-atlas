@@ -1,0 +1,114 @@
+<!-- {"title":"Код из сообщения","cat":"Поля и формы","text":"Это одно поле, а не шесть: вставка и автозаполнение работают. Клетки нарисованы фоном, цифры разнесены через letter-spacing.","tune":{"--ok":"Цвет готовности","--cell":["Клетка",36,52,1]}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #0f1a17;
+    color: #eafff6;
+    font:
+      16px/1.4 system-ui,
+      sans-serif;
+  }
+  .otp {
+    --ok: #3ee6a0;
+    --cell: 44px;
+    --gap: 9px;
+    display: grid;
+    gap: 16px;
+    justify-items: center;
+    text-align: center;
+  }
+  .otp b {
+    font-size: 21px;
+  }
+  .otp input {
+    width: calc((var(--cell) + var(--gap)) * 7);
+    margin-right: calc((var(--cell) + var(--gap)) * -1 + var(--gap) * -1);
+    height: 62px;
+    padding: 0 0 0 calc(var(--cell) / 2 - 0.5ch);
+    border: 0;
+    outline: 0;
+    overflow: hidden;
+    background:
+      linear-gradient(var(--ok), var(--ok)) 0 100% /
+        calc((var(--cell) + var(--gap)) * var(--n, 0)) 3px no-repeat,
+      repeating-linear-gradient(
+        90deg,
+        #ffffff17 0 var(--cell),
+        #0000 0 calc(var(--cell) + var(--gap))
+      );
+    color: #fff;
+    caret-color: var(--ok);
+    font:
+      700 28px ui-monospace,
+      Consolas,
+      monospace;
+    letter-spacing: calc(var(--cell) + var(--gap) - 1ch);
+    clip-path: inset(0 calc(var(--cell) + var(--gap) * 2) 0 0 round 12px);
+    transition: background-size 0.3s;
+  }
+  .otp input:focus {
+    background-color: #ffffff0d;
+  }
+  .otp p {
+    margin: 0;
+    color: #93b5a7;
+  }
+  .done {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    color: var(--ok);
+    font-weight: 650;
+    opacity: 0;
+    translate: 0 8px;
+    transition: 0.35s;
+  }
+  .done svg {
+    width: 22px;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    transition: stroke-dashoffset 0.5s 0.15s;
+  }
+  .otp:has(input:valid) .done {
+    opacity: 1;
+    translate: none;
+  }
+  .otp:has(input:valid) .done svg {
+    stroke-dashoffset: 0;
+  }
+  .otp:has(input:valid) input {
+    --n: 6;
+  }
+</style>
+<label class="otp">
+  <b>Введите код</b>
+  <p>Шесть цифр из сообщения</p>
+  <input
+    inputmode="numeric"
+    autocomplete="one-time-code"
+    maxlength="6"
+    pattern="[0-9]{6}"
+    required
+    placeholder=""
+    aria-label="Код из шести цифр"
+  />
+  <span class="done"
+    ><svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="3"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="m5 13 5 5L20 7" /></svg
+    >Код принят</span
+  >
+</label>

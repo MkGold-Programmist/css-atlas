@@ -1,0 +1,147 @@
+<!-- {"title":"Дело сделано","cat":"Поля и формы","text":"Галочка рисуется, строка зачёркивается, из флажка вылетают искры. Список поднимает настроение.","tune":{"--done":"Цвет галочки"}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #e6efe9;
+    font:
+      17px/1.3 system-ui,
+      sans-serif;
+    color: #1d2f27;
+  }
+  .todo {
+    --done: #10a36a;
+    width: min(310px, 90vw);
+    margin: 0;
+    padding: 12px;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 24px 50px -24px #1d2f2780;
+    list-style: none;
+  }
+  .todo label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 12px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .todo label:hover {
+    background: #f2f7f4;
+  }
+  .todo input {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    border: 2.5px solid #b9cbc2;
+    border-radius: 9px;
+    appearance: none;
+    cursor: pointer;
+    transition: 0.25s;
+  }
+  .todo input::before {
+    content: "";
+    width: 13px;
+    height: 7px;
+    border: solid #fff;
+    border-width: 0 0 3px 3px;
+    rotate: -45deg;
+    translate: 0 -2px;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.25s 0.08s;
+  }
+  .todo input::after {
+    content: "";
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    opacity: 0;
+  }
+  .todo input:checked {
+    border-color: var(--done);
+    background: var(--done);
+    animation: pop 0.4s cubic-bezier(0.3, 2, 0.5, 1);
+  }
+  .todo input:checked::before {
+    clip-path: inset(0 -2px -2px 0);
+  }
+  .todo input:checked::after {
+    animation: sparks 0.6s ease-out;
+  }
+  .todo input:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--done), transparent 50%);
+    outline-offset: 2px;
+  }
+  .todo span {
+    background: linear-gradient(currentcolor, currentcolor) 0 55% / 0 2px
+      no-repeat;
+    transition:
+      background-size 0.35s 0.1s,
+      color 0.3s 0.1s;
+  }
+  .todo input:checked + span {
+    background-size: 100% 2px;
+    color: #7b9186;
+  }
+  @keyframes pop {
+    40% {
+      scale: 0.8;
+    }
+  }
+  @keyframes sparks {
+    from {
+      opacity: 1;
+      box-shadow:
+        0 0 #ffb224,
+        0 0 #ff5c7a,
+        0 0 #3aa0ff,
+        0 0 #10a36a,
+        0 0 #ffb224,
+        0 0 #ff5c7a,
+        0 0 #3aa0ff,
+        0 0 #10a36a;
+    }
+    80% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      box-shadow:
+        0 -30px #ffb224,
+        22px -22px #ff5c7a,
+        30px 0 #3aa0ff,
+        22px 22px #10a36a,
+        0 30px #ffb224,
+        -22px 22px #ff5c7a,
+        -30px 0 #3aa0ff,
+        -22px -22px #10a36a;
+    }
+  }
+</style>
+<ul class="todo">
+  <li>
+    <label><input type="checkbox" checked /><span>Полить лимон</span></label>
+  </li>
+  <li>
+    <label><input type="checkbox" /><span>Испечь лепёшки</span></label>
+  </li>
+  <li>
+    <label><input type="checkbox" /><span>Позвонить бабушке</span></label>
+  </li>
+  <li>
+    <label><input type="checkbox" /><span>Выучить :has()</span></label>
+  </li>
+</ul>

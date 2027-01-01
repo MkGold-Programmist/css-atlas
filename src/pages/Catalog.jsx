@@ -381,6 +381,15 @@ export function Catalog({ favorites, query }) {
       )}
       {!favorites && (
         <div className="doors">
+          <a href="#/showcase" className="door-show">
+            <strong>Витрина</strong>
+            <span>Живые элементы и страницы с готовым кодом</span>
+            <i aria-hidden="true">
+              <b />
+              <b />
+              <b />
+            </i>
+          </a>
           <a href="#/goals" className="door-goal">
             <strong>Хочу сделать…</strong>
             <span>Кнопку, сетку, круглое фото</span>

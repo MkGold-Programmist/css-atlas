@@ -1,0 +1,133 @@
+<!-- {"title":"Меню на весь экран","cat":"Меню","text":"Круг вырастает из кнопки и закрывает страницу, пункты въезжают по очереди. Открывает его флажок.","tune":{"--ink":"Цвет меню","--mark":"Подсветка"}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background:
+      linear-gradient(#0000, #0003),
+      radial-gradient(circle at 70% 30%, #ffc46b, #d9662b 55%, #6d2b1f);
+    color: #fff;
+    font:
+      16px system-ui,
+      sans-serif;
+    overflow: hidden;
+  }
+  .site {
+    --ink: #10231f;
+    --mark: #ffb84d;
+  }
+  .site > p {
+    position: fixed;
+    left: 24px;
+    bottom: 20px;
+    margin: 0;
+    font:
+      800 30px/1 system-ui,
+      sans-serif;
+    letter-spacing: -0.03em;
+  }
+  .burger {
+    position: fixed;
+    z-index: 2;
+    top: 20px;
+    right: 20px;
+    display: grid;
+    place-content: center;
+    gap: 7px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--ink);
+    cursor: pointer;
+  }
+  .burger input {
+    position: absolute;
+    opacity: 0;
+  }
+  .burger:has(:focus-visible) {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+  .burger i {
+    width: 22px;
+    height: 2.5px;
+    border-radius: 3px;
+    background: #fff;
+    transition: 0.4s;
+  }
+  .burger i:last-child {
+    width: 14px;
+  }
+  .menu {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    padding: 30px;
+    background: var(--ink);
+    clip-path: circle(27px at calc(100% - 47px) 47px);
+    visibility: hidden;
+    transition:
+      clip-path 0.7s cubic-bezier(0.7, 0, 0.2, 1),
+      visibility 0s 0.7s;
+  }
+  .menu a {
+    width: fit-content;
+    overflow: hidden;
+    padding: 3px 0;
+    color: #fff;
+    font:
+      750 clamp(30px, 9vw, 52px)/1.12 system-ui,
+      sans-serif;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    transition:
+      color 0.2s,
+      padding 0.3s;
+  }
+  .menu span {
+    display: block;
+    translate: 0 110%;
+    transition: translate 0.5s;
+  }
+  .menu a:is(:hover, :focus-visible) {
+    padding-left: 16px;
+    color: var(--mark);
+    outline: 0;
+  }
+  .site:has(:checked) .menu {
+    clip-path: circle(150vmax at calc(100% - 47px) 47px);
+    visibility: visible;
+    transition: clip-path 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  .site:has(:checked) .menu span {
+    translate: none;
+    transition: translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1)
+      calc(0.2s + var(--i) * 70ms);
+  }
+  .site:has(:checked) .burger i {
+    width: 22px;
+    translate: 0 4.7px;
+    rotate: 45deg;
+  }
+  .site:has(:checked) .burger i:last-child {
+    translate: 0 -4.7px;
+    rotate: -45deg;
+  }
+</style>
+<div class="site">
+  <p>Нажмите<br />на меню</p>
+  <nav class="menu">
+    <a href="#"><span style="--i: 0">Маршруты</span></a>
+    <a href="#"><span style="--i: 1">Проводники</span></a>
+    <a href="#"><span style="--i: 2">Снаряжение</span></a>
+    <a href="#"><span style="--i: 3">Контакты</span></a>
+  </nav>
+  <label class="burger"
+    ><input type="checkbox" aria-label="Меню" /><i></i><i></i
+  ></label>
+</div>

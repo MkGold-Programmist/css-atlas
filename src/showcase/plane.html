@@ -1,0 +1,140 @@
+<!-- {"title":"Письмо улетело","cat":"Кнопки","text":"Нажмите: самолётик складывается, улетает, а на его месте рисуется галочка. Состояние хранит обычный флажок.","tune":{"--sky":"Цвет кнопки"}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(#dff1ff, #f9fcff);
+    overflow: hidden;
+  }
+  .send {
+    --sky: #1769e0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 64px;
+    padding: 0 32px 0 26px;
+    border-radius: 20px;
+    background: var(--sky);
+    color: #fff;
+    font:
+      650 18px/1 system-ui,
+      sans-serif;
+    cursor: pointer;
+    user-select: none;
+    box-shadow:
+      0 14px 30px -10px color-mix(in srgb, var(--sky), transparent 30%),
+      inset 0 1px #ffffff66;
+    transition:
+      background 0.4s 0.7s,
+      scale 0.2s;
+  }
+  .send input {
+    position: absolute;
+    opacity: 0;
+  }
+  .send:has(:focus-visible) {
+    outline: 3px solid var(--sky);
+    outline-offset: 4px;
+  }
+  .send:active {
+    scale: 0.96;
+  }
+  .icon {
+    position: relative;
+    width: 28px;
+    height: 28px;
+  }
+  .icon svg {
+    position: absolute;
+    inset: 0;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .send:hover .fly {
+    animation: hover 1.2s ease-in-out infinite alternate;
+  }
+  .tick {
+    stroke-dasharray: 26;
+    stroke-dashoffset: 26;
+    stroke-width: 3;
+  }
+  .text {
+    display: grid;
+  }
+  .text b {
+    grid-area: 1 / 1;
+    font-weight: inherit;
+    transition:
+      translate 0.4s,
+      opacity 0.3s;
+  }
+  .text b + b {
+    translate: 0 18px;
+    opacity: 0;
+  }
+  .send:has(:checked) {
+    background: #128a5b;
+  }
+  .send:has(:checked) .fly {
+    animation: launch 1s cubic-bezier(0.5, -0.3, 0.6, 1) forwards;
+  }
+  .send:has(:checked) .tick {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.4s 0.95s;
+  }
+  .send:has(:checked) b {
+    translate: 0 -18px;
+    opacity: 0;
+    transition-delay: 0.7s;
+  }
+  .send:has(:checked) b + b {
+    translate: none;
+    opacity: 1;
+  }
+  @keyframes hover {
+    to {
+      translate: 3px -4px;
+      rotate: 6deg;
+    }
+  }
+  @keyframes launch {
+    30% {
+      translate: -12px 8px;
+      rotate: -12deg;
+      scale: 0.9;
+    }
+    70% {
+      translate: 90px -70px;
+      rotate: 14deg;
+      scale: 0.8;
+      opacity: 1;
+    }
+    100% {
+      translate: 260px -210px;
+      rotate: 24deg;
+      scale: 0.2;
+      opacity: 0;
+    }
+  }
+</style>
+<label class="send">
+  <input type="checkbox" />
+  <span class="icon">
+    <svg class="fly" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />
+    </svg>
+    <svg class="tick" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m5 13 5 5 10-11" />
+    </svg>
+  </span>
+  <span class="text"><b>Отправить</b><b>Улетело!</b></span>
+</label>

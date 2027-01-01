@@ -1,0 +1,184 @@
+<!-- {"title":"Вход с совой","cat":"Поля и формы","tall":true,"text":"Сова смотрит на поле почты, а когда вы вводите пароль, закрывает глаза крыльями. Всё решает :has(), ни строчки JavaScript.","tune":{"--leaf":"Главный цвет"}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 0, #ffe7c2, #f2c48d);
+    font:
+      16px/1.4 system-ui,
+      sans-serif;
+  }
+  .login {
+    --leaf: #27624c;
+    position: relative;
+    width: min(310px, 90vw);
+    margin-top: 84px;
+    padding: 54px 24px 22px;
+    border-radius: 28px;
+    background: #fffaf2;
+    box-shadow: 0 30px 50px -20px #8a4b1380;
+  }
+  .owl {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 46px);
+    width: 150px;
+    margin-left: -75px;
+    overflow: visible;
+  }
+  .pupil {
+    transition: translate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .wing {
+    transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+    transform-box: fill-box;
+  }
+  .wing.l {
+    transform-origin: 20% 90%;
+  }
+  .wing.r {
+    transform-origin: 80% 90%;
+  }
+  .login:has([type="email"]:focus) .pupil {
+    translate: 0 6px;
+  }
+  .login:has([type="email"]:focus:valid) .pupil {
+    translate: 5px 6px;
+  }
+  .login:has([type="password"]:focus) .wing.l {
+    transform: translate(35px, -50px) rotate(-10deg);
+  }
+  .login:has([type="password"]:focus) .wing.r {
+    transform: translate(-35px, -50px) rotate(10deg);
+  }
+  .lids {
+    animation: blink 4.5s infinite;
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+  }
+  .field {
+    position: relative;
+    display: block;
+    margin-top: 14px;
+  }
+  .field input {
+    width: 100%;
+    height: 56px;
+    padding: 20px 16px 4px;
+    border: 2px solid #ead9c0;
+    border-radius: 15px;
+    outline: 0;
+    background: #fff;
+    color: #33261a;
+    font: inherit;
+    transition:
+      border 0.2s,
+      box-shadow 0.2s;
+  }
+  .field input:focus {
+    border-color: var(--leaf);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--leaf), transparent 82%);
+  }
+  .field span {
+    position: absolute;
+    left: 18px;
+    top: 17px;
+    color: #80664c;
+    pointer-events: none;
+    transform-origin: 0 0;
+    transition: transform 0.2s;
+  }
+  .field input:is(:focus, :not(:placeholder-shown)) + span {
+    transform: translateY(-9px) scale(0.76);
+  }
+  .login button {
+    width: 100%;
+    height: 54px;
+    margin-top: 16px;
+    border: 0;
+    border-radius: 15px;
+    background: var(--leaf);
+    color: #fff;
+    font:
+      700 16px system-ui,
+      sans-serif;
+    cursor: pointer;
+    transition:
+      filter 0.2s,
+      scale 0.2s;
+  }
+  .login button:hover {
+    filter: brightness(1.15);
+  }
+  .login button:active {
+    scale: 0.97;
+  }
+  @keyframes blink {
+    0%,
+    94%,
+    100% {
+      scale: 1 0;
+    }
+    97% {
+      scale: 1 1;
+    }
+  }
+</style>
+<form class="login">
+  <svg class="owl" viewBox="0 0 150 130" aria-hidden="true">
+    <path d="M27 130V62C27 26 48 14 75 14s48 12 48 48v68z" fill="#8a5a34" />
+    <path d="M30 44 24 8l28 14zM120 44l6-36-28 14z" fill="#754827" />
+    <path d="M47 130V98c0-18 12-26 28-26s28 8 28 26v32z" fill="#f0cfa0" />
+    <path
+      d="M60 96q5 7 10 0m10 0q5 7 10 0m-20 13q5 7 10 0"
+      fill="none"
+      stroke="#c58f58"
+      stroke-width="3"
+      stroke-linecap="round"
+    />
+    <circle cx="54" cy="54" r="23" fill="#f0cfa0" />
+    <circle cx="96" cy="54" r="23" fill="#f0cfa0" />
+    <circle cx="54" cy="54" r="16" fill="#fff" />
+    <circle cx="96" cy="54" r="16" fill="#fff" />
+    <g class="pupil">
+      <circle cx="54" cy="54" r="9" fill="#2a1a10" />
+      <circle cx="96" cy="54" r="9" fill="#2a1a10" />
+      <circle cx="57" cy="50" r="3" fill="#fff" />
+      <circle cx="99" cy="50" r="3" fill="#fff" />
+    </g>
+    <g class="lids" fill="#c58f58">
+      <path
+        d="M37 54a17 17 0 0 1 34 0c0 10-7 17-17 17s-17-7-17-17zM79 54a17 17 0 0 1 34 0c0 10-7 17-17 17s-17-7-17-17z"
+      />
+    </g>
+    <path d="m75 60 8 11-8 9-8-9z" fill="#f29a2e" />
+    <path
+      class="wing l"
+      d="M26 130C4 122 8 84 28 74c16 12 18 40 10 56z"
+      fill="#6b4020"
+    />
+    <path
+      class="wing r"
+      d="M124 130c22-8 18-46-2-56-16 12-18 40-10 56z"
+      fill="#6b4020"
+    />
+  </svg>
+  <label class="field"
+    ><input type="email" placeholder=" " autocomplete="username" /><span
+      >Почта</span
+    ></label
+  >
+  <label class="field"
+    ><input
+      type="password"
+      placeholder=" "
+      autocomplete="current-password"
+    /><span>Пароль</span></label
+  >
+  <button type="button">Войти</button>
+</form>

@@ -10,7 +10,7 @@ const { cpus } = require("node:os");
     const ATLAS_URL = server.resolvedUrls.local[0];
     // Наборы не зависят друг от друга, поэтому идут одновременно: по одному на ядро процессора.
     const waiting =
-      "html quests lab workshop special cards study atlas4 atlas5 atlas6".split(" ");
+      "html quests lab workshop special cards study atlas4 atlas5 atlas6 atlas7".split(" ");
     const failed = [];
     const run = (suite) =>
       new Promise((done) => {

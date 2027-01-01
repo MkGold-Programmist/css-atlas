@@ -1,0 +1,112 @@
+<!-- {"title":"Ползунок с числом","cat":"Поля и формы","text":"Число над ползунком считает сам CSS: шкала времени привязана к положению ручки. Потяните.","need":"Число видно в Chrome, Edge и Safari 26. В остальных браузерах останется обычный ползунок.","tune":{"--hot":"Горячо","--cold":"Холодно"}} -->
+<style>
+  @property --n {
+    syntax: "<integer>";
+    inherits: true;
+    initial-value: 0;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #11151c;
+    color: #fff;
+    font:
+      16px system-ui,
+      sans-serif;
+  }
+  .heat {
+    --hot: #ff5630;
+    --cold: #38bdf8;
+    position: relative;
+    width: min(320px, 84vw);
+    padding-top: 92px;
+    timeline-scope: --thumb;
+    animation: count linear both reverse;
+    animation-timeline: --thumb;
+    animation-range: contain;
+  }
+  .heat output {
+    position: absolute;
+    top: 0;
+    left: calc(14px + (100% - 28px) * var(--n) / 100);
+    display: grid;
+    place-items: center;
+    width: 66px;
+    height: 66px;
+    translate: -50% 0;
+    border-radius: 50% 50% 50% 6px;
+    rotate: -45deg;
+    background: color-mix(
+      in oklab,
+      var(--hot) calc(var(--n) * 1%),
+      var(--cold)
+    );
+    box-shadow: 0 12px 26px -8px #000;
+  }
+  .heat output::after {
+    counter-reset: n var(--n);
+    content: counter(n) "°";
+    rotate: 45deg;
+    font:
+      800 20px system-ui,
+      sans-serif;
+  }
+  .heat input {
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--cold), var(--hot));
+    appearance: none;
+    cursor: grab;
+  }
+  .heat input:active {
+    cursor: grabbing;
+  }
+  .heat input:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+  }
+  .heat input::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    border: 7px solid #fff;
+    border-radius: 50%;
+    background: #11151c;
+    appearance: none;
+    view-timeline: --thumb inline;
+  }
+  .heat input::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 7px solid #fff;
+    border-radius: 50%;
+    background: #11151c;
+  }
+  @supports not (animation-timeline: view()) {
+    .heat {
+      padding: 0;
+    }
+    .heat output {
+      display: none;
+    }
+  }
+  @keyframes count {
+    from {
+      --n: 0;
+    }
+    to {
+      --n: 100;
+    }
+  }
+</style>
+<label class="heat">
+  <output></output>
+  <input type="range" value="64" aria-label="Температура" />
+</label>

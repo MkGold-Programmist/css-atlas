@@ -1,0 +1,135 @@
+<!-- {"title":"День и ночь","cat":"Поля и формы","text":"Переключатель темы: солнце превращается в луну, облака уходят, зажигаются звёзды.","tune":{"--day":"Дневное небо","--night":"Ночное небо"}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #eaf4fb;
+    transition: background 0.7s;
+  }
+  body:has(.sky :checked) {
+    background: #10142a;
+  }
+  .sky {
+    --day: #3f9be8;
+    --night: #1b2150;
+    position: relative;
+    display: block;
+    width: 176px;
+    height: 80px;
+    border-radius: 99px;
+    overflow: hidden;
+    cursor: pointer;
+    background: linear-gradient(#fff3, #0000), var(--day);
+    box-shadow:
+      inset 0 6px 12px #0005,
+      0 1px 1px #fff8,
+      0 16px 30px -14px #0007;
+    transition: background-color 0.7s;
+  }
+  .sky input {
+    position: absolute;
+    opacity: 0;
+  }
+  .sky:has(:focus-visible) {
+    outline: 3px solid #ffb224;
+    outline-offset: 4px;
+  }
+  .sun {
+    position: absolute;
+    top: 9px;
+    left: 9px;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle at 35% 30%, #fff3b0, #ffc51f 70%);
+    box-shadow:
+      0 0 0 14px #ffffff26,
+      0 0 0 30px #ffffff1a,
+      0 0 0 48px #ffffff12,
+      0 4px 8px #0004;
+    transition:
+      translate 0.7s cubic-bezier(0.5, 1.5, 0.5, 1),
+      background 0.5s;
+  }
+  .sun::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    translate: 110% 0;
+    transition: translate 0.6s;
+    background:
+      radial-gradient(circle at 30% 34%, #98a2b8 0 8px, #0000 9px),
+      radial-gradient(circle at 66% 26%, #98a2b8 0 5px, #0000 6px),
+      radial-gradient(circle at 62% 68%, #98a2b8 0 11px, #0000 12px),
+      linear-gradient(135deg, #f3f6fc, #bcc5d8);
+  }
+  .cloud {
+    position: absolute;
+    right: -6px;
+    bottom: -22px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      -30px 6px 0 2px #fff,
+      -64px 16px 0 #fff,
+      -96px 20px 0 -4px #fff,
+      -2px -18px 0 -2px #ffffff80,
+      -38px -12px 0 #ffffff80;
+    transition: translate 0.7s;
+  }
+  .stars {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 2px;
+    translate: 0 -60px;
+    border-radius: 50%;
+    box-shadow:
+      22px 18px #fff,
+      46px 44px 0 1px #fff,
+      74px 20px #fff,
+      90px 52px #fff,
+      34px 60px #fff,
+      62px 64px 0 0.5px #fff,
+      16px 42px #ffe08a;
+    transition: translate 0.7s;
+  }
+  .sky:has(:checked) {
+    background-color: var(--night);
+  }
+  .sky:has(:checked) .sun {
+    translate: 96px 0;
+  }
+  .sky:has(:checked) .sun::before {
+    translate: 0 0;
+  }
+  .sky:has(:checked) .cloud {
+    translate: 0 70px;
+  }
+  .sky:has(:checked) .stars {
+    translate: 0 0;
+    animation: twinkle 2s infinite alternate;
+  }
+  @keyframes twinkle {
+    50% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.55;
+    }
+  }
+</style>
+<label class="sky">
+  <input type="checkbox" aria-label="Тёмная тема" />
+  <i class="stars"></i><i class="cloud"></i><i class="sun"></i>
+</label>

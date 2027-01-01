@@ -1,0 +1,209 @@
+<!-- {"title":"Бенто-панель","cat":"Карточки","text":"Плитки разного размера на CSS Grid: график рисует себя сам, кольцо заполняется, часы идут.","tune":{"--hot":"Акцент","--gap":["Зазор",4,20,1]}} -->
+<style>
+  @property --fill {
+    syntax: "<integer>";
+    inherits: true;
+    initial-value: 0;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #dfe6dc;
+    font:
+      13px/1.3 system-ui,
+      sans-serif;
+    color: #16231b;
+  }
+  .bento {
+    --hot: #ff6b35;
+    --gap: 10px;
+    display: grid;
+    grid-template: 108px 96px / 1fr 1fr 1fr;
+    grid-template-areas: "chart chart ring" "sun clock clock";
+    gap: var(--gap);
+    width: min(360px, 94vw);
+  }
+  .bento > * {
+    position: relative;
+    overflow: hidden;
+    padding: 13px;
+    border-radius: 22px;
+    background: #fff;
+    animation: rise 0.7s backwards cubic-bezier(0.2, 0.9, 0.3, 1);
+    transition: scale 0.3s;
+  }
+  .bento > :hover {
+    scale: 1.03;
+    z-index: 1;
+  }
+  .bento b {
+    display: block;
+    font-size: 20px;
+    letter-spacing: -0.03em;
+  }
+  .chart {
+    grid-area: chart;
+    background: #16231b;
+    color: #fff;
+  }
+  .chart svg {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 66px;
+  }
+  .chart .line {
+    fill: none;
+    stroke: var(--hot);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 2s 0.4s forwards ease-out;
+  }
+  .chart .area {
+    fill: var(--hot);
+    opacity: 0;
+    animation: show 0.8s 1.6s forwards;
+  }
+  .ring {
+    grid-area: ring;
+    animation:
+      rise 0.7s 0.1s backwards,
+      fill 1.6s 0.4s forwards ease-out !important;
+    display: grid;
+    place-items: center;
+  }
+  .ring::before {
+    content: "";
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: conic-gradient(var(--hot) calc(var(--fill) * 1%), #ebefe9 0);
+    mask: radial-gradient(#0000 29px, #000 30px);
+  }
+  .ring::after {
+    counter-reset: f var(--fill);
+    content: counter(f) "%";
+    font:
+      800 17px system-ui,
+      sans-serif;
+  }
+  .sun {
+    grid-area: sun;
+    background: linear-gradient(#6ec3ee, #c9ecfa);
+    animation-delay: 0.2s;
+  }
+  .sun::before {
+    content: "";
+    position: absolute;
+    right: -12px;
+    bottom: -14px;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: #ffce3a;
+    box-shadow:
+      0 0 0 9px #ffce3a4d,
+      0 0 0 20px #ffce3a33;
+    animation: glow 3s infinite alternate;
+  }
+  .clock {
+    grid-area: clock;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #f2c9b4;
+    animation-delay: 0.3s;
+  }
+  .face {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .face i {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    width: 4px;
+    height: 20px;
+    margin-left: -2px;
+    border-radius: 4px;
+    background: #16231b;
+    transform-origin: 50% 100%;
+    animation: turn 3600s linear infinite;
+  }
+  .face i:nth-child(2) {
+    width: 3px;
+    height: 26px;
+    rotate: 60deg;
+    animation-duration: 300s;
+  }
+  .face i:nth-child(3) {
+    width: 2px;
+    height: 28px;
+    background: var(--hot);
+    animation: turn 60s steps(60) infinite;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 26px;
+    }
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes show {
+    to {
+      opacity: 0.22;
+    }
+  }
+  @keyframes fill {
+    to {
+      --fill: 76;
+    }
+  }
+  @keyframes glow {
+    to {
+      scale: 1.12;
+    }
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+</style>
+<div class="bento">
+  <div class="chart">
+    Шаги за неделю<b>42 180</b
+    ><svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        class="area"
+        d="M0 50C25 50 30 30 55 34s30 14 55-4 35-2 50-12 25-8 40-12v60H0z"
+      />
+      <path
+        class="line"
+        pathLength="1"
+        d="M0 50C25 50 30 30 55 34s30 14 55-4 35-2 50-12 25-8 40-12"
+      />
+    </svg>
+  </div>
+  <div class="ring"></div>
+  <div class="sun">Душанбе<b>+24°</b></div>
+  <div class="clock">
+    <div class="face"><i></i><i></i><i></i></div>
+    <div>До урока<b>20 минут</b></div>
+  </div>
+</div>

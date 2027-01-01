@@ -1,3 +1,4 @@
+import { Related } from "../components/showcase/Related.jsx";
 import { Art } from "../components/catalog/Art";
 import { calm } from "../utils/motion";
 import { groupedURL, contextFor } from "../utils/workshop";
@@ -304,6 +305,7 @@ export function Property({ a, query }) {
           )}
         </>
       )}
+      <Related property={a.n} />
       <Reference a={a} />
       <Siblings a={a} />
     </div>

@@ -1,0 +1,140 @@
+<!-- {"title":"Гармошка","cat":"Галереи","text":"Узкие полосы раскрываются плавно: меняется только flex-grow. На телефоне работает касанием.","tune":{"--open":["Ширина",3,10,0.5],"--gap":["Зазор",0,16,1]}} -->
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #f2efe9;
+  }
+  .fold {
+    --open: 6;
+    --gap: 8px;
+    display: flex;
+    gap: var(--gap);
+    width: min(560px, 94vw);
+    height: 250px;
+  }
+  .fold a {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 20px;
+    color: #fff;
+    text-decoration: none;
+    transition: flex-grow 0.7s cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+  .fold svg {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    width: 400px;
+    margin-left: -200px;
+    transition: scale 0.9s;
+    scale: 1.15;
+  }
+  .fold div {
+    position: absolute;
+    left: 20px;
+    bottom: 16px;
+    width: 200px;
+    font:
+      14px/1.35 system-ui,
+      sans-serif;
+    opacity: 0;
+    translate: 0 14px;
+    transition: 0.3s;
+  }
+  .fold b {
+    display: block;
+    font-size: 23px;
+    letter-spacing: -0.03em;
+  }
+  .fold a::after {
+    content: "";
+    position: absolute;
+    inset: 40% 0 0;
+    background: linear-gradient(#0000, #000a);
+    opacity: 0;
+    transition: 0.4s;
+  }
+  .fold div {
+    z-index: 1;
+  }
+  .fold:not(:hover, :focus-within) a:first-child,
+  .fold a:is(:hover, :focus) {
+    flex-grow: var(--open);
+    outline: 0;
+  }
+  :is(
+      .fold:not(:hover, :focus-within) a:first-child,
+      .fold a:is(:hover, :focus)
+    )
+    :is(div, svg) {
+    opacity: 1;
+    translate: none;
+    scale: 1;
+    transition-delay: 0.15s;
+  }
+  :is(
+    .fold:not(:hover, :focus-within) a:first-child,
+    .fold a:is(:hover, :focus)
+  )::after {
+    opacity: 1;
+  }
+</style>
+<div class="fold">
+  <a href="#"
+    ><svg viewBox="0 0 400 250" aria-hidden="true">
+      <path d="M0 0h400v250H0z" fill="#f9b572" />
+      <circle cx="200" cy="96" r="44" fill="#fff1c7" />
+      <path d="M0 190 90 100l60 60 70-84 180 120v54H0z" fill="#b6453c" />
+      <path d="M0 220q100-40 200 0t200-10v40H0z" fill="#5e2130" />
+    </svg>
+    <div><b>Каньон</b>Лучше приехать к закату</div></a
+  >
+  <a href="#"
+    ><svg viewBox="0 0 400 250" aria-hidden="true">
+      <path d="M0 0h400v250H0z" fill="#9ad7e5" />
+      <path d="M0 150 110 50l60 70 60-50 170 100v80H0z" fill="#4d7c9a" />
+      <path d="m110 50 26 30-18-4-12 10-14-12z" fill="#fff" />
+      <path d="M0 170h400v80H0z" fill="#1d6a86" />
+      <path
+        d="M40 190h90m60 20h120M90 226h70"
+        stroke="#9ad7e5"
+        stroke-width="4"
+        stroke-linecap="round"
+      />
+    </svg>
+    <div><b>Озеро</b>Вода холодная даже летом</div></a
+  >
+  <a href="#"
+    ><svg viewBox="0 0 400 250" aria-hidden="true">
+      <path d="M0 0h400v250H0z" fill="#1c2b4a" />
+      <path d="M226 50a38 38 0 1 0 30 58 32 32 0 0 1-30-58z" fill="#ffe7a8" />
+      <path d="M150 190 200 110l50 80z" fill="#e07a3f" />
+      <path d="m200 110 12 80h-24z" fill="#ffcf7d" />
+      <path d="M0 190q200-20 400 0v60H0z" fill="#0c1428" />
+    </svg>
+    <div><b>Ночёвка</b>Палатка, чай и тишина</div></a
+  >
+  <a href="#"
+    ><svg viewBox="0 0 400 250" aria-hidden="true">
+      <path d="M0 0h400v250H0z" fill="#cfe8c6" />
+      <path d="M0 160q100-60 200-20t200-20v130H0z" fill="#6aa35e" />
+      <path d="M0 200q120-40 240 0t160-10v60H0z" fill="#33663f" />
+      <g fill="#e24d5b">
+        <circle cx="170" cy="190" r="9" />
+        <circle cx="206" cy="206" r="11" />
+        <circle cx="236" cy="188" r="8" />
+        <circle cx="190" cy="224" r="9" />
+      </g>
+    </svg>
+    <div><b>Луга</b>В мае здесь цветут маки</div></a
+  >
+</div>
