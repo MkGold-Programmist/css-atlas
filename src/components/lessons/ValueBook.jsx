@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { MapPin, Play, CircleCheck, CircleX, Search } from "lucide-react";
+import {
+  Columns3,
+  MapPin,
+  Play,
+  CircleCheck,
+  CircleX,
+  Search,
+} from "lucide-react";
 import { Preview } from "../editor/Preview";
 import { Copy } from "../editor/Copy";
 import { describe } from "../../data/lessonHelp";
@@ -7,6 +14,7 @@ import { valueGroups, valueKind } from "../../utils/valueInfo";
 import { buildLesson, codeFor } from "../../utils/lesson";
 import { cssKey } from "../../utils/lessonOptions";
 import { ValueArt, canDraw } from "../catalog/ValueArt";
+import { Compare } from "./Compare";
 import { usedIn } from "../../data/usage";
 import "../../styles/values.css";
 
@@ -104,6 +112,11 @@ export function ValueBook({ a, current, pick }) {
   const groups = valueGroups(a);
   const [only, show] = useState("");
   const [query, search] = useState("");
+  const [side, compare] = useState([]);
+  const swap = (v) =>
+    compare((old) =>
+      old.includes(v) ? old.filter((x) => x !== v) : [...old, v].slice(-3),
+    );
   const q = query.trim().toLowerCase();
   const visible = groups
     .filter((g) => !only || g.id === only)
@@ -152,6 +165,9 @@ export function ValueBook({ a, current, pick }) {
           ),
         )}
       </div>
+      {side.length > 0 && (
+        <Compare a={a} values={side} drop={swap} clear={() => compare([])} />
+      )}
       {visible.map((g) => (
         <div className={"book-group " + g.id} key={g.id}>
           <h3>{g.title}</h3>
@@ -180,6 +196,16 @@ export function ValueBook({ a, current, pick }) {
                   >
                     <Play />
                     Показать
+                  </button>
+                  <button
+                    type="button"
+                    className="icon"
+                    title="Сравнить"
+                    aria-label={"Сравнить: " + v}
+                    aria-pressed={side.includes(v)}
+                    onClick={() => swap(v)}
+                  >
+                    <Columns3 />
                   </button>
                   <Copy text={a.n + ": " + v + ";"} />
                 </footer>

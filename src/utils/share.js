@@ -1,11 +1,12 @@
-// Вся страница помещается в ссылку: код сжимается и записывается буквами. Сервер не нужен.
+// Страница, работы, дуэль и уровень помещаются прямо в ссылку: данные сжимаются и записываются буквами.
+// Сервер не нужен.
 const limit = 300000;
 const pump = (bytes, stream) =>
   new Response(new Blob([bytes]).stream().pipeThrough(stream));
-export async function pack(files) {
+export async function pack(data) {
   const bytes = new Uint8Array(
     await pump(
-      new TextEncoder().encode(JSON.stringify(files)),
+      new TextEncoder().encode(JSON.stringify(data)),
       new CompressionStream("deflate-raw"),
     ).arrayBuffer(),
   );
@@ -13,7 +14,8 @@ export async function pack(files) {
   for (const b of bytes) text += String.fromCharCode(b);
   return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-export async function unpack(code) {
+// Чужим данным не верим: fits проверяет, что внутри именно то, что мы ждём.
+export async function unpack(code, fits = isFiles) {
   const raw = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
   const reader = pump(
     Uint8Array.from(raw, (c) => c.charCodeAt(0)),
@@ -32,12 +34,13 @@ export async function unpack(code) {
     }
     parts.push(value);
   }
-  const files = JSON.parse(await new Blob(parts).text());
-  if (
-    !Array.isArray(files) ||
-    files.length !== 3 ||
-    files.some((x) => typeof x !== "string")
-  )
-    throw Error("wrong");
-  return files;
+  const data = JSON.parse(await new Blob(parts).text());
+  if (!fits(data)) throw Error("wrong");
+  return data;
 }
+export const isText = (x, max = 20000) =>
+  typeof x === "string" && x.length <= max;
+export const isFiles = (x) =>
+  Array.isArray(x) && x.length === 3 && x.every((t) => isText(t, limit));
+// Полный адрес страницы сайта с этим кодом.
+export const linkTo = (hash) => location.href.split("#")[0] + hash;

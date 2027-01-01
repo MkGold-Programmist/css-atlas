@@ -15,12 +15,33 @@ import {
   Brain,
   Search,
   Tags,
+  CalendarDays,
+  CloudOff,
+  Flower2,
+  Languages,
+  Leaf,
+  Presentation,
+  Smile,
+  Snowflake,
+  SunMedium,
 } from "lucide-react";
+import { Garland } from "../season/Garland.jsx";
+import { seasons } from "../../utils/season.js";
 import { morph } from "../../utils/motion.js";
+import { languages, tr } from "../../utils/lang.js";
 import { useApp } from "../../context/AppContext.js";
 
+const weather = [
+  ["auto", "По календарю", CalendarDays],
+  ["winter", "Зима", Snowflake],
+  ["spring", "Весна", Flower2],
+  ["summer", "Лето", SunMedium],
+  ["autumn", "Осень", Leaf],
+  ["off", "Без погоды", CloudOff],
+];
 export function Header({ page, onSearch }) {
-  const { theme, setTheme, journey, saved } = useApp();
+  const { theme, setTheme, journey, saved, season, buddy, setBuddy } = useApp();
+  const { projector, setProjector, lang, setLang } = useApp();
   const [open, setOpen] = useState(false),
     menu = useRef(),
     trigger = useRef();
@@ -34,10 +55,17 @@ export function Header({ page, onSearch }) {
     {
       article: "",
       tag: "html",
+      attributes: "html",
+      goals: "",
       topic: "learn",
       topics: "learn",
       birth: "learn",
       task: "practice",
+      games: "practice",
+      project: "learn",
+      works: "learn",
+      teacher: "teacher",
+      set: "learn",
     }[page] ?? page;
   const Icon = themes[theme]?.[1] || Moon;
   useEffect(() => {
@@ -59,7 +87,7 @@ export function Header({ page, onSearch }) {
     };
   }, [open]);
   return (
-    <header>
+    <header lang={lang}>
       <div className="wrap bar">
         <a className="brand" href="#/">
           <img width="34" src="./logo.svg" alt="" />
@@ -81,11 +109,11 @@ export function Header({ page, onSearch }) {
               aria-current={section === id ? "page" : undefined}
               href={"#/" + id}
               key={id}
-              aria-label={label}
-              title={label}
+              aria-label={tr(label)}
+              title={tr(label)}
             >
               <Icon />
-              {label}
+              {tr(label)}
             </a>
           ))}
         </nav>
@@ -93,8 +121,8 @@ export function Header({ page, onSearch }) {
           <button
             type="button"
             className="icon"
-            aria-label="Поиск по сайту"
-            title="Поиск · Ctrl K"
+            aria-label={tr("Поиск по сайту")}
+            title={tr("Поиск") + " · Ctrl K"}
             onClick={onSearch}
           >
             <Search />
@@ -102,16 +130,16 @@ export function Header({ page, onSearch }) {
           <a
             className="xp"
             href="#/awards"
-            title="Достижения"
-            aria-label="Достижения"
+            title={tr("Достижения")}
+            aria-label={tr("Достижения")}
           >
             <Trophy />
             {journey.xp} XP
           </a>
           <a
             className={"icon " + (page === "saved" ? "active" : "")}
-            aria-label="Избранное"
-            title="Избранное"
+            aria-label={tr("Избранное")}
+            title={tr("Избранное")}
             href="#/saved"
           >
             <Bookmark fill={saved.length ? "currentColor" : "none"} />
@@ -125,10 +153,10 @@ export function Header({ page, onSearch }) {
           >
             <button
               className="icon"
-              title="Оформление"
+              title={tr("Оформление")}
               ref={trigger}
               aria-expanded={open}
-              aria-label="Сменить тему"
+              aria-label={tr("Сменить тему")}
               onClick={() => setOpen(!open)}
             >
               <Icon />
@@ -137,9 +165,9 @@ export function Header({ page, onSearch }) {
               <div
                 className="theme-menu panel"
                 role="group"
-                aria-label="Оформление"
+                aria-label={tr("Оформление")}
               >
-                <strong>Оформление</strong>
+                <strong>{tr("Оформление")}</strong>
                 {Object.entries(themes).map(([key, [name, Symbol]]) => (
                   <button
                     key={key}
@@ -151,6 +179,13 @@ export function Header({ page, onSearch }) {
                       const root = document.documentElement.style;
                       root.setProperty("--from-x", left + width / 2 + "px");
                       root.setProperty("--from-y", bottom - 20 + "px");
+                      // Запоминаем сразу: анимация начнётся на миг позже.
+                      try {
+                        localStorage.setItem(
+                          "atlas-theme",
+                          JSON.stringify(key),
+                        );
+                      } catch {}
                       morph("theme", () => {
                         setTheme(key);
                         setOpen(false);
@@ -161,15 +196,78 @@ export function Header({ page, onSearch }) {
                     <i className={"tone-" + key}>
                       <Symbol />
                     </i>
-                    {name}
+                    {tr(name)}
                     {key === theme && <Check />}
                   </button>
                 ))}
+                <strong>{tr("Время года")}</strong>
+                <div className="weather-pick">
+                  {weather.map(([key, name, Symbol]) => (
+                    <button
+                      key={key}
+                      title={tr(name)}
+                      aria-label={tr(name)}
+                      aria-pressed={season.choice === key}
+                      onClick={() => season.wish(key)}
+                    >
+                      <Symbol />
+                    </button>
+                  ))}
+                </div>
+                <small>
+                  {season.choice === "auto"
+                    ? tr("Сейчас") +
+                      ": " +
+                      tr(seasons[season.season]).toLowerCase()
+                    : season.choice === "off"
+                      ? tr("Ничего не падает")
+                      : tr(seasons[season.season])}
+                </small>
+                <button
+                  className="buddy-switch"
+                  aria-pressed={!buddy.hidden}
+                  onClick={() =>
+                    setBuddy((old) => ({ ...old, hidden: !old.hidden }))
+                  }
+                >
+                  <i className="tone-dusk">
+                    <Smile />
+                  </i>
+                  {tr("Помощник Атлик")}
+                  {!buddy.hidden && <Check />}
+                </button>
+                <button
+                  aria-pressed={projector}
+                  title={tr("Крупный текст, без погоды и помощника")}
+                  onClick={() => setProjector(!projector)}
+                >
+                  <i className="tone-dusk">
+                    <Presentation />
+                  </i>
+                  {tr("Режим проектора")}
+                  {projector && <Check />}
+                </button>
+                <strong>
+                  <Languages aria-hidden="true" /> Язык · Забон
+                </strong>
+                <div className="lang-pick">
+                  {Object.entries(languages).map(([key, name]) => (
+                    <button
+                      key={key}
+                      lang={key}
+                      aria-pressed={lang === key}
+                      onClick={() => setLang(key)}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
         </div>
       </div>
+      {season.holiday === "newyear" && <Garland />}
     </header>
   );
 }

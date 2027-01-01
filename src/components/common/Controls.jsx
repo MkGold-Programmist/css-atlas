@@ -1,3 +1,4 @@
+import { tr } from "../../utils/lang.js";
 import {
   Bookmark,
   ChevronDown,
@@ -11,8 +12,8 @@ export function Save({ a }) {
     on = saved.includes(a.id);
   return (
     <button
-      title={on ? "Удалить из избранного" : "В избранное"}
-      aria-label={on ? "Удалить из избранного" : "В избранное"}
+      title={on ? tr("Удалить из избранного") : tr("В избранное")}
+      aria-label={on ? tr("Удалить из избранного") : tr("В избранное")}
       className={"save icon " + (on ? "active" : "")}
       onClick={() =>
         setSaved(on ? saved.filter((x) => x !== a.id) : [...saved, a.id])
@@ -26,7 +27,7 @@ export function Badge({ level, task = false }) {
   return (
     <span className={"badge l" + level}>
       <ChartNoAxesColumnIncreasing />
-      {(task ? tiers : levels)[level]}
+      {tr((task ? tiers : levels)[level])}
     </span>
   );
 }
@@ -48,5 +49,5 @@ export function Select({ value, onChange, name, items }) {
   );
 }
 export function Progress({ value, max }) {
-  return <progress aria-label="Пройдено" max={max} value={value} />;
+  return <progress aria-label={tr("Пройдено")} max={max} value={value} />;
 }

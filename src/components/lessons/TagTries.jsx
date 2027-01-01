@@ -1,3 +1,4 @@
+import { tr } from "../../utils/lang.js";
 import { useEffect, useState } from "react";
 import { Check, PartyPopper } from "lucide-react";
 import { useLocal } from "../../hooks/useLocal.js";
@@ -33,8 +34,12 @@ export function TagTries({ name, tries, html, base }) {
   const ready = tries.every((_, i) => done.includes(i));
   return (
     <section className="tries panel">
-      <h2>Попробуйте сами</h2>
-      <p>Меняйте HTML в редакторе. Задание отметится, как только получится.</p>
+      <h2>{tr("Попробуйте сами")}</h2>
+      <p>
+        {tr(
+          "Меняйте HTML в редакторе. Задание отметится, как только получится.",
+        )}
+      </p>
       <ol>
         {tries.map(([text], i) => (
           <li
@@ -44,7 +49,7 @@ export function TagTries({ name, tries, html, base }) {
             }
           >
             <span>
-              {done.includes(i) ? <Check aria-label="Готово" /> : i + 1}
+              {done.includes(i) ? <Check aria-label={tr("Готово")} /> : i + 1}
             </span>
             {text}
           </li>

@@ -1,16 +1,93 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Check, Eye, Layers2, RotateCcw } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Eye,
+  Layers2,
+  Pencil,
+  RotateCcw,
+} from "lucide-react";
 import { matches } from "../../data/matches.js";
 import { compare, matchBase } from "../../utils/match.js";
 import { useLocal } from "../../hooks/useLocal.js";
 import { calm } from "../../utils/motion.js";
 import { Code } from "./Editor.jsx";
 import { Preview } from "./Preview.jsx";
+import { LevelMaker } from "./LevelMaker.jsx";
+import { isLevel, levelOf } from "../../utils/level.js";
+import { unpack } from "../../utils/share.js";
+import { tr } from "../../utils/lang.js";
 
-export function Match({ id }) {
-  const task = matches.find((m) => m.id === id) || matches[0],
-    at = matches.indexOf(task),
-    next = matches[at + 1];
+// Уровень из ссылки запоминаем, чтобы к нему можно было вернуться.
+function Received({ code }) {
+  const [level, set] = useState(null);
+  const [, keep] = useLocal("atlas-own-levels", []);
+  useEffect(() => {
+    let live = true;
+    unpack(code, isLevel).then(
+      (raw) => {
+        if (!live) return;
+        const { id, title, author } = levelOf(raw);
+        set(levelOf(raw));
+        keep((old) =>
+          [
+            { id, title, author, code },
+            ...old.filter((x) => x?.id !== id),
+          ].slice(0, 20),
+        );
+      },
+      () => live && set(false),
+    );
+    return () => {
+      live = false;
+    };
+  }, [code]);
+  if (level) return <Board task={level} />;
+  return (
+    <p className="notice" role="status">
+      {level === null
+        ? "Открываем уровень…"
+        : "Ссылка повреждена или обрезана. Попросите прислать её ещё раз."}
+    </p>
+  );
+}
+export function Match({ id, own, make }) {
+  if (make) return <LevelMaker />;
+  if (own) return <Received key={own} code={own} />;
+  return <Board task={matches.find((m) => m.id === id) || matches[0]} />;
+}
+function OwnLevels({ now, best }) {
+  const [list] = useLocal("atlas-own-levels", []);
+  const levels = list.filter((x) => x && typeof x.code === "string");
+  return (
+    <section className="own-levels">
+      <h2>Уровни от учеников</h2>
+      <div className="row">
+        {levels.map((x) => (
+          <a
+            className={"chip" + (x.id === now ? " selected" : "")}
+            key={x.id}
+            href={"#/play?mode=match&own=" + x.code}
+          >
+            {best[x.id] === 100 && <Check />}
+            {x.title}
+            {x.author && <small>{x.author}</small>}
+          </a>
+        ))}
+        <a className="btn" href="#/play?mode=match&make=1">
+          <Pencil />
+          Придумать уровень
+        </a>
+      </div>
+      {!levels.length && (
+        <p>Сюда попадут уровни, которые вы откроете по ссылкам друзей.</p>
+      )}
+    </section>
+  );
+}
+function Board({ task }) {
+  const at = matches.indexOf(task),
+    next = at < 0 ? null : matches[at + 1];
   const [best, save] = useLocal("atlas-match", {});
   const [css, write] = useState(task.start),
     [over, cover] = useState(false),
@@ -51,7 +128,9 @@ export function Match({ id }) {
       </ol>
       <div className="match-head">
         <h2>
-          {at + 1}. {task.title}
+          {task.own ? "" : at + 1 + ". "}
+          {task.title}
+          {task.author && <small> · {task.author}</small>}
         </h2>
         <span className={"match-score" + (done ? " done" : "")} role="status">
           <i style={{ transform: "scaleX(" + score / 100 + ")" }} />
@@ -60,9 +139,9 @@ export function Match({ id }) {
       </div>
       <div className={"match-view" + (over ? " over" : "")}>
         <section className="panel">
-          <div className="paneltop">Образец</div>
+          <div className="paneltop">{tr("Образец")}</div>
           <Preview
-            title="Образец"
+            title={tr("Образец")}
             html={task.html}
             baseStyle={matchBase}
             style={task.answer}
@@ -122,9 +201,11 @@ export function Match({ id }) {
         <section className="panel match-help">
           <h3>HTML, его менять не нужно</h3>
           <pre>{task.html}</pre>
-          <p>
-            Пригодится: <code>{task.hint}</code>
-          </p>
+          {task.hint && (
+            <p>
+              Пригодится: <code>{task.hint}</code>
+            </p>
+          )}
           {done && !answer ? (
             <p className="match-win">
               <Check /> Точное совпадение!
@@ -139,7 +220,7 @@ export function Match({ id }) {
               }}
             >
               <Eye />
-              Показать ответ
+              {tr("Показать ответ")}
             </button>
           )}
           {done &&
@@ -152,13 +233,14 @@ export function Match({ id }) {
                 <ArrowRight />
               </a>
             ) : (
-              <a className="btn primary" href="#/play">
-                Придумать своё
+              <a className="btn primary" href="#/play?mode=match&make=1">
+                Придумать свой уровень
                 <ArrowRight />
               </a>
             ))}
         </section>
       </div>
+      <OwnLevels now={task.id} best={best} />
     </div>
   );
 }

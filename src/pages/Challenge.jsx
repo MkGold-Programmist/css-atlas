@@ -1,3 +1,4 @@
+import { tr } from "../utils/lang.js";
 import { bonus } from "../hooks/useJourney";
 import { useEffect, useState } from "react";
 import {
@@ -106,10 +107,10 @@ export function Challenge({ task: t, dailyMode }) {
     <div className="page challenge">
       <div className="row">
         <a className="crumb" href={t.lessonLink || "#/practice"}>
-          {t.lessonLink ? "К разбору значения" : "Практика"}
+          {t.lessonLink ? "К разбору значения" : tr("Практика")}
         </a>
         <Badge task level={t.tier} />
-        <span className="points">{finished ? "Решено" : t.xp + " XP"}</span>
+        <span className="points">{finished ? tr("Решено") : t.xp + " XP"}</span>
       </div>
       <h1>{t.title}</h1>
       {isDaily && (
@@ -124,7 +125,7 @@ export function Challenge({ task: t, dailyMode }) {
       <div className="row">
         <button onClick={() => toggle(!hint)} className="btn">
           <Lightbulb />
-          {hint ? "Скрыть подсказку" : "Подсказка"}
+          {hint ? tr("Скрыть подсказку") : tr("Подсказка")}
         </button>
         {articles.map((a) => (
           <a
@@ -187,13 +188,13 @@ export function Challenge({ task: t, dailyMode }) {
               className={!showGoal ? "selected" : ""}
               onClick={() => goal(false)}
             >
-              Мой результат
+              {tr("Мой результат")}
             </button>
             <button
               className={showGoal ? "selected" : ""}
               onClick={() => goal(true)}
             >
-              Образец
+              {tr("Образец")}
             </button>
           </div>
           <Preview
@@ -267,7 +268,7 @@ export function Challenge({ task: t, dailyMode }) {
         )}
       </div>
       <details>
-        <summary>Посмотреть решение</summary>
+        <summary>{tr("Посмотреть решение")}</summary>
         <pre>{t.solution}</pre>
       </details>
     </div>

@@ -1,5 +1,6 @@
 const { spawn } = require("node:child_process");
 const { resolve } = require("node:path");
+const { cpus } = require("node:os");
 (async () => {
   const server = await (
     await import("vite")
@@ -7,25 +8,30 @@ const { resolve } = require("node:path");
   try {
     await server.listen();
     const ATLAS_URL = server.resolvedUrls.local[0];
-    // Наборы не зависят друг от друга, поэтому идут одновременно.
-    const results = await Promise.allSettled(
-      ["html", "quests", "lab", "workshop", "special", "cards", "study", "atlas4"].map(
-        (suite) =>
-          new Promise((done, fail) => {
-            const worker = spawn(
-              process.execPath,
-              [resolve(__dirname, suite + ".cjs"), process.argv[2] || "chrome"],
-              { stdio: "inherit", env: { ...process.env, ATLAS_URL } },
-            );
-            worker.on("error", fail);
-            worker.on("exit", (code) =>
-              code === 0 ? done() : fail(Error(suite + " failed")),
-            );
-          }),
-      ),
-    );
-    const failed = results.filter((r) => r.status === "rejected");
-    if (failed.length) throw Error(failed.map((r) => r.reason.message).join());
+    // Наборы не зависят друг от друга, поэтому идут одновременно: по одному на ядро процессора.
+    const waiting =
+      "html quests lab workshop special cards study atlas4 atlas5 atlas6".split(" ");
+    const failed = [];
+    const run = (suite) =>
+      new Promise((done) => {
+        const worker = spawn(
+          process.execPath,
+          [resolve(__dirname, suite + ".cjs"), process.argv[2] || "chrome"],
+          { stdio: "inherit", env: { ...process.env, ATLAS_URL } },
+        );
+        const end = (bad) => {
+          if (bad) failed.push(suite + " failed");
+          done();
+        };
+        worker.on("error", () => end(true));
+        worker.on("exit", (code) => end(code !== 0));
+      });
+    const lane = async () => {
+      while (waiting.length) await run(waiting.shift());
+    };
+    const lanes = Math.min(5, Math.max(2, cpus().length));
+    await Promise.all(Array.from({ length: lanes }, lane));
+    if (failed.length) throw Error(failed.join());
   } finally {
     await server.close();
   }

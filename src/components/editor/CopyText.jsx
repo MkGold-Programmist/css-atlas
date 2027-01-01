@@ -1,3 +1,4 @@
+import { tr } from "../../utils/lang.js";
 import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
 
@@ -27,9 +28,9 @@ export function CopyText({ text, children, className = "btn" }) {
       {state === "ok" ? <Check /> : <Copy />}
       <span aria-live="polite">
         {state === "ok"
-          ? "Скопировано"
+          ? tr("Скопировано")
           : state
-            ? "Выделите код вручную"
+            ? tr("Выделите код вручную")
             : children}
       </span>
     </button>

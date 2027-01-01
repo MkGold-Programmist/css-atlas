@@ -1,3 +1,4 @@
+import { tagDesc, tr } from "../utils/lang.js";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import {
   Search,
@@ -65,7 +66,7 @@ export function Html({ query }) {
       <div className="html-head">
         <div>
           <h1>
-            Все теги <em>HTML</em>
+            {tr("Все теги")} <em>HTML</em>
           </h1>
           <p className="lead">
             {currentTags.length} современных тегов и{" "}
@@ -75,27 +76,28 @@ export function Html({ query }) {
         </div>
         <div className="html-progress">
           <span>
-            <strong>{known}</strong> из {currentTags.length} выучено
+            <strong>{known}</strong> {tr("из")} {currentTags.length}{" "}
+            {tr("выучено")}
           </span>
           <Progress value={known} max={currentTags.length} />
           <a className="btn primary" href="#/trainer?deck=html">
             <GraduationCap />
-            Учить теги
+            {tr("Учить теги")}
           </a>
         </div>
       </div>
       <section className="first-tags" aria-label="Первые десять тегов">
-        <h2>Начните с этих десяти</h2>
+        <h2>{tr("Начните с этих десяти")}</h2>
         <ol>
           {firstSteps.map((t, i) => (
             <li key={t.n} style={{ "--i": i }} data-group={t.group}>
               <a
                 href={tagURL(t)}
                 className={words.learned(t.id) ? "known" : ""}
-                title={t.desc}
+                title={tagDesc(t)}
               >
                 <code>&lt;{t.n}&gt;</code>
-                <small>{t.desc}</small>
+                <small>{tagDesc(t)}</small>
               </a>
             </li>
           ))}
@@ -118,7 +120,7 @@ export function Html({ query }) {
           {q && (
             <button
               type="button"
-              aria-label="Очистить"
+              aria-label={tr("Очистить")}
               onClick={() => find("")}
             >
               <X />
@@ -136,7 +138,7 @@ export function Html({ query }) {
               onClick={() => choose(group === k ? "" : k)}
             >
               <i />
-              {label}
+              {tr(label)}
             </button>
           ))}
         </div>
@@ -181,9 +183,9 @@ export function Html({ query }) {
           )}
         </div>
         <aside className="cell-info panel" key={tag.n} data-group={tag.group}>
-          <span className="group-name">{tagGroups[tag.group][0]}</span>
+          <span className="group-name">{tr(tagGroups[tag.group][0])}</span>
           <h2>&lt;{tag.n}&gt;</h2>
-          <p>{tag.desc}</p>
+          <p>{tagDesc(tag)}</p>
           {guide && <p className="cell-like">{guide[tag.n].like}</p>}
           <Mini
             key={tag.n}
@@ -197,13 +199,18 @@ export function Html({ query }) {
               : tag.html}
           </pre>
           <a className="btn" href={tagURL(tag)}>
-            Открыть
+            {tr("Открыть")}
             <ArrowRight />
           </a>
         </aside>
       </div>
-      <h2>Подходят любому тегу</h2>
-      <p>Эти атрибуты можно написать где угодно.</p>
+      <h2>{tr("Подходят любому тегу")}</h2>
+      <p>
+        Эти атрибуты можно написать где угодно.{" "}
+        <a className="crumb" href="#/attributes">
+          Все атрибуты с проверкой
+        </a>
+      </p>
       <dl className="attribute-list">
         {globalAttributes.map((raw) => {
           const a = splitAttribute(raw);

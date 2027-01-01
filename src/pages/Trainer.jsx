@@ -1,3 +1,4 @@
+import { tr } from "../utils/lang.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -14,8 +15,8 @@ import { useApp } from "../context/AppContext.js";
 import { useLocal } from "../hooks/useLocal.js";
 import { FlashCard } from "../components/lessons/FlashCard.jsx";
 import { DeckShelf } from "../components/lessons/DeckShelf.jsx";
-import { decks, options, plan, shuffle, visible } from "../data/deck.js";
-import { Mini } from "../components/editor/Mini.jsx";
+import { decks, plan, shuffle, visible } from "../data/deck.js";
+import { Choice } from "../components/lessons/Choice.jsx";
 
 const modes = {
   smart: [
@@ -36,88 +37,6 @@ const modes = {
   type: ["Напечатай сам", "Прочитайте описание и введите имя", Keyboard],
   blitz: ["Блиц", "Сколько верных ответов успеете за 60 секунд", Timer],
 };
-function Result({ card, spot = false }) {
-  const [html, style] = card.view();
-  return (
-    <Mini
-      key={card.id}
-      html={html}
-      style={
-        style +
-        (spot
-          ? "\n" + card.name + "{outline:3px dashed #ff4f87;outline-offset:4px}"
-          : "")
-      }
-      title="Пример"
-    />
-  );
-}
-function Choice({ card, deck, quick, picture, onAnswer }) {
-  const [list] = useState(() => options(card, deck)),
-    [picked, pick] = useState(null);
-  function choose(c) {
-    if (picked) return;
-    pick(c);
-    setTimeout(
-      () => onAnswer(c === card),
-      c === card ? (quick ? 180 : 650) : quick ? 650 : 2100,
-    );
-  }
-  useEffect(() => {
-    const key = (e) => {
-      if (!e.repeat && list[+e.key - 1]) choose(list[+e.key - 1]);
-    };
-    document.addEventListener("keydown", key);
-    return () => document.removeEventListener("keydown", key);
-  });
-  return (
-    <>
-      <div className="flash">
-        {picture ? (
-          <Result card={card} spot />
-        ) : (
-          <strong className="words">{card.desc}</strong>
-        )}
-        <small>
-          {picture
-            ? "Какой тег обведён?"
-            : card.kind === "html"
-              ? "Какой это тег?"
-              : "Какое это свойство?"}
-        </small>
-      </div>
-      <div className="choices">
-        {list.map((c, i) => (
-          <button
-            type="button"
-            key={c.id}
-            disabled={!!picked && c !== picked && c !== card}
-            className={
-              picked ? (c === card ? "right" : c === picked ? "wrong" : "") : ""
-            }
-            onClick={() => choose(c)}
-          >
-            <kbd>{i + 1}</kbd>
-            <code>{c.face}</code>
-          </button>
-        ))}
-      </div>
-      <p className="verdict-text" role="status">
-        {picked &&
-          (picked === card
-            ? "Верно!"
-            : card.face +
-              " — " +
-              card.desc.toLowerCase() +
-              ". А " +
-              picked.face +
-              " — " +
-              picked.desc.toLowerCase() +
-              ".")}
-      </p>
-    </>
-  );
-}
 function Typing({ card, onAnswer }) {
   const [text, write] = useState(""),
     [state, set] = useState("");
@@ -158,7 +77,7 @@ function Typing({ card, onAnswer }) {
         />
         {card.kind === "html" && <span>&gt;</span>}
         <button className="btn primary">
-          {state ? "Дальше" : "Проверить"}
+          {state ? tr("Дальше") : tr("Проверить")}
         </button>
       </div>
       <p className="verdict-text" role="status">
@@ -335,10 +254,10 @@ export function Trainer({ query }) {
             onClick={() => play()}
           >
             <RotateCcw />
-            Ещё раз
+            {tr("Ещё раз")}
           </button>
           <button type="button" className="btn" onClick={leave}>
-            Сменить режим
+            {tr("Сменить режим")}
           </button>
         </div>
       </div>
@@ -353,7 +272,7 @@ export function Trainer({ query }) {
         <div className="row trainer-top">
           <button type="button" className="crumb" onClick={leave}>
             <X />
-            Закончить
+            {tr("Закончить")}
           </button>
           {round !== "blitz" && (
             <>
@@ -479,7 +398,7 @@ export function Trainer({ query }) {
         onClick={() => play()}
       >
         <Icon />
-        Начать
+        {tr("Начать")}
       </button>
       <p className="dim">
         Слово считается выученным после трёх верных ответов в разные дни. За

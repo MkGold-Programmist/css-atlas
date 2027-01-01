@@ -1,3 +1,4 @@
+import { tr } from "../../utils/lang.js";
 import { useState } from "react";
 import { Check, Undo2, Wrench } from "lucide-react";
 import { Mini } from "../editor/Mini.jsx";
@@ -41,14 +42,14 @@ export function Mistake({ bad: [bad, good, why] }) {
   return (
     <section className={"fix-it panel" + (fixed ? " fixed" : "")}>
       <div className="fix-head">
-        <h2>{fixed ? "Так правильно" : "Найдите ошибку"}</h2>
+        <h2>{fixed ? tr("Так правильно") : tr("Найдите ошибку")}</h2>
         <button
           type="button"
           className={"btn" + (fixed ? "" : " primary")}
           onClick={() => fix(!fixed)}
         >
           {fixed ? <Undo2 /> : <Wrench />}
-          {fixed ? "Вернуть ошибку" : "Починить"}
+          {fixed ? tr("Вернуть ошибку") : tr("Починить")}
         </button>
       </div>
       <div className={"fix-body" + (show ? " two" : "")}>
@@ -72,7 +73,7 @@ export function Mistake({ bad: [bad, good, why] }) {
             {why}
           </>
         ) : (
-          "Посмотрите на выделенное место и подумайте, что здесь не так."
+          tr("Посмотрите на выделенное место и подумайте, что здесь не так.")
         )}
       </p>
     </section>

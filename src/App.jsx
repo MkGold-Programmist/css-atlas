@@ -14,6 +14,12 @@ import { Footer } from "./components/layout/Footer.jsx";
 import { db } from "./data/catalog.js";
 import { route } from "./utils/routes.js";
 import { mark, morph } from "./utils/motion.js";
+import { language, setLanguage, tr } from "./utils/lang.js";
+import { useWorks } from "./hooks/useWorks.js";
+import { useSeason } from "./hooks/useSeason.js";
+import { Weather } from "./components/season/Weather.jsx";
+import { workXP } from "./hooks/useWorks.js";
+import { Buddy } from "./components/buddy/Buddy.jsx";
 import { Catalog } from "./pages/Catalog.jsx";
 // Экран грузится отдельно. Уже загруженный открывается сразу, без «Открываем…».
 function screen(load, name) {
@@ -55,6 +61,16 @@ const Combinations = screen(
   "Combinations",
 );
 
+const Goals = screen(() => import("./pages/Goals.jsx"), "Goals");
+const Attributes = screen(() => import("./pages/Attributes.jsx"), "Attributes");
+const Project = screen(
+  () => import("./pages/ProjectRoute.jsx"),
+  "ProjectRoute",
+);
+const Works = screen(() => import("./pages/Works.jsx"), "Works");
+const Games = screen(() => import("./pages/Games.jsx"), "Games");
+const Teacher = screen(() => import("./pages/Teacher.jsx"), "Teacher");
+const TaskSet = screen(() => import("./pages/Teacher.jsx"), "TaskSet");
 const TaskRoute = screen(() => import("./pages/TaskRoute.jsx"), "default");
 
 const screens = {
@@ -70,6 +86,13 @@ const screens = {
   awards: Awards,
   play: Sandbox,
   combinations: Combinations,
+  goals: Goals,
+  attributes: Attributes,
+  project: Project,
+  works: Works,
+  games: Games,
+  teacher: Teacher,
+  set: TaskSet,
 };
 function loadFor(hash) {
   const [page, id = ""] = hash.replace(/^#?\/?/, "").split(/[/?]/);
@@ -87,6 +110,17 @@ const titleOf = (card) =>
     ?.querySelector("h3, b, code");
 const heading = () => document.querySelector(".page h1.mono");
 
+// Здесь снег и листья летят по всему экрану. На остальных страницах они обходят текст стороной.
+const open = new Set([
+  "",
+  "saved",
+  "html",
+  "learn",
+  "goals",
+  "awards",
+  "topics",
+]);
+
 export function App() {
   const pressed = useRef("");
   const [theme, setTheme] = useLocal(
@@ -103,9 +137,24 @@ export function App() {
     [saved, setSaved] = useLocal("atlasSaved", []),
     [done, setDone] = useLocal("atlas-complete", []);
   const [recent, setRecent] = useLocal("atlas-history", []);
+  const calendar = useSeason();
+  const [projector, setProjector] = useLocal("atlas-projector", false);
+  // На проекторе ничего не падает и не отвлекает.
+  const season = projector ? { ...calendar, on: false, holiday: "" } : calendar;
+  const [lang, showLang] = useLocal("atlas-lang", language());
+  const works = useWorks();
+  const setLang = (next) =>
+    setLanguage(next).then(
+      () => showLang(next),
+      () => {},
+    );
+  const [buddy, setBuddy] = useLocal("atlas-buddy", {});
   const words = useWords();
   const base = useJourney(done);
-  const journey = { ...base, xp: base.xp + words.count * wordXP };
+  const journey = {
+    ...base,
+    xp: base.xp + words.count * wordXP + works.made.length * workXP,
+  };
   const [finder, openFinder] = useState(false);
   const [{ page, id, query, version = 0 }, setRoute] = useState(route);
   useEffect(() => {
@@ -154,6 +203,12 @@ export function App() {
     document.querySelector('meta[name="theme-color"]').content =
       getComputedStyle(document.documentElement).getPropertyValue("--bg");
   }, [light, theme]);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.weather = season.on ? "on" : "off";
+  }, [season.on]);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.projector = projector ? "on" : "off";
+  }, [projector]);
   const article = page === "article" && db.find((a) => a.id === id),
     tag = page === "tag" && tagByName(id),
     topic = page === "topic" && topics.find((t) => t.id === id);
@@ -210,6 +265,8 @@ export function App() {
     {
       combinations: "Примеры CSS",
       learn: "Обучение",
+      goals: "Хочу сделать",
+      attributes: "Атрибуты HTML",
       play: "Песочница",
       html: "Все теги HTML",
       trainer: "Тренажёр",
@@ -218,11 +275,16 @@ export function App() {
       practice: "Практика",
       saved: "Избранное",
       awards: "Достижения",
+      project: "Проект",
+      works: "Мои работы",
+      games: "Игры",
+      teacher: "Учителю",
+      set: "Подборка заданий",
     }[page] ||
     "Справочник HTML и CSS";
   useEffect(() => {
-    document.title = title + " · CSS Atlas";
-  }, [title]);
+    document.title = tr(title) + " · CSS Atlas";
+  }, [title, lang]);
   let content;
   if (page === "" || page === "saved")
     content = (
@@ -244,6 +306,14 @@ export function App() {
   else if (page === "learn") content = <Learn />;
   else if (page === "awards") content = <Awards />;
   else if (page === "play") content = <Sandbox key={query} query={query} />;
+  else if (page === "project") content = <Project key={id} id={id} />;
+  else if (page === "works") content = <Works query={query} />;
+  else if (page === "games") content = <Games key={query} query={query} />;
+  else if (page === "teacher") content = <Teacher />;
+  else if (page === "set") content = <TaskSet query={query} />;
+  else if (page === "goals") content = <Goals key={query} query={query} />;
+  else if (page === "attributes")
+    content = <Attributes key={version} query={query} />;
   else if (page === "combinations") content = <Combinations key={id} id={id} />;
   else
     content = (
@@ -268,6 +338,14 @@ export function App() {
         setDone,
         journey,
         words,
+        season,
+        buddy,
+        setBuddy,
+        works,
+        projector,
+        setProjector,
+        lang,
+        setLang,
       }}
     >
       <Header page={page} onSearch={() => openFinder(true)} />
@@ -282,6 +360,10 @@ export function App() {
         </Suspense>
       </main>
       <Footer />
+      {season.on && (
+        <Weather season={season.season} light={light} quiet={!open.has(page)} />
+      )}
+      {!buddy.hidden && !projector && <Buddy page={page} />}
     </AppContext.Provider>
   );
 }

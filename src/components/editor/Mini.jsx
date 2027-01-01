@@ -14,7 +14,7 @@ export function Mini({ html, style = "", title = "Пример" }) {
         '<!doctype html><html lang="ru"><meta http-equiv="Content-Security-Policy" content="default-src \'none\';style-src \'unsafe-inline\';img-src data:;media-src data:"><style>' +
         tagBase +
         "body{min-height:100vh;display:grid;place-content:center}" +
-        style +
+        resolveAssets(style).replace(/<\/style/gi, "") +
         "</style><body><div>" +
         resolveAssets(html) +
         "</div>"

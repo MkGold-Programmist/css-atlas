@@ -1,4 +1,5 @@
 import { Zap, Check, BookOpen, CodeXml } from "lucide-react";
+import { tr } from "../../utils/lang.js";
 import { useApp } from "../../context/AppContext.js";
 import { Badge } from "./Controls.jsx";
 import { taskURL } from "../../utils/routes.js";
@@ -21,7 +22,7 @@ export function TaskLine({ t }) {
       <Badge level={t.tier} task />
       <span className="points">
         {ok ? (
-          "Решено"
+          tr("Решено")
         ) : (
           <>
             <Zap />

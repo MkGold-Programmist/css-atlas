@@ -1,3 +1,4 @@
+import { tr } from "../../utils/lang.js";
 import { useState } from "react";
 import { Check, CircleDashed } from "lucide-react";
 import { htmlProblems } from "../../utils/markup.js";
@@ -34,11 +35,11 @@ export function Recall({ t }) {
   const done = steps.every(([, ok]) => ok);
   return (
     <section className={"recall panel" + (done ? " done" : "")}>
-      <h2>Напишите по памяти</h2>
+      <h2>{tr("Напишите по памяти")}</h2>
       <div className="recall-body">
         <textarea
           aria-label={"Код с тегом " + t.n}
-          placeholder="Пишите здесь, без подсказок"
+          placeholder={tr("Пишите здесь, без подсказок")}
           spellCheck={false}
           autoCapitalize="off"
           rows={5}
@@ -48,7 +49,7 @@ export function Recall({ t }) {
         <ul>
           {steps.map(([text, ok]) => (
             <li key={text} className={ok ? "ok" : ""}>
-              {ok ? <Check aria-label="Готово" /> : <CircleDashed />}
+              {ok ? <Check aria-label={tr("Готово")} /> : <CircleDashed />}
               {text}
             </li>
           ))}
@@ -56,7 +57,7 @@ export function Recall({ t }) {
       </div>
       <p role="status">
         {done
-          ? "Получилось! Теперь это ваш тег."
+          ? tr("Получилось! Теперь это ваш тег.")
           : error && opening
             ? error.message + "."
             : ""}

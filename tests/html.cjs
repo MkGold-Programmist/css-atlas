@@ -216,7 +216,7 @@ const pw = require("playwright-core"),
     await frame.getByText("Переход: https://example.com").waitFor();
 
     // Задание решается само, как только выполнены все пункты.
-    await go("task/html-hello", ".cm-content");
+    await go("task/html-hello", ".challenge .cm-content");
     await p.getByLabel("Код HTML").click();
     await p.keyboard.insertText("<h1>Привет, мир!</h1><p>Я учусь</p>");
     await p.getByText("Всё сошлось!").waitFor();

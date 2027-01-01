@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { tr } from "../utils/lang.js";
 import { CodeXml, Palette, Puzzle } from "lucide-react";
 import { Studio } from "../components/editor/Studio";
 import { Ide } from "../components/editor/Ide.jsx";
@@ -68,7 +69,11 @@ export function Sandbox({ query }) {
           </>
         )}
       </h1>
-      <p className="lead">{leads[kind]}</p>
+      <p className="lead">
+        {params.get("make")
+          ? "Придумайте картинку, а друзья попробуют повторить её по ссылке."
+          : leads[kind]}
+      </p>
       {draft && !own && (
         <p className="notice">
           {draft.startsWith("shared-")
@@ -92,14 +97,19 @@ export function Sandbox({ query }) {
             href={url}
           >
             <Icon />
-            {label}
+            {tr(label)}
           </a>
         ))}
       </div>
       {code ? (
         <Shared code={code} />
       ) : kind === "match" ? (
-        <Match key={params.get("level")} id={params.get("level")} />
+        <Match
+          key={params.get("level") + params.get("own") + params.get("make")}
+          id={params.get("level")}
+          own={params.get("own")}
+          make={params.get("make")}
+        />
       ) : mode ? (
         <Studio focus={mode} />
       ) : (

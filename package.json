@@ -1,14 +1,15 @@
 {
   "name": "css-atlas",
   "private": true,
-  "version": "4.0.0",
+  "version": "6.0.0",
   "type": "module",
   "scripts": {
     "test": "node tests/run.cjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "format": "prettier --write src"
+    "format": "prettier --write src",
+    "tajik": "node scripts/tajik.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

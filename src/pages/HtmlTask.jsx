@@ -1,3 +1,4 @@
+import { tr } from "../utils/lang.js";
 import { useMemo, useState } from "react";
 import confetti from "canvas-confetti";
 import {
@@ -64,14 +65,14 @@ export function HtmlTask({ task: t }) {
           Практика HTML
         </a>
         <Badge task level={t.tier} />
-        <span className="points">{finished ? "Решено" : t.xp + " XP"}</span>
+        <span className="points">{finished ? tr("Решено") : t.xp + " XP"}</span>
       </div>
       <h1>{t.title}</h1>
       <p className="lead">{t.brief}</p>
       <div className="row">
         <button type="button" className="btn" onClick={() => tip(!hint)}>
           <Lightbulb />
-          {hint ? "Скрыть подсказку" : "Подсказка"}
+          {hint ? tr("Скрыть подсказку") : tr("Подсказка")}
         </button>
         {t.topics.map((n) => (
           <a className="chip" key={n} href={tagURL(n)}>
@@ -90,8 +91,8 @@ export function HtmlTask({ task: t }) {
             <button
               type="button"
               className="icon"
-              title="Начать заново"
-              aria-label="Начать заново"
+              title={tr("Начать заново")}
+              aria-label={tr("Начать заново")}
               onClick={() => write(t.starter)}
             >
               <RotateCcw />
@@ -110,7 +111,7 @@ export function HtmlTask({ task: t }) {
                 aria-pressed={sample === !!i}
                 onClick={() => show(!!i)}
               >
-                {x}
+                {tr(x)}
               </button>
             ))}
           </div>
@@ -144,13 +145,13 @@ export function HtmlTask({ task: t }) {
         ))}
         {passed && next && (
           <>
-            <h3>Следующее задание</h3>
+            <h3>{tr("Следующее задание")}</h3>
             <TaskLine t={next} />
           </>
         )}
       </section>
       <details>
-        <summary>Посмотреть решение</summary>
+        <summary>{tr("Посмотреть решение")}</summary>
         <pre>{t.solution}</pre>
       </details>
     </div>

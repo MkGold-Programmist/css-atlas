@@ -12,9 +12,31 @@ import { byName } from "../data/catalog.js";
 import { tasks } from "../data/tasks.js";
 import { courses } from "../data/courses.js";
 import { SkillMap } from "../components/lessons/SkillMap.jsx";
+import { Journey } from "../components/path/Journey.jsx";
+import { useLocal } from "../hooks/useLocal.js";
+import { passed, readSet } from "../utils/taskSet.js";
+import { tr } from "../utils/lang.js";
 import { Today } from "../components/lessons/Today.jsx";
 import { articleURL } from "../utils/routes.js";
 
+// Последняя подборка учителя, которую открывали на этом устройстве.
+function FromTeacher() {
+  const app = useApp();
+  const [link] = useLocal("atlas-set", ""),
+    [match] = useLocal("atlas-match", {});
+  const { title, items } = readSet(link);
+  if (!items.length) return null;
+  const count = items.filter((x) => passed(x, { ...app, match })).length;
+  return (
+    <a className="from-teacher" href={"#/set?" + link}>
+      <strong>{title || "Подборка заданий"}</strong>
+      <span>
+        Задания от учителя · {count} из {items.length}
+      </span>
+      <ArrowRight />
+    </a>
+  );
+}
 export function Learn() {
   const {
     done,
@@ -25,11 +47,14 @@ export function Learn() {
   return (
     <div className="page">
       <h1>
-        Обучение <em>с нуля</em>
+        {tr("Обучение")} <em>{tr("с нуля")}</em>
       </h1>
       <p className="lead">
-        Каждый день три коротких шага: вспомнить, прочитать, сделать.
+        {tr("Три острова, на каждом пять заданий и свой маленький проект.")}
       </p>
+      <FromTeacher />
+      <Journey />
+      <h2>{tr("Сегодня")}</h2>
       <Today />
       <h2>Карта навыков</h2>
       <p>
@@ -59,77 +84,79 @@ export function Learn() {
           <ArrowRight />
         </a>
       </div>
-      <h2>Маршрут по CSS</h2>
-      <section className="panel path-card">
-        <div>
-          <div className="kicker">
-            <Compass /> Мой маршрут · {count} из {route.length}
+      <details className="all-steps">
+        <summary>Все задания CSS списком</summary>
+        <section className="panel path-card">
+          <div>
+            <div className="kicker">
+              <Compass /> Мой маршрут · {count} из {route.length}
+            </div>
+            <h2>{next ? next.title : "Маршрут пройден!"}</h2>
+            <p>
+              {next
+                ? next.brief
+                : "Выберите новую цель или повторите пройденные задачи."}
+            </p>
+            <Progress value={count} max={route.length} />
+            {next && (
+              <a className="btn primary" href={taskURL(next)}>
+                {count ? "Продолжить" : "Начать"}
+                <ArrowRight />
+              </a>
+            )}
           </div>
-          <h2>{next ? next.title : "Маршрут пройден!"}</h2>
-          <p>
-            {next
-              ? next.brief
-              : "Выберите новую цель или повторите пройденные задачи."}
-          </p>
-          <Progress value={count} max={route.length} />
-          {next && (
-            <a className="btn primary" href={taskURL(next)}>
-              {count ? "Продолжить" : "Начать"}
-              <ArrowRight />
-            </a>
-          )}
-        </div>
-        <div className="path-settings">
-          <label>
-            Моя цель
-            <select value={goal} onChange={(e) => setGoal(e.target.value)}>
-              {Object.entries(goals).map(([k, [label]]) => (
-                <option key={k} value={k}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Начать с уровня
-            <select
-              value={start}
-              onChange={(e) => setStart(Number(e.target.value))}
-            >
-              {tiers.map((t, i) => (
-                <option key={t} value={i}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </label>
-          <small>При смене маршрута решения сохраняются.</small>
-        </div>
-      </section>
-      <h2>Этапы маршрута</h2>
-      {tiers.map((tier, i) => {
-        const items = route.filter((t) => t.tier === i);
-        const complete = items.filter((t) => done.includes(t.id)).length;
-        return (
-          items.length > 0 && (
-            <details
-              key={goal + start + tier}
-              open={next?.tier === i}
-              className="panel path-stage"
-            >
-              <summary>
-                {i + 1}. {tier}{" "}
-                <small>
-                  {complete} из {items.length}
-                </small>
-              </summary>
-              {items.map((t) => (
-                <TaskLine key={t.id} t={t} />
-              ))}
-            </details>
-          )
-        );
-      })}
+          <div className="path-settings">
+            <label>
+              Моя цель
+              <select value={goal} onChange={(e) => setGoal(e.target.value)}>
+                {Object.entries(goals).map(([k, [label]]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Начать с уровня
+              <select
+                value={start}
+                onChange={(e) => setStart(Number(e.target.value))}
+              >
+                {tiers.map((t, i) => (
+                  <option key={t} value={i}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <small>При смене маршрута решения сохраняются.</small>
+          </div>
+        </section>
+        <h2>Этапы маршрута</h2>
+        {tiers.map((tier, i) => {
+          const items = route.filter((t) => t.tier === i);
+          const complete = items.filter((t) => done.includes(t.id)).length;
+          return (
+            items.length > 0 && (
+              <details
+                key={goal + start + tier}
+                open={next?.tier === i}
+                className="panel path-stage"
+              >
+                <summary>
+                  {i + 1}. {tier}{" "}
+                  <small>
+                    {complete} из {items.length}
+                  </small>
+                </summary>
+                {items.map((t) => (
+                  <TaskLine key={t.id} t={t} />
+                ))}
+              </details>
+            )
+          );
+        })}
+      </details>
       <h2>Библиотека тем</h2>
       <div className="lessons">
         {courses.map(([title, desc, names, id]) => (

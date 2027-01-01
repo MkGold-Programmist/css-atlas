@@ -1,3 +1,4 @@
+import { tr, trTag } from "../utils/lang.js";
 import { useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -22,6 +23,7 @@ import {
   tagGroups,
   tagURL,
   inputTypes,
+  globalAttributes,
 } from "../data/htmlTags.js";
 import { htmlTasks } from "../data/htmlTasks.js";
 import { byName } from "../data/catalog.js";
@@ -34,6 +36,8 @@ import {
   toggleAttribute,
   written,
 } from "../utils/tagTools.js";
+import { readAttribute, setAttribute } from "../utils/attributes.js";
+import { AttributeField } from "../components/lessons/AttributeField.jsx";
 import { Badge, Save } from "../components/common/Controls.jsx";
 import { Tabs } from "../components/common/Tabs.jsx";
 import { Mistake } from "../components/lessons/Mistake.jsx";
@@ -52,11 +56,11 @@ import { tagBase } from "../components/editor/Mini.jsx";
 function Anatomy({ t, show }) {
   const first = t.attrs[0] && splitAttribute(t.attrs[0]);
   const parts = [
-    ["name", "<" + t.n, "Имя тега"],
-    first && ["attr", " " + written(first), "Атрибут: " + first.help],
+    ["name", "<" + t.n, tr("Имя тега")],
+    first && ["attr", " " + written(first), tr("Атрибут") + ": " + first.help],
     ["name", ">", ""],
-    !t.void && ["text", "содержимое", "То, что внутри"],
-    !t.void && !t.noclose && ["close", "</" + t.n + ">", "Закрывающий тег"],
+    !t.void && ["text", tr("содержимое"), tr("То, что внутри")],
+    !t.void && !t.noclose && ["close", "</" + t.n + ">", tr("Закрывающий тег")],
   ].filter(Boolean);
   const [again, play] = useState(0);
   return (
@@ -78,8 +82,8 @@ function Anatomy({ t, show }) {
       <button
         type="button"
         className="icon"
-        title="Собрать ещё раз"
-        aria-label="Собрать ещё раз"
+        title={tr("Собрать ещё раз")}
+        aria-label={tr("Собрать ещё раз")}
         onClick={() => play(again + 1)}
       >
         <RotateCw />
@@ -87,7 +91,8 @@ function Anatomy({ t, show }) {
     </div>
   );
 }
-export function Tag({ t }) {
+export function Tag({ t: source }) {
+  const [t, guide, own] = trTag(source, tagGuide[source.n]);
   const { words } = useApp();
   const [html, write] = useState(t.html),
     [style, restyle] = useState(t.style || ""),
@@ -96,9 +101,8 @@ export function Tag({ t }) {
     [sample, setSample] = useState(0),
     [part, point] = useState(""),
     [view, open] = useState("try");
-  const guide = tagGuide[t.n];
   // Первый пример — из справочника, дальше дополнительные.
-  const samples = [["Основной", t.html, t.style || ""], ...guide.ex];
+  const samples = [[tr("Основной"), t.html, t.style || ""], ...guide.ex];
   function load(k) {
     setSample(k);
     write(samples[k][1]);
@@ -111,9 +115,9 @@ export function Tag({ t }) {
     } catch {
       return null;
     }
-  }, [t]);
+  }, [source]);
   const learned = words.learned(t.id);
-  const i = tags.indexOf(t),
+  const i = tags.indexOf(source),
     prev = tags[i - 1],
     next = tags[i + 1];
   const tasks = htmlTasks.filter((x) => x.topics.includes(t.n)).slice(0, 3);
@@ -155,11 +159,44 @@ export function Tag({ t }) {
       : "",
     text: "\n" + t.n + "{background:#ffe08a!important;color:#241946!important}",
   };
+  const attribute = (a) => {
+    const on = !t.demo && hasAttribute(html, t.n, a.name);
+    return (
+      <div className={"attribute" + (on ? " on" : "")} key={a.name}>
+        <button
+          type="button"
+          disabled={!!t.demo}
+          aria-pressed={on}
+          onClick={() => {
+            write(toggleAttribute(html, t.n, a));
+            pick(1);
+          }}
+        >
+          {!t.demo && (on ? <Check /> : <Plus />)}
+          <span>
+            <code>{on ? a.name : written(a)}</code>
+            <small>{a.help}</small>
+          </span>
+        </button>
+        {on && (
+          <AttributeField
+            tag={t.n}
+            item={a}
+            value={readAttribute(html, t.n, a.name)}
+            change={(v) => {
+              write(setAttribute(html, t.n, a.name, v));
+              pick(1);
+            }}
+          />
+        )}
+      </div>
+    );
+  };
   const tryIt = (
     <>
-      <h2 className="sr-only">Пример</h2>
+      <h2 className="sr-only">{tr("Пример")}</h2>
       {!t.demo && samples.length > 1 && (
-        <div className="samples" role="group" aria-label="Примеры">
+        <div className="samples" role="group" aria-label={tr("Примеры")}>
           {samples.map(([title], k) => (
             <button
               type="button"
@@ -193,8 +230,8 @@ export function Tag({ t }) {
               <button
                 type="button"
                 className="icon"
-                title="Вернуть пример"
-                aria-label="Вернуть пример"
+                title={tr("Вернуть пример")}
+                aria-label={tr("Вернуть пример")}
                 onClick={() => {
                   write(samples[sample][1]);
                   restyle(samples[sample][2] || "");
@@ -217,7 +254,7 @@ export function Tag({ t }) {
         <section className="panel">
           <div className="paneltop">
             <Eye />
-            {t.demo ? "Схема результата" : "Результат"}
+            {t.demo ? "Схема результата" : tr("Результат")}
             <span className="grow" />
             {!t.demo && (
               <button
@@ -226,7 +263,7 @@ export function Tag({ t }) {
                 onClick={() => setScan(!scan)}
               >
                 <ScanLine />
-                Где здесь {t.n}?
+                {tr("Где здесь")} {t.n}?
               </button>
             )}
           </div>
@@ -256,7 +293,7 @@ export function Tag({ t }) {
               <figcaption>
                 {title}
                 <CopyText className="chip" text={code}>
-                  Копировать
+                  {tr("Копировать")}
                 </CopyText>
               </figcaption>
               <pre>{code}</pre>
@@ -269,11 +306,11 @@ export function Tag({ t }) {
             className="btn primary"
             text={() => fullPage(tagBase + "\n" + style, html)}
           >
-            Скопировать весь код
+            {tr("Скопировать весь код")}
           </CopyText>
           <button type="button" className="btn" onClick={sandbox}>
             <CodeXml />
-            Продолжить в песочнице
+            {tr("Продолжить в песочнице")}
           </button>
         </div>
       )}
@@ -287,8 +324,8 @@ export function Tag({ t }) {
       )}
       {t.types && (
         <>
-          <h2>Один тег, 22 вида</h2>
-          <p>Выберите type, и поле в примере изменится.</p>
+          <h2>{tr("Один тег, 22 вида")}</h2>
+          <p>{tr("Выберите type, и поле в примере изменится.")}</p>
           <div className="type-grid">
             {inputTypes.map(([type, note, rest]) => {
               const code =
@@ -320,37 +357,33 @@ export function Tag({ t }) {
           </div>
         </>
       )}
-      {attrs.length > 0 && (
+      {(attrs.length > 0 || !t.demo) && (
         <>
-          <h2>Атрибуты</h2>
+          <h2>{tr("Атрибуты")}</h2>
           <p>
             {t.demo
               ? "Дополнительные настройки тега."
-              : "Нажмите, чтобы добавить атрибут в пример или убрать его."}
+              : tr(
+                  "Включите атрибут и впишите своё значение: видно, понял ли его браузер.",
+                )}
           </p>
-          <div className="attributes">
-            {attrs.map((a) => {
-              const on = !t.demo && hasAttribute(html, t.n, a.name);
-              return (
-                <button
-                  type="button"
-                  key={a.name}
-                  disabled={!!t.demo}
-                  aria-pressed={on}
-                  onClick={() => {
-                    write(toggleAttribute(html, t.n, a));
-                    pick(1);
-                  }}
-                >
-                  {!t.demo && (on ? <Check /> : <Plus />)}
-                  <span>
-                    <code>{written(a)}</code>
-                    <small>{a.help}</small>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <div className="attributes">{attrs.map(attribute)}</div>
+          {!t.demo && (
+            <details className="attr-common">
+              <summary>{tr("Подходят любому тегу")}</summary>
+              <div className="attributes">
+                {globalAttributes
+                  .map(splitAttribute)
+                  .filter((a) => !attrs.some((x) => x.name === a.name))
+                  .map(attribute)}
+              </div>
+            </details>
+          )}
+          <p>
+            <a className="crumb" href="#/attributes">
+              {tr("Все атрибуты HTML")}
+            </a>
+          </p>
         </>
       )}
     </>
@@ -359,7 +392,7 @@ export function Tag({ t }) {
     <>
       <section className="plain-words">
         <div>
-          <h2>{t.old ? "Когда встретится" : "Когда брать"}</h2>
+          <h2>{t.old ? "Когда встретится" : tr("Когда брать")}</h2>
           <ul>
             {guide.use.map((x) => (
               <li key={x}>
@@ -371,7 +404,7 @@ export function Tag({ t }) {
         </div>
         {guide.not && (
           <div className="not">
-            <h2>На что обратить внимание</h2>
+            <h2>{tr("На что обратить внимание")}</h2>
             <p>
               <Ban />
               {guide.not}
@@ -383,7 +416,7 @@ export function Tag({ t }) {
       <div className="tag-facts">
         {native && !t.old && (
           <section>
-            <h2>Что делает браузер сам</h2>
+            <h2>{tr("Что делает браузер сам")}</h2>
             <p>
               <code>display: {native.display}</code>
               <br />
@@ -399,7 +432,7 @@ export function Tag({ t }) {
           </section>
         )}
         <section>
-          <h2>Связанное</h2>
+          <h2>{tr("Связанное")}</h2>
           <div className="row">
             {t.rel.map((n) => (
               <a
@@ -414,7 +447,7 @@ export function Tag({ t }) {
           </div>
           {props.length > 0 && (
             <>
-              <h3>CSS, который пригодится</h3>
+              <h3>{tr("CSS, который пригодится")}</h3>
               <div className="row">
                 {props.map((a) => (
                   <a
@@ -438,7 +471,7 @@ export function Tag({ t }) {
       {!t.old && <Recall t={t} />}
       {tasks.length > 0 && (
         <>
-          <h2>Задания с этим тегом</h2>
+          <h2>{tr("Задания с этим тегом")}</h2>
           {tasks.map((x) => (
             <TaskLine key={x.id} t={x} />
           ))}
@@ -447,23 +480,27 @@ export function Tag({ t }) {
       <div className="lab-actions">
         <a className="btn" href="#/trainer?deck=html">
           <GraduationCap />
-          Повторить теги в тренажёре
+          {tr("Повторить теги в тренажёре")}
         </a>
       </div>
     </>
   );
   return (
-    <div className="page tag-page" data-group={t.group}>
+    <div
+      className="page tag-page"
+      data-group={t.group}
+      lang={own ? "tg" : undefined}
+    >
       <div className="row">
         <a className="crumb" href="#/html">
           HTML
         </a>
         <span className="dim">/</span>
         <a className="crumb" href={"#/html?group=" + t.group}>
-          {tagGroups[t.group][0]}
+          {tr(tagGroups[t.group][0])}
         </a>
         {t.old ? (
-          <span className="badge l3">Устарел</span>
+          <span className="badge l3">{tr("Устарел")}</span>
         ) : (
           <Badge level={t.level} />
         )}
@@ -478,7 +515,7 @@ export function Tag({ t }) {
           onClick={() => words.toggle(t.id)}
         >
           {learned ? <Check /> : <GraduationCap />}
-          {learned ? "Выучен" : "Я знаю этот тег"}
+          {learned ? tr("Выучен") : tr("Я знаю этот тег")}
         </button>
       </div>
       <div className="tag-stage">
@@ -498,11 +535,11 @@ export function Tag({ t }) {
         tab={view}
         pick={open}
         items={[
-          { id: "try", label: "Попробовать", Icon: Play, body: tryIt },
-          { id: "why", label: "Понять", Icon: Lightbulb, body: understand },
+          { id: "try", label: tr("Попробовать"), Icon: Play, body: tryIt },
+          { id: "why", label: tr("Понять"), Icon: Lightbulb, body: understand },
           {
             id: "keep",
-            label: "Закрепить",
+            label: tr("Закрепить"),
             Icon: Target,
             note: tasks.length || null,
             body: remember,

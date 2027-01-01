@@ -1,3 +1,4 @@
+import { tr } from "../../utils/lang.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Blocks,
@@ -47,6 +48,7 @@ import {
   tagRange,
   withPlaces,
 } from "../../utils/source.js";
+import { say as tell } from "../../utils/buddy.js";
 import { pack } from "../../utils/share.js";
 
 // Порядок в хранилище прежний: CSS, HTML, база. Старые черновики открываются без изменений.
@@ -139,6 +141,21 @@ export function Ide({ storageKey = "sandbox" }) {
     const timer = setTimeout(() => say(""), 6000);
     return () => clearTimeout(timer);
   }, [note]);
+  // Человек остановился, а ошибка осталась: помощник подскажет один раз.
+  const told = useRef("");
+  useEffect(() => {
+    const error = issues.find((x) => x.severity === "error");
+    if (!error || told.current === error.message) return;
+    const timer = setTimeout(() => {
+      told.current = error.message;
+      tell({
+        mood: "think",
+        text: "Кажется, здесь ошибка. " + error.message + ".",
+        actions: [["Показать место", () => go(error)]],
+      });
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [issues]);
   const edit = (i) => (v) => {
     // Номер выбранного тега сдвигается вместе с текстом перед ним.
     if (i === 1 && picked !== null) {
@@ -452,7 +469,7 @@ export function Ide({ storageKey = "sandbox" }) {
             )}
           </aside>
         )}
-        <section className="ide-editor" aria-label="Редактор">
+        <section className="ide-editor" aria-label={tr("Редактор")}>
           <div className="ide-tabs">
             {files.map(([i, name, Icon]) => (
               <button
@@ -473,8 +490,8 @@ export function Ide({ storageKey = "sandbox" }) {
             <button
               type="button"
               className="icon wide-only"
-              title="HTML и CSS рядом"
-              aria-label="HTML и CSS рядом"
+              title={tr("HTML и CSS рядом")}
+              aria-label={tr("HTML и CSS рядом")}
               aria-pressed={split}
               onClick={() => setSplit(!split)}
             >
@@ -484,8 +501,8 @@ export function Ide({ storageKey = "sandbox" }) {
             <button
               type="button"
               className="icon"
-              title="Начать заново"
-              aria-label="Начать заново"
+              title={tr("Начать заново")}
+              aria-label={tr("Начать заново")}
               onClick={() => replace(initial, "Пример восстановлен")}
             >
               <RotateCcw />
@@ -512,7 +529,7 @@ export function Ide({ storageKey = "sandbox" }) {
             if (by) setShare(clamp(share + by));
           }}
         />
-        <section className="ide-view" aria-label="Результат">
+        <section className="ide-view" aria-label={tr("Результат")}>
           <div className="ide-tabs">
             <span className="ide-title">
               <Eye />
@@ -560,8 +577,8 @@ export function Ide({ storageKey = "sandbox" }) {
             <button
               type="button"
               className="icon"
-              title="Показать без CSS"
-              aria-label="Показать без CSS"
+              title={tr("Показать без CSS")}
+              aria-label={tr("Показать без CSS")}
               aria-pressed={plain}
               onClick={() => strip(!plain)}
             >
@@ -570,9 +587,11 @@ export function Ide({ storageKey = "sandbox" }) {
             <button
               type="button"
               className="icon"
-              title={paused ? "Продолжить анимацию" : "Остановить анимацию"}
+              title={
+                paused ? tr("Продолжить анимацию") : tr("Остановить анимацию")
+              }
               aria-label={
-                paused ? "Продолжить анимацию" : "Остановить анимацию"
+                paused ? tr("Продолжить анимацию") : tr("Остановить анимацию")
               }
               onClick={() => {
                 if (paused) replay(restart + 1);
@@ -584,8 +603,8 @@ export function Ide({ storageKey = "sandbox" }) {
             <button
               type="button"
               className="icon"
-              title="Поделиться ссылкой"
-              aria-label="Поделиться ссылкой"
+              title={tr("Поделиться ссылкой")}
+              aria-label={tr("Поделиться ссылкой")}
               onClick={sendLink}
             >
               <Share2 />
@@ -593,8 +612,8 @@ export function Ide({ storageKey = "sandbox" }) {
             <button
               type="button"
               className="icon"
-              title="Скачать страницу"
-              aria-label="Скачать страницу"
+              title={tr("Скачать страницу")}
+              aria-label={tr("Скачать страницу")}
               onClick={() => download(css, text[1])}
             >
               <Download />
@@ -602,8 +621,8 @@ export function Ide({ storageKey = "sandbox" }) {
             <button
               type="button"
               className="icon"
-              title={full ? "Свернуть" : "На весь экран"}
-              aria-label={full ? "Свернуть" : "На весь экран"}
+              title={full ? tr("Свернуть") : tr("На весь экран")}
+              aria-label={full ? tr("Свернуть") : tr("На весь экран")}
               onClick={() => expand(!full)}
             >
               {full ? <Minimize2 /> : <Maximize2 />}
@@ -699,7 +718,7 @@ export function Ide({ storageKey = "sandbox" }) {
           </span>
           <span className="saved-note">Сохраняется в браузере</span>
           <CopyText className="copy-all" text={() => fullPage(css, text[1])}>
-            Скопировать весь код
+            {tr("Скопировать весь код")}
           </CopyText>
         </footer>
       </div>

@@ -1,3 +1,4 @@
+import { tr } from "../utils/lang.js";
 import { Daily } from "../components/common/Daily";
 import { useState } from "react";
 import { Trophy, CodeXml, Target } from "lucide-react";
@@ -48,13 +49,18 @@ export function Practice({ query = "" }) {
         <a href="#/trainer">
           Тренажёр памяти<small>слова и теги</small>
         </a>
+        <a href="#/games">
+          Игры<small>на пару минут</small>
+        </a>
       </nav>
       <div className="banner">
         <div>
           <div className="row kicker">
             <Target /> {count} из {tasks.length} задач
           </div>
-          <h1>Практика {subject === "html" ? "HTML" : "CSS"}</h1>
+          <h1>
+            {tr("Практика")} {subject === "html" ? "HTML" : "CSS"}
+          </h1>
           <p>
             {next
               ? "Дальше — " + next.title
@@ -64,7 +70,7 @@ export function Practice({ query = "" }) {
           <div className="row">
             {next && (
               <a className="btn primary" href={taskURL(next)}>
-                {count ? "Продолжить" : "Начать практику"}
+                {count ? tr("Продолжить") : "Начать практику"}
               </a>
             )}
             <a href="#/awards" className="btn">

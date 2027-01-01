@@ -5,9 +5,11 @@ import { Dices, Sprout, Bookmark, History, Sparkles } from "lucide-react";
 import { CalendarHeart, Palette } from "lucide-react";
 
 import { taskURL } from "../utils/routes";
-import { useEffect, useState, useRef } from "react";
+import { lazy, Suspense, useEffect, useState, useRef } from "react";
 import { popularProperties } from "../data/popular.js";
 import {
+  Check,
+  Eye,
   Flame,
   Layers,
   FolderTree,
@@ -28,6 +30,7 @@ import { Art } from "../components/catalog/Art.jsx";
 import { levels, types, db, byName } from "../data/catalog.js";
 import { optionsFor } from "../utils/lessonOptions.js";
 import { articleURL, lessonLink } from "../utils/routes.js";
+const Peek = lazy(() => import("../components/catalog/Peek.jsx"));
 const icons = {
   all: Layers,
   properties: Braces,
@@ -182,7 +185,14 @@ export function Catalog({ favorites, query }) {
       : null;
   const tabs = { all: "Все", ...types };
   const [open, show] = useState(false),
-    [cursor, highlight] = useState(0);
+    [cursor, highlight] = useState(0),
+    [peek, look] = useState(null),
+    [wanted, want] = useState(null);
+  // Поиск по задачам подгружается, когда человек начал искать по-русски.
+  useEffect(() => {
+    if (wanted || !/[а-яё]/i.test(search)) return;
+    import("../utils/find.js").then((m) => want(() => m.goalsFor));
+  }, [search]);
   // Не знаете, с чего начать: откроется одно из нужных свойств или тегов.
   function surprise() {
     const pool = [
@@ -240,6 +250,16 @@ export function Catalog({ favorites, query }) {
       tag: "Пример",
       url: "#/combinations/lines",
     });
+  if (wanted && !favorites)
+    suggestions.unshift(
+      ...wanted(search)
+        .slice(0, 2)
+        .map((g) => ({
+          label: g.title,
+          tag: "Готовый код",
+          url: "#/goals?id=" + g.id,
+        })),
+    );
   const popup = open && search && suggestions.length > 0;
   const current = Math.min(cursor, suggestions.length - 1);
   return (
@@ -361,6 +381,10 @@ export function Catalog({ favorites, query }) {
       )}
       {!favorites && (
         <div className="doors">
+          <a href="#/goals" className="door-goal">
+            <strong>Хочу сделать…</strong>
+            <span>Кнопку, сетку, круглое фото</span>
+          </a>
           <a href="#/html">
             <strong>HTML</strong>
             <span>
@@ -567,9 +591,41 @@ export function Catalog({ favorites, query }) {
                 </div>
               </a>
               <Save a={a} />
+              {words.learned(a.id) && (
+                <span className="card-known" title="Выучено">
+                  <Check aria-label="Выучено" />
+                </span>
+              )}
+              {a.type === "properties" && (
+                <button
+                  type="button"
+                  className="icon peek-open"
+                  title="Быстрый просмотр"
+                  aria-label={"Быстрый просмотр: " + a.n}
+                  onPointerEnter={() =>
+                    import("../components/catalog/Peek.jsx")
+                  }
+                  onClick={() => look(a)}
+                >
+                  <Eye />
+                </button>
+              )}
             </article>
           ))}
         </div>
+      )}
+      {peek && (
+        <Suspense fallback={null}>
+          <Peek
+            key={peek.id}
+            a={peek}
+            rows={rows
+              .slice(0, +limit || 24)
+              .filter((a) => a.type === "properties")}
+            show={look}
+            close={() => look(null)}
+          />
+        </Suspense>
       )}
       <div className="more">
         {!rows.length ? (
