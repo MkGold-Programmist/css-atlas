@@ -1,20 +1,37 @@
 import { useJourney } from "./hooks/useJourney";
-import { useEffect, useLayoutEffect, useState, lazy, Suspense } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  lazy,
+  Suspense,
+} from "react";
 import { AppContext } from "./context/AppContext.js";
 import { useLocal } from "./hooks/useLocal.js";
 import { Header } from "./components/layout/Header.jsx";
 import { Footer } from "./components/layout/Footer.jsx";
 import { db } from "./data/catalog.js";
 import { route } from "./utils/routes.js";
+import { mark, morph } from "./utils/motion.js";
 import { Catalog } from "./pages/Catalog.jsx";
-const Property = lazy(() =>
-  import("./pages/Property.jsx").then(({ Property }) => ({
-    default: Property,
-  })),
-);
-const Article = lazy(() =>
-  import("./pages/Article.jsx").then(({ Article }) => ({ default: Article })),
-);
+// Экран грузится отдельно. Уже загруженный открывается сразу, без «Открываем…».
+function screen(load, name) {
+  let ready;
+  const get = () =>
+    load().then((m) => {
+      ready = m[name];
+    });
+  const Later = lazy(() => get().then(() => ({ default: ready })));
+  function Screen(props) {
+    const [Now] = useState(() => ready || Later);
+    return <Now {...props} />;
+  }
+  Screen.load = get;
+  return Screen;
+}
+const Property = screen(() => import("./pages/Property.jsx"), "Property");
+const Article = screen(() => import("./pages/Article.jsx"), "Article");
 import { tagByName } from "./data/htmlTags.js";
 import { topics } from "./data/topics.js";
 import { useWords, wordXP } from "./hooks/useWords.js";
@@ -23,47 +40,55 @@ const Palette = lazy(() =>
     default: Palette,
   })),
 );
-const Html = lazy(() =>
-  import("./pages/Html.jsx").then(({ Html }) => ({ default: Html })),
-);
-const Tag = lazy(() =>
-  import("./pages/Tag.jsx").then(({ Tag }) => ({ default: Tag })),
-);
-const Trainer = lazy(() =>
-  import("./pages/Trainer.jsx").then(({ Trainer }) => ({ default: Trainer })),
-);
-const Birth = lazy(() =>
-  import("./pages/Birth.jsx").then(({ Birth }) => ({ default: Birth })),
-);
-const Topics = lazy(() =>
-  import("./pages/Topics.jsx").then(({ Topics }) => ({ default: Topics })),
-);
-const Topic = lazy(() =>
-  import("./pages/Topics.jsx").then(({ Topic }) => ({ default: Topic })),
-);
-const Learn = lazy(() =>
-  import("./pages/Learn.jsx").then(({ Learn }) => ({ default: Learn })),
-);
-const Practice = lazy(() =>
-  import("./pages/Practice.jsx").then(({ Practice }) => ({
-    default: Practice,
-  })),
-);
-const Awards = lazy(() =>
-  import("./pages/Awards.jsx").then(({ Awards }) => ({ default: Awards })),
-);
-const Sandbox = lazy(() =>
-  import("./pages/Sandbox.jsx").then(({ Sandbox }) => ({ default: Sandbox })),
-);
-const Combinations = lazy(() =>
-  import("./pages/Combinations.jsx").then(({ Combinations }) => ({
-    default: Combinations,
-  })),
+const Html = screen(() => import("./pages/Html.jsx"), "Html");
+const Tag = screen(() => import("./pages/Tag.jsx"), "Tag");
+const Trainer = screen(() => import("./pages/Trainer.jsx"), "Trainer");
+const Birth = screen(() => import("./pages/Birth.jsx"), "Birth");
+const Topics = screen(() => import("./pages/Topics.jsx"), "Topics");
+const Topic = screen(() => import("./pages/Topics.jsx"), "Topic");
+const Learn = screen(() => import("./pages/Learn.jsx"), "Learn");
+const Practice = screen(() => import("./pages/Practice.jsx"), "Practice");
+const Awards = screen(() => import("./pages/Awards.jsx"), "Awards");
+const Sandbox = screen(() => import("./pages/Sandbox.jsx"), "Sandbox");
+const Combinations = screen(
+  () => import("./pages/Combinations.jsx"),
+  "Combinations",
 );
 
-const TaskRoute = lazy(() => import("./pages/TaskRoute.jsx"));
+const TaskRoute = screen(() => import("./pages/TaskRoute.jsx"), "default");
+
+const screens = {
+  html: Html,
+  tag: Tag,
+  trainer: Trainer,
+  birth: Birth,
+  topics: Topics,
+  topic: Topic,
+  learn: Learn,
+  practice: Practice,
+  task: TaskRoute,
+  awards: Awards,
+  play: Sandbox,
+  combinations: Combinations,
+};
+function loadFor(hash) {
+  const [page, id = ""] = hash.replace(/^#?\/?/, "").split(/[/?]/);
+  const target =
+    page === "article"
+      ? /^properties(~|%7E)/i.test(id)
+        ? Property
+        : Article
+      : screens[page];
+  return target ? target.load().catch(() => {}) : null;
+}
+const titleOf = (card) =>
+  document
+    .querySelector('[data-card="' + CSS.escape(card || "") + '"]')
+    ?.querySelector("h3, b, code");
+const heading = () => document.querySelector(".page h1.mono");
 
 export function App() {
+  const pressed = useRef("");
   const [theme, setTheme] = useLocal(
       "atlas-theme",
       (() => {
@@ -84,16 +109,50 @@ export function App() {
   const [finder, openFinder] = useState(false);
   const [{ page, id, query, version = 0 }, setRoute] = useState(route);
   useEffect(() => {
-    function navigate() {
-      const nextRoute = route();
-      setRoute((prev) => ({ ...nextRoute, version: (prev.version || 0) + 1 }));
+    let turn = 0;
+    async function navigate() {
+      const mine = ++turn,
+        from = pressed.current;
+      pressed.current = "";
+      // Ждём код экрана, но не дольше полсекунды: медленная сеть не должна держать старую страницу.
+      const code = loadFor(location.hash);
+      if (code)
+        await Promise.race([code, new Promise((r) => setTimeout(r, 500))]);
+      if (mine !== turn) return;
+      const old = titleOf(from) || heading();
+      mark(old);
+      morph(
+        "page",
+        () =>
+          setRoute((prev) => ({
+            ...route(),
+            version: (prev.version || 0) + 1,
+          })),
+        () => {
+          mark(old, false);
+          mark(heading() || titleOf(history.state?.focus));
+        },
+      );
     }
+    // Код следующего экрана начинает грузиться, как только палец или мышь коснулись ссылки.
+    const warm = (e) => {
+      const link = e.target.closest?.('a[href^="#/"]');
+      if (link) loadFor(link.getAttribute("href"));
+    };
+    document.addEventListener("pointerover", warm, { passive: true });
+    document.addEventListener("pointerdown", warm, { passive: true });
     window.addEventListener("hashchange", navigate);
-    return () => window.removeEventListener("hashchange", navigate);
+    return () => {
+      window.removeEventListener("hashchange", navigate);
+      document.removeEventListener("pointerover", warm);
+      document.removeEventListener("pointerdown", warm);
+    };
   }, []);
   useLayoutEffect(() => {
     document.documentElement.classList.toggle("light", light);
     document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(document.documentElement).getPropertyValue("--bg");
   }, [light, theme]);
   const article = page === "article" && db.find((a) => a.id === id),
     tag = page === "tag" && tagByName(id),
@@ -109,6 +168,7 @@ export function App() {
     function save(e) {
       const focus = e.target.closest?.("[data-card]")?.dataset.card;
       if (!e.target.closest?.("a[href]")) return;
+      pressed.current = focus || "";
       const rails = Object.fromEntries(
         [...document.querySelectorAll(".rail")].map((el) => [
           el.getAttribute("aria-label"),
@@ -178,8 +238,7 @@ export function App() {
   else if (page === "birth") content = <Birth />;
   else if (page === "trainer")
     content = <Trainer key={version} query={query} />;
-  else if (page === "task")
-    content = <TaskRoute id={id} query={query} />;
+  else if (page === "task") content = <TaskRoute id={id} query={query} />;
   else if (page === "practice")
     content = <Practice key={query} query={query} />;
   else if (page === "learn") content = <Learn />;

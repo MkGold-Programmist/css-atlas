@@ -9,6 +9,31 @@
       content="Справочник HTML и CSS на русском: все теги и свойства с живыми примерами, песочница с подсказками, тренажёр и задания."
     />
     <meta name="theme-color" content="#0d0d19" />
+    <script>
+      // Тема ставится до первой отрисовки, поэтому экран не мигает чужим цветом.
+      try {
+        var theme = JSON.parse(localStorage.getItem("atlas-theme"));
+        if (!["dusk", "dawn", "aqua", "strict"].includes(theme))
+          theme = Number(localStorage.getItem("atlasLight")) ? "dawn" : "dusk";
+        document.documentElement.dataset.theme = theme;
+        if (theme === "dawn" || theme === "strict")
+          document.documentElement.classList.add("light");
+      } catch (e) {}
+    </script>
+    <style>
+      html {
+        background: #0d0d19;
+      }
+      html[data-theme="dawn"] {
+        background: #faf8fc;
+      }
+      html[data-theme="aqua"] {
+        background: #051e29;
+      }
+      html[data-theme="strict"] {
+        background: #f4f6f8;
+      }
+    </style>
     <link rel="icon" href="./logo.svg" />
     <link rel="manifest" href="./manifest.webmanifest" />
   </head>

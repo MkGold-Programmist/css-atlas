@@ -4,6 +4,10 @@ import {
   Download,
   Eye,
   Files,
+  FolderOpen,
+  History,
+  MousePointerClick,
+  Share2,
   FileCode,
   Hash,
   ListTree,
@@ -34,6 +38,16 @@ import { problems, lineAt } from "../../utils/diagnose.js";
 import { fullPage, download } from "../../utils/page.js";
 import { CopyText } from "./CopyText.jsx";
 import { AllCode } from "./AllCode.jsx";
+import { Projects } from "./Projects.jsx";
+import { Tune } from "./Tune.jsx";
+import { Past, usePast } from "./Past.jsx";
+import {
+  elementAt,
+  rulesFor,
+  tagRange,
+  withPlaces,
+} from "../../utils/source.js";
+import { pack } from "../../utils/share.js";
 
 // Порядок в хранилище прежний: CSS, HTML, база. Старые черновики открываются без изменений.
 const files = [
@@ -42,10 +56,13 @@ const files = [
   [2, "base.css", Settings2, "Начальные настройки, их можно не трогать"],
 ];
 const panels = [
+  ["projects", "Мои проекты", FolderOpen, "Проекты"],
   ["files", "Файлы", Files, "Файлы"],
   ["blocks", "Готовые блоки", Blocks, "Блоки"],
+  ["tune", "Элемент", MousePointerClick, "Элемент"],
   ["tree", "Дерево страницы", ListTree, "Дерево"],
   ["issues", "Проблемы", TriangleAlert, "Ошибки"],
+  ["past", "История", History, "История"],
   ["keys", "Подсказки", CircleHelp, "Помощь"],
 ];
 const devices = [
@@ -69,7 +86,14 @@ export function Ide({ storageKey = "sandbox" }) {
     [fit, setFit] = useState(null),
     [spot, show] = useState(""),
     [cursor, setCursor] = useState({ line: 1, col: 1 }),
-    [undo, remember] = useState(null);
+    [undo, remember] = useState(null),
+    [picking, setPicking] = useState(false),
+    [picked, setPicked] = useState(null),
+    [back, rewind] = useState(null),
+    [note, say] = useState("");
+  const steps = usePast(text);
+  // Пока листаем историю, редактор хранит настоящую страницу, а результат показывает прошлую.
+  const shownText = back === null ? text : (steps[back]?.text ?? text);
   const views = useRef({}),
     frame = useRef();
   const clamp = (v) => Math.round(Math.min(75, Math.max(25, v)));
@@ -110,7 +134,19 @@ export function Ide({ storageKey = "sandbox" }) {
   useEffect(() => {
     if (panel !== "tree") show("");
   }, [panel]);
+  useEffect(() => {
+    if (!note) return;
+    const timer = setTimeout(() => say(""), 6000);
+    return () => clearTimeout(timer);
+  }, [note]);
   const edit = (i) => (v) => {
+    // Номер выбранного тега сдвигается вместе с текстом перед ним.
+    if (i === 1 && picked !== null) {
+      const old = text[1];
+      let same = 0;
+      while (same < old.length && old[same] === v[same]) same++;
+      if (same <= picked) setPicked(picked + v.length - old.length);
+    }
     set((old) => old.map((x, j) => (j === i ? v : x)));
     if (undo) remember(null);
   };
@@ -137,6 +173,43 @@ export function Ide({ storageKey = "sandbox" }) {
       ],
       "Добавлено: " + name,
     );
+  }
+  function select(file, from, to) {
+    pick(file === 0 && split ? 1 : file);
+    setTimeout(() => {
+      const view = views.current[file];
+      if (!view?.dom.isConnected) return;
+      const max = view.state.doc.length;
+      view.dispatch({
+        selection: { anchor: Math.min(from, max), head: Math.min(to, max) },
+        scrollIntoView: true,
+      });
+    }, 60);
+  }
+  // Нажали на элемент в результате: выделяем его тег и главное правило.
+  function found(at) {
+    const el = elementAt(text[1], at);
+    if (!el) return;
+    setPicking(false);
+    setPicked(at);
+    open("tune");
+    const rule = rulesFor(el, text[0]).at(-1);
+    if (rule && split) select(0, rule.from, rule.to + 1);
+    select(1, ...tagRange(text[1], at));
+  }
+  async function sendLink() {
+    try {
+      const url =
+        location.href.split("#")[0] + "#/play?code=" + (await pack(text));
+      await navigator.clipboard.writeText(url);
+      say(
+        url.length > 8000
+          ? "Ссылка скопирована. Она длинная: некоторые чаты её обрежут, тогда отправьте файл"
+          : "Ссылка скопирована. По ней откроется копия страницы",
+      );
+    } catch {
+      say("Не удалось скопировать ссылку. Скачайте страницу файлом");
+    }
   }
   function go(issue) {
     // Рядом видны HTML и CSS, поэтому для CSS достаточно вкладки HTML.
@@ -287,6 +360,31 @@ export function Ide({ storageKey = "sandbox" }) {
                   </span>
                 </button>
               ))}
+            {panel === "projects" && (
+              <Projects current={storageKey} text={text} />
+            )}
+            {panel === "tune" && (
+              <Tune
+                html={text[1]}
+                css={text[0]}
+                at={picked}
+                picking={picking}
+                pick={setPicking}
+                change={edit(0)}
+                go={select}
+              />
+            )}
+            {panel === "past" && (
+              <Past
+                steps={steps}
+                at={back}
+                show={rewind}
+                restore={(old) => {
+                  rewind(null);
+                  replace(old, "Страница из истории");
+                }}
+              />
+            )}
             {panel === "tree" && <DomTree html={text[1]} onShow={show} />}
             {panel === "issues" &&
               (issues.length ? (
@@ -425,11 +523,25 @@ export function Ide({ storageKey = "sandbox" }) {
                     {fit.property}: {fit.value}
                   </code>
                 </>
+              ) : picking ? (
+                "Нажмите на элемент"
+              ) : back !== null ? (
+                "Из истории"
               ) : (
                 "Результат"
               )}
             </span>
             <span className="grow" />
+            <button
+              type="button"
+              className="icon"
+              title="Найти код: нажмите на элемент"
+              aria-label="Найти код элемента"
+              aria-pressed={picking}
+              onClick={() => setPicking(!picking)}
+            >
+              <MousePointerClick />
+            </button>
             <span className="device-keys" role="group" aria-label="Ширина окна">
               {devices.map(([size, label, Icon], i) => (
                 <button
@@ -472,6 +584,15 @@ export function Ide({ storageKey = "sandbox" }) {
             <button
               type="button"
               className="icon"
+              title="Поделиться ссылкой"
+              aria-label="Поделиться ссылкой"
+              onClick={sendLink}
+            >
+              <Share2 />
+            </button>
+            <button
+              type="button"
+              className="icon"
               title="Скачать страницу"
               aria-label="Скачать страницу"
               onClick={() => download(css, text[1])}
@@ -493,9 +614,17 @@ export function Ide({ storageKey = "sandbox" }) {
               <Preview
                 paused={paused}
                 restart={restart}
-                html={text[1]}
-                baseStyle={plain ? "" : text[2]}
-                style={(plain ? "" : (fit?.text ?? text[0])) + outline(spot)}
+                picking={picking}
+                onPick={found}
+                html={picking ? withPlaces(text[1]) : shownText[1]}
+                baseStyle={plain ? "" : shownText[2]}
+                style={
+                  (plain
+                    ? ""
+                    : back === null
+                      ? (fit?.text ?? text[0])
+                      : shownText[0]) + outline(spot)
+                }
               />
             </div>
           </div>
@@ -527,6 +656,11 @@ export function Ide({ storageKey = "sandbox" }) {
             </label>
           )}
           <span className="grow" />
+          {note && (
+            <span className="ide-note" role="status">
+              {note}
+            </span>
+          )}
           {undo && (
             <button
               type="button"

@@ -1,4 +1,6 @@
 export const articleURL = (a) => "#/article/" + encodeURIComponent(a.id);
+export const lessonLink = (a, v) =>
+  articleURL(a) + "?value=" + encodeURIComponent(v);
 export const taskURL = (t) => {
   const { query } = route();
   const raw = new URLSearchParams(query).get("lab");

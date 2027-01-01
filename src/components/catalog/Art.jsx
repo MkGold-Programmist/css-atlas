@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { motionOf } from "../../data/cardMotion.js";
 
-const css = (text = "") =>
+export const css = (text = "") =>
   Object.fromEntries(
     text
       .split(";")
@@ -26,7 +26,7 @@ const picture =
   );
 const phrase = "Кот спит на тёплом подоконнике, а за окном идёт дождь";
 const letters = [..."ABCDEF"];
-function Scene({ name, a, child }) {
+export function Scene({ name, a, child }) {
   const tiles = (n) =>
     letters.slice(0, n).map((x) => (
       <b key={x} style={child}>
@@ -61,7 +61,8 @@ function Scene({ name, a, child }) {
     );
   return name === "symbol" ? a.n : null;
 }
-export function Art({ a }) {
+// auto: фигура движется сама, пока её видно. Так она показывает свойство в шапке страницы.
+export function Art({ a, auto = false }) {
   const root = useRef();
   const spec = motionOf(a);
   useEffect(() => {
@@ -82,10 +83,10 @@ export function Art({ a }) {
       stop = null;
     }
     // На телефоне наведения нет: оживает карточка в середине экрана.
-    if (matchMedia("(hover: none)").matches) {
+    if (auto || matchMedia("(hover: none)").matches) {
       const watch = new IntersectionObserver(
         ([e]) => (e.isIntersecting ? start() : end()),
-        { rootMargin: "-38% 0px -38% 0px" },
+        { rootMargin: auto ? "0px" : "-38% 0px -38% 0px" },
       );
       watch.observe(art);
       return () => {
@@ -104,7 +105,7 @@ export function Art({ a }) {
       events.forEach(([name, f]) => card.removeEventListener(name, f));
       end();
     };
-  }, [a]);
+  }, [a, auto]);
   return (
     <div ref={root} className={"art s-" + spec.scene} aria-hidden="true">
       <i style={css(spec.base)}>

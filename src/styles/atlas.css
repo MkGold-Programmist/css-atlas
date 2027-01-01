@@ -36,8 +36,6 @@ body {
 }
 .light .hero.dusk {
   background:
-    linear-gradient(95deg, #f0ebff 15%, #f0ebfff5 36%, transparent 70%),
-    url(/dawn.svg) right center/auto 100% no-repeat,
     #f0ebff;
   color: var(--fg);
   box-shadow: inset 0 0 0 1px #7654aa19;
@@ -256,15 +254,13 @@ body:has(.expanded) {
     margin: 14px 0;
     background:
       linear-gradient(90deg, #10102bea, #10102b68),
-      url(/dusk.webp) 76% center/cover;
+      url(../assets/themes/dusk.webp) 76% center/cover;
   }
   .hero.dusk > div {
     width: 100%;
   }
   .light .hero.dusk {
-    background:
-      linear-gradient(95deg, #f0ebffed 5%, #f0ebff95),
-      url(/dawn.svg) 72% center/cover;
+    background: #f0ebff;
   }
   .hero.dusk h1 {
     font-size: clamp(1.6rem, 7vw, 2.5rem);

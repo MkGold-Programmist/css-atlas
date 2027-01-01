@@ -11,8 +11,9 @@ import {
   Plus,
   RotateCcw,
   ScanLine,
-  ThumbsDown,
-  ThumbsUp,
+  Play,
+  RotateCw,
+  Target,
 } from "lucide-react";
 import { useApp } from "../context/AppContext.js";
 import {
@@ -34,6 +35,9 @@ import {
   written,
 } from "../utils/tagTools.js";
 import { Badge, Save } from "../components/common/Controls.jsx";
+import { Tabs } from "../components/common/Tabs.jsx";
+import { Mistake } from "../components/lessons/Mistake.jsx";
+import { Recall } from "../components/lessons/Recall.jsx";
 import { TaskLine } from "../components/common/TaskLine.jsx";
 import { Code } from "../components/editor/Editor.jsx";
 import { Copy } from "../components/editor/Copy.jsx";
@@ -44,7 +48,8 @@ import { fullPage } from "../utils/page.js";
 import { Preview } from "../components/editor/Preview.jsx";
 import { tagBase } from "../components/editor/Mini.jsx";
 
-function Anatomy({ t }) {
+// Тег собирается из частей. Наведение на часть показывает её место в результате.
+function Anatomy({ t, show }) {
   const first = t.attrs[0] && splitAttribute(t.attrs[0]);
   const parts = [
     ["name", "<" + t.n, "Имя тега"],
@@ -53,14 +58,32 @@ function Anatomy({ t }) {
     !t.void && ["text", "содержимое", "То, что внутри"],
     !t.void && !t.noclose && ["close", "</" + t.n + ">", "Закрывающий тег"],
   ].filter(Boolean);
+  const [again, play] = useState(0);
   return (
-    <div className="anatomy">
-      {parts.map(([kind, code, label], i) => (
-        <span className={"part-" + kind} key={i} style={{ "--i": i }}>
-          <code>{code}</code>
-          {label && <small>{label}</small>}
-        </span>
-      ))}
+    <div className="anatomy-box">
+      <div className="anatomy" key={again}>
+        {parts.map(([kind, code, label], i) => (
+          <span
+            className={"part-" + kind}
+            key={i}
+            style={{ "--i": i }}
+            onPointerEnter={() => show(kind)}
+            onPointerLeave={() => show("")}
+          >
+            <code>{code}</code>
+            {label && <small>{label}</small>}
+          </span>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="icon"
+        title="Собрать ещё раз"
+        aria-label="Собрать ещё раз"
+        onClick={() => play(again + 1)}
+      >
+        <RotateCw />
+      </button>
     </div>
   );
 }
@@ -70,7 +93,9 @@ export function Tag({ t }) {
     [style, restyle] = useState(t.style || ""),
     [tab, pick] = useState(1),
     [scan, setScan] = useState(false),
-    [sample, setSample] = useState(0);
+    [sample, setSample] = useState(0),
+    [part, point] = useState(""),
+    [view, open] = useState("try");
   const guide = tagGuide[t.n];
   // Первый пример — из справочника, дальше дополнительные.
   const samples = [["Основной", t.html, t.style || ""], ...guide.ex];
@@ -111,67 +136,28 @@ export function Tag({ t }) {
     } catch {}
     location.hash = "#/play?draft=" + id;
   }
-  return (
-    <div className="page tag-page" data-group={t.group}>
-      <div className="row">
-        <a className="crumb" href="#/html">
-          HTML
-        </a>
-        <span className="dim">/</span>
-        <a className="crumb" href={"#/html?group=" + t.group}>
-          {tagGroups[t.group][0]}
-        </a>
-        {t.old ? (
-          <span className="badge l3">Устарел</span>
-        ) : (
-          <Badge level={t.level} />
-        )}
-        <Save a={t} />
-      </div>
-      <div className="tag-title">
-        <h1 className="mono">&lt;{t.n}&gt;</h1>
-        <button
-          type="button"
-          className={"btn" + (learned ? " is-known" : "")}
-          aria-pressed={learned}
-          onClick={() => words.toggle(t.id)}
-        >
-          {learned ? <Check /> : <GraduationCap />}
-          {learned ? "Выучен" : "Я знаю этот тег"}
-        </button>
-      </div>
-      <p className="lead">
-        <strong>{t.desc}.</strong> {t.text}
-      </p>
-      <section className="plain-words">
-        <p className="like">
-          <Lightbulb />
-          <span>{guide.like}</span>
-        </p>
-        <div>
-          <h2>{t.old ? "Когда встретится" : "Когда брать"}</h2>
-          <ul>
-            {guide.use.map((x) => (
-              <li key={x}>
-                <Check />
-                {x}
-              </li>
-            ))}
-          </ul>
-        </div>
-        {guide.not && (
-          <div className="not">
-            <h2>На что обратить внимание</h2>
-            <p>
-              <Ban />
-              {guide.not}
-            </p>
-          </div>
-        )}
-      </section>
-      <h2>Как он записан</h2>
-      <Anatomy t={t} />
-      <h2>{t.demo ? "Пример" : "Пример, который можно менять"}</h2>
+  // Куда указывает часть записи в готовом результате.
+  const spots = {
+    name:
+      "\n" +
+      t.n +
+      "{outline:3px solid #ff4f87!important;outline-offset:3px!important}",
+    close:
+      "\n" +
+      t.n +
+      "{outline:3px solid #ff4f87!important;outline-offset:3px!important}",
+    attr: attrs[0]
+      ? "\n" +
+        t.n +
+        "[" +
+        attrs[0].name +
+        "]{outline:3px dashed #2aa884!important;outline-offset:3px!important}"
+      : "",
+    text: "\n" + t.n + "{background:#ffe08a!important;color:#241946!important}",
+  };
+  const tryIt = (
+    <>
+      <h2 className="sr-only">Пример</h2>
       {!t.demo && samples.length > 1 && (
         <div className="samples" role="group" aria-label="Примеры">
           {samples.map(([title], k) => (
@@ -249,6 +235,7 @@ export function Tag({ t }) {
             baseStyle={tagBase}
             style={
               style +
+              (spots[part] || "") +
               (scan
                 ? "\n" +
                   t.n +
@@ -366,22 +353,33 @@ export function Tag({ t }) {
           </div>
         </>
       )}
-      {t.bad && (
-        <>
-          <h2>Частая ошибка</h2>
-          <div className="mistake">
-            <div className="wrong-way">
-              <ThumbsDown />
-              <code>{t.bad[0]}</code>
-            </div>
-            <div className="right-way">
-              <ThumbsUp />
-              <code>{t.bad[1]}</code>
-            </div>
-            <p>{t.bad[2]}</p>
+    </>
+  );
+  const understand = (
+    <>
+      <section className="plain-words">
+        <div>
+          <h2>{t.old ? "Когда встретится" : "Когда брать"}</h2>
+          <ul>
+            {guide.use.map((x) => (
+              <li key={x}>
+                <Check />
+                {x}
+              </li>
+            ))}
+          </ul>
+        </div>
+        {guide.not && (
+          <div className="not">
+            <h2>На что обратить внимание</h2>
+            <p>
+              <Ban />
+              {guide.not}
+            </p>
           </div>
-        </>
-      )}
+        )}
+      </section>
+      {t.bad && <Mistake bad={t.bad} />}
       <div className="tag-facts">
         {native && !t.old && (
           <section>
@@ -433,14 +431,84 @@ export function Tag({ t }) {
           )}
         </section>
       </div>
+    </>
+  );
+  const remember = (
+    <>
+      {!t.old && <Recall t={t} />}
       {tasks.length > 0 && (
         <>
-          <h2>Закрепить</h2>
+          <h2>Задания с этим тегом</h2>
           {tasks.map((x) => (
             <TaskLine key={x.id} t={x} />
           ))}
         </>
       )}
+      <div className="lab-actions">
+        <a className="btn" href="#/trainer?deck=html">
+          <GraduationCap />
+          Повторить теги в тренажёре
+        </a>
+      </div>
+    </>
+  );
+  return (
+    <div className="page tag-page" data-group={t.group}>
+      <div className="row">
+        <a className="crumb" href="#/html">
+          HTML
+        </a>
+        <span className="dim">/</span>
+        <a className="crumb" href={"#/html?group=" + t.group}>
+          {tagGroups[t.group][0]}
+        </a>
+        {t.old ? (
+          <span className="badge l3">Устарел</span>
+        ) : (
+          <Badge level={t.level} />
+        )}
+        <Save a={t} />
+      </div>
+      <div className="tag-title">
+        <h1 className="mono">&lt;{t.n}&gt;</h1>
+        <button
+          type="button"
+          className={"btn" + (learned ? " is-known" : "")}
+          aria-pressed={learned}
+          onClick={() => words.toggle(t.id)}
+        >
+          {learned ? <Check /> : <GraduationCap />}
+          {learned ? "Выучен" : "Я знаю этот тег"}
+        </button>
+      </div>
+      <div className="tag-stage">
+        <div>
+          <p className="lead">
+            <strong>{t.desc}.</strong> {t.text}
+          </p>
+          <p className="like">
+            <Lightbulb />
+            <span>{guide.like}</span>
+          </p>
+        </div>
+        <Anatomy t={t} show={point} />
+      </div>
+      <Tabs
+        name={"Тег " + t.n}
+        tab={view}
+        pick={open}
+        items={[
+          { id: "try", label: "Попробовать", Icon: Play, body: tryIt },
+          { id: "why", label: "Понять", Icon: Lightbulb, body: understand },
+          {
+            id: "keep",
+            label: "Закрепить",
+            Icon: Target,
+            note: tasks.length || null,
+            body: remember,
+          },
+        ]}
+      />
       <nav className="tag-steps" aria-label="Соседние теги">
         {prev ? (
           <a href={tagURL(prev)}>

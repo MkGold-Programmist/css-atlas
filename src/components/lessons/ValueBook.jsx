@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Play, CircleCheck, CircleX, Search } from "lucide-react";
+import { MapPin, Play, CircleCheck, CircleX, Search } from "lucide-react";
 import { Preview } from "../editor/Preview";
 import { Copy } from "../editor/Copy";
 import { describe } from "../../data/lessonHelp";
 import { valueGroups, valueKind } from "../../utils/valueInfo";
 import { buildLesson, codeFor } from "../../utils/lesson";
 import { cssKey } from "../../utils/lessonOptions";
+import { ValueArt, canDraw } from "../catalog/ValueArt";
+import { usedIn } from "../../data/usage";
 import "../../styles/values.css";
 
 // Своя проверка: что браузер думает о любом значении, которое написал ученик.
@@ -157,11 +159,18 @@ export function ValueBook({ a, current, pick }) {
           <div className="book-grid">
             {g.items.map(({ v, text, kind }) => (
               <article key={v} className={v === current ? "current" : ""}>
+                {canDraw(a, v) && <ValueArt a={a} v={v} />}
                 <header>
                   <code>{v}</code>
                   <span title={kind[1]}>{kind[0]}</span>
                 </header>
                 <p>{text}</p>
+                {usedIn(a, v) && (
+                  <p className="used-in">
+                    <MapPin />
+                    {usedIn(a, v)}
+                  </p>
+                )}
                 <footer>
                   <button
                     type="button"

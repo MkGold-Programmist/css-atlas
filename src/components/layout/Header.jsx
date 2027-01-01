@@ -16,6 +16,7 @@ import {
   Search,
   Tags,
 } from "lucide-react";
+import { morph } from "../../utils/motion.js";
 import { useApp } from "../../context/AppContext.js";
 
 export function Header({ page, onSearch }) {
@@ -144,8 +145,16 @@ export function Header({ page, onSearch }) {
                     key={key}
                     aria-pressed={key === theme}
                     onClick={() => {
-                      setTheme(key);
-                      setOpen(false);
+                      // Новая тема раскрывается кругом от кнопки.
+                      const { left, width, bottom } =
+                        trigger.current.getBoundingClientRect();
+                      const root = document.documentElement.style;
+                      root.setProperty("--from-x", left + width / 2 + "px");
+                      root.setProperty("--from-y", bottom - 20 + "px");
+                      morph("theme", () => {
+                        setTheme(key);
+                        setOpen(false);
+                      });
                       trigger.current.focus();
                     }}
                   >

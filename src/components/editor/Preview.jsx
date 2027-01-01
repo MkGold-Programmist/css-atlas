@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { cssIssue } from "../../utils/cssIssue";
 import { resolveAssets } from "../../utils/assets.js";
+import { calm } from "../../utils/motion.js";
 import { useApp } from "../../context/AppContext.js";
 
 // The shell is constant. Editable HTML and CSS never enter its source.
@@ -32,9 +33,30 @@ function shell() {
  const sent=[...new FormData(event.target)].map(([k,v])=>k+' = '+(typeof v==='string'?v||'пусто':v.name||'файл не выбран'));
  say(sent.length?'Отправлено: '+sent.join(', '):'Форма пустая: добавьте полям атрибут name');
  });
+ // Режим «найти код»: рамка следует за указателем, нажатие сообщает место тега в исходнике.
+ let picking=false,port,frame;
+ const spot=event=>event.target.closest?.('[data-atlas-at]');
+ function outline(el){
+ if(!frame){frame=document.createElement('div');frame.style.cssText='all:initial;position:fixed;z-index:2147483646;pointer-events:none;border:2px solid #ff4f87;border-radius:4px;background:#ff4f8722;transition:all .12s'}
+ if(!el||!picking)return frame.remove();
+ const r=el.getBoundingClientRect();
+ Object.assign(frame.style,{left:r.left-3+'px',top:r.top-3+'px',width:r.width+2+'px',height:r.height+2+'px'});
+ document.documentElement.append(frame);
+ }
+ addEventListener('pointerover',event=>picking&&outline(spot(event)));
+ addEventListener('click',event=>{
+ if(!picking)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ const el=spot(event);
+ if(el)port.postMessage({at:Number(el.dataset.atlasAt)});
+ },true);
  addEventListener('message',event=>{
  if(event.source!==parent||!event.ports[0])return;
- event.ports[0].onmessage=({data})=>{
+ port=event.ports[0];
+ port.onmessage=({data})=>{
+ picking=!!data.picking;
+ document.documentElement.style.cursor=picking?'crosshair':'';
+ if(!picking)outline();
  if(last!==data.html){
  const template=document.createElement('template');
  template.innerHTML=data.html;
@@ -54,6 +76,24 @@ function shell() {
  },{once:true});
  </script></body></html>`;
 }
+// Двигаем только верхний из сместившихся: дети едут вместе с ним.
+function glideFrom(places) {
+  const moved = new Set();
+  const list = places.map(([el, old]) => [el, old, el.getBoundingClientRect()]);
+  for (const [el, old, now] of list) {
+    const dx = old.left - now.left,
+      dy = old.top - now.top;
+    if (!now.width || !old.width || Math.abs(dx) + Math.abs(dy) < 2) continue;
+    let up = el.parentElement;
+    while (up && !moved.has(up)) up = up.parentElement;
+    if (up || getComputedStyle(el).transform !== "none") continue;
+    moved.add(el);
+    el.animate(
+      [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+      { duration: 420, easing: "cubic-bezier(.2,.8,.3,1)" },
+    );
+  }
+}
 const emptyDoc = `<!doctype html><html lang="ru"><meta http-equiv="Content-Security-Policy" content="${policy}"><style></style><style></style><body></body></html>`;
 export function Preview({
   html,
@@ -64,6 +104,9 @@ export function Preview({
   validate = false,
   paused = false,
   restart,
+  picking = false,
+  onPick,
+  glide = false,
 }) {
   const { light } = useApp();
   const [source] = useState(() => (inspectLesson ? emptyDoc : shell()));
@@ -71,7 +114,8 @@ export function Preview({
     port = useRef(),
     last = useRef(),
     inspect = useRef(),
-    cleanup = useRef();
+    cleanup = useRef(),
+    picked = useRef();
   const error = validate && (cssIssue(style) || cssIssue(baseStyle));
   function update() {
     if (!last.current) return;
@@ -83,6 +127,12 @@ export function Preview({
     const [base, css] = doc.querySelectorAll("style");
     if (!css) return;
     cleanup.current?.();
+    const places =
+      glide && doc.body.dataset.source === html && !calm()
+        ? [...doc.body.querySelectorAll("*")]
+            .slice(0, 40)
+            .map((el) => [el, el.getBoundingClientRect()])
+        : [];
     if (doc.body.dataset.source !== html) {
       doc.body.innerHTML = html;
       doc.body.dataset.source = html;
@@ -90,8 +140,11 @@ export function Preview({
     if (base.textContent !== baseStyle) base.textContent = baseStyle;
     css.textContent = style;
     cleanup.current = inspect.current(doc);
+    // Измерения уже сняты. Теперь доводим блоки до новых мест, чтобы глаз успел за ними.
+    glideFrom(places);
   }
   useLayoutEffect(() => {
+    picked.current = onPick;
     inspect.current = inspectLesson;
   });
   useLayoutEffect(() => {
@@ -102,10 +155,11 @@ export function Preview({
       baseStyle,
       paused,
       restart,
+      picking,
     };
     const id = requestAnimationFrame(update);
     return () => cancelAnimationFrame(id);
-  }, [html, style, baseStyle, error, paused, restart]);
+  }, [html, style, baseStyle, error, paused, restart, picking]);
   useLayoutEffect(
     () => () => {
       port.current?.close();
@@ -118,6 +172,8 @@ export function Preview({
       port.current?.close();
       const channel = new MessageChannel();
       port.current = channel.port1;
+      port.current.onmessage = ({ data }) =>
+        Number.isInteger(data?.at) && picked.current?.(data.at);
       frame.current.contentWindow.postMessage("connect", "*", [channel.port2]);
     }
     update();

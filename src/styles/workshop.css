@@ -92,7 +92,7 @@
   --dot: #51688222;
 }
 [data-theme="aqua"] .hero.dusk {
-  background: #062a38 url(/tide.svg) right center/cover;
+  background: #062a38;
 }
 [data-theme="aqua"] .hero.dusk em {
   background: linear-gradient(100deg, #76efd7, #b9ffff);
@@ -144,24 +144,9 @@
 }
 [data-theme="strict"] .hero.dusk {
   background:
-    linear-gradient(100deg, #fff 42%, transparent 90%),
-    repeating-linear-gradient(0deg, #c8daeb 0 1px, transparent 1px 28px),
-    repeating-linear-gradient(90deg, #c8daeb 0 1px, transparent 1px 28px),
     #e7eff9;
   border: 1px solid var(--line);
   box-shadow: none;
-}
-[data-theme="strict"] .hero.dusk:after {
-  content: "{ }";
-  position: absolute;
-  right: 9%;
-  font:
-    700 clamp(60px, 10vw, 144px) Consolas,
-    monospace;
-  color: #183962;
-  letter-spacing: -0.08em;
-  transform: skew(-9deg);
-  text-shadow: 6px 6px #acc8ef;
 }
 [data-theme="strict"] .hero.dusk em,
 [data-theme="strict"] h1 em {
@@ -540,14 +525,6 @@
   }
 }
 @media (max-width: 740px) {
-  [data-theme="strict"] .hero.dusk:after {
-    display: none;
-  }
-  [data-theme="aqua"] .hero.dusk {
-    background:
-      linear-gradient(90deg, #061d2dea, #06233645),
-      url(/tide.svg) 85% center/cover;
-  }
   .explore.with-rules {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;

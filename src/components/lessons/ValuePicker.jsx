@@ -15,7 +15,7 @@ import {
 } from "../../utils/workshop";
 import { byName } from "../../data/catalog";
 
-import { CodeXml, Gamepad2 } from "lucide-react";
+import { CodeXml, Gamepad2, SplitSquareHorizontal } from "lucide-react";
 import { guide } from "../../data/guide";
 import { UnsupportedExample } from "./UnsupportedExample";
 import { describe } from "../../data/lessonHelp";
@@ -39,6 +39,7 @@ import { trainingId, buildLesson, codeFor } from "../../utils/lesson";
 import { optionsFor } from "../../utils/lessonOptions";
 import { valueGroups } from "../../utils/valueInfo";
 import { ValueBook } from "./ValueBook";
+import { ValueArt, canDraw } from "../catalog/ValueArt";
 
 function ValueMark({ a, v }) {
   if (a.n === "display")
@@ -54,6 +55,12 @@ function ValueMark({ a, v }) {
     return <span className="value-mark paint" style={{ backgroundColor: v }} />;
   if (a.n === "border-radius")
     return <span className="value-mark shape" style={{ borderRadius: v }} />;
+  if (canDraw(a, v))
+    return (
+      <span className="value-live" aria-hidden>
+        <ValueArt a={a} v={v} />
+      </span>
+    );
   return (
     <span className="value-mark">
       <Braces />
@@ -61,6 +68,7 @@ function ValueMark({ a, v }) {
   );
 }
 
+const still = () => () => {};
 function MeasuredExample({
   lesson,
   before,
@@ -70,6 +78,7 @@ function MeasuredExample({
   changeRule,
   active,
   showA,
+  split,
 }) {
   const [info, report] = useState({});
   const pick = useRef(onPick);
@@ -83,6 +92,7 @@ function MeasuredExample({
     else if (doc) update();
   }
   const [result, setResult] = useState("");
+  const [edge, slide] = useState(50);
   const { key, sel } = lesson.primary;
   function inspect(doc) {
     frame.current = doc;
@@ -147,7 +157,10 @@ function MeasuredExample({
           (lesson.a.n === "display" ? " layout" : "")
         }
       >
-        <div style={{ width: device || "100%" }}>
+        <div
+          className={split ? "curtain" : ""}
+          style={{ width: device || "100%", "--edge": edge + "%" }}
+        >
           <Preview
             key={String(overlay)}
             title="Пример значения"
@@ -155,7 +168,36 @@ function MeasuredExample({
             baseStyle={lesson.base}
             style={codeFor(lesson, lesson.active, before)}
             inspectLesson={inspect}
+            glide={
+              !overlay &&
+              !/^(transform|translate|rotate|scale|offset|animation|transition|perspective|view-)/.test(
+                key,
+              )
+            }
           />
+          {split && (
+            <>
+              <div className="curtain-old" aria-hidden="true">
+                <Preview
+                  title="Без свойства"
+                  html={lesson.html}
+                  baseStyle={lesson.base}
+                  style={codeFor(lesson, lesson.active, true)}
+                  inspectLesson={still}
+                />
+              </div>
+              <span className="curtain-tag left">Без свойства</span>
+              <span className="curtain-tag right">{key}</span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={edge}
+                aria-label="Граница между «без свойства» и «со свойством»"
+                onChange={(e) => slide(+e.target.value)}
+              />
+            </>
+          )}
         </div>
       </div>
       <div className="lab-measures">
@@ -237,6 +279,7 @@ export function ValuePicker({ a, initial, focus, setting, raw }) {
   const [q, search] = useState("");
   const [folded, fold] = useState({});
   const [before, compare] = useState(false);
+  const [split, part] = useState(false);
   const visible = all.filter((v) =>
     v.toLowerCase().includes(q.trim().toLowerCase()),
   );
@@ -633,17 +676,34 @@ export function ValuePicker({ a, initial, focus, setting, raw }) {
             {lesson.supported ? (
               <>
                 <div className="row compare">
-                  <button aria-pressed={!before} onClick={() => compare(false)}>
+                  <button
+                    aria-pressed={!before && !split}
+                    onClick={() => {
+                      part(false);
+                      compare(false);
+                    }}
+                  >
                     Свойство включено
                   </button>
                   <button
-                    aria-pressed={before}
+                    aria-pressed={before && !split}
                     onClick={() => {
+                      part(false);
                       displayA(false);
                       compare(true);
                     }}
                   >
                     Без свойства
+                  </button>
+                  <button
+                    aria-pressed={split}
+                    onClick={() => {
+                      part(!split);
+                      compare(false);
+                    }}
+                  >
+                    <SplitSquareHorizontal />
+                    Шторка
                   </button>
                   <button
                     className="lab-game"
@@ -678,6 +738,7 @@ export function ValuePicker({ a, initial, focus, setting, raw }) {
                   before={before}
                   overlay={overlay}
                   showA={showA}
+                  split={split && !before}
                   device={session.device}
                   active={rules}
                   changeRule={changeRule}

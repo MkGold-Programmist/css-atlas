@@ -1,9 +1,18 @@
+import { Art } from "../components/catalog/Art";
+import { calm } from "../utils/motion";
 import { groupedURL, contextFor } from "../utils/workshop";
 import { parentLink, group } from "../data/browse";
 import { ValueActions } from "../components/lessons/ValueActions";
 import { UnsupportedExample } from "../components/lessons/UnsupportedExample";
 import { Save, Badge } from "../components/common/Controls";
-import { BookOpen, ArrowLeftRight, Target, ExternalLink } from "lucide-react";
+import {
+  LayoutGrid,
+  Play,
+  BookOpen,
+  ArrowLeftRight,
+  Target,
+  ExternalLink,
+} from "lucide-react";
 import { ValuePicker } from "../components/lessons/ValuePicker";
 import { LessonView } from "../components/lessons/LessonView";
 import { optionsFor } from "../utils/lessonOptions";
@@ -26,9 +35,16 @@ function Facts({ a }) {
   const facts = [
     [
       "Передаётся потомкам",
-      a.h === true ? "Да, наследуется" : a.h === false ? "Нет" : "Зависит от случая",
+      a.h === true
+        ? "Да, наследуется"
+        : a.h === false
+          ? "Нет"
+          : "Зависит от случая",
     ],
-    ["Если не задано", first && first !== "seeProse" ? first : "см. спецификацию"],
+    [
+      "Если не задано",
+      first && first !== "seeProse" ? first : "см. спецификацию",
+    ],
     [
       "Значения",
       (sizes.basic || 0) +
@@ -81,7 +97,7 @@ function Siblings({ a }) {
 
 function Reference({ a }) {
   return (
-    <details className="reference">
+    <details className="reference" id="reference">
       <summary>Синтаксис и справка</summary>
       <pre>{a.s}</pre>
       {explain[a.n] && <p>{explain[a.n]}</p>}
@@ -155,10 +171,7 @@ export function Property({ a, query }) {
             {a.n}
           </a>
         ) : null}
-        <a
-          className="crumb"
-          href={parentLink(a)}
-        >
+        <a className="crumb" href={parentLink(a)}>
           {group(a)}
         </a>
         <a className="chip" href="#/?focus=1">
@@ -167,21 +180,55 @@ export function Property({ a, query }) {
         <Badge level={a.level} />
         <Save a={a} />
       </div>
-      <h1 className="mono">
-        {a.n}
-        {selected && (
-          <>
-            : <em>{value}</em>
-          </>
-        )}
-      </h1>
-      <p className="lead">{lesson ? lesson.primary.help : a.desc + "."}</p>
-      {bundle && (
-        <a className="chip bundle-jump" href={groupedURL(a, "", value)}>
-          Настроить в {bundle.parent}
-          {bundle.parent === "display" ? " · " + bundle.preview : ""} →
-        </a>
-      )}
+      <div className="prop-stage">
+        <div>
+          <h1 className="mono">
+            {a.n}
+            {selected && (
+              <>
+                : <em>{value}</em>
+              </>
+            )}
+          </h1>
+          <p className="lead">{lesson ? lesson.primary.help : a.desc + "."}</p>
+          {bundle && (
+            <a className="chip bundle-jump" href={groupedURL(a, "", value)}>
+              Настроить в {bundle.parent}
+              {bundle.parent === "display" ? " · " + bundle.preview : ""} →
+            </a>
+          )}
+          {!selected && (
+            <div
+              className="jump"
+              role="navigation"
+              aria-label="На этой странице"
+            >
+              {[
+                ["try", "Попробовать", Play],
+                ["value-book-title", "Все значения", LayoutGrid],
+                ["reference", "Справка", BookOpen],
+              ].map(([id, label, Icon]) => (
+                <button
+                  type="button"
+                  className="chip"
+                  key={id}
+                  onClick={() =>
+                    document.getElementById(id)?.scrollIntoView({
+                      behavior: calm() ? "instant" : "smooth",
+                    })
+                  }
+                >
+                  <Icon />
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <article className="grid prop-art">
+          <Art a={a} auto />
+        </article>
+      </div>
       {!selected ? (
         <>
           {value && (
@@ -191,6 +238,7 @@ export function Property({ a, query }) {
             </p>
           )}
           <Facts a={a} />
+          <div id="try" />
           <ValuePicker
             raw={raw}
             a={a}

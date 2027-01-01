@@ -1,62 +1,65 @@
-// Страница открывается и без интернета. Файлы сборки имеют уникальные имена, поэтому их берём из кеша,
-// всё остальное сначала запрашиваем в сети.
+// Сайт скачивается один раз. Дальше он открывается из кеша браузера, даже без интернета.
+// Имена файлов сборки уникальны: если имя прежнее, то и содержимое прежнее.
+// Поэтому после обновления сайта докачиваются только изменившиеся файлы.
 // Список файлов и номер версии подставляет сборка, см. vite.config.js.
 const FILES = [];
 const NAME = "atlas-dev";
-self.addEventListener("install", (e) => {
-  self.skipWaiting();
-  e.waitUntil(
-    caches.open(NAME).then((c) => c.addAll(["./", "./logo.svg", ...FILES])),
+const FRESH = ["./", "./logo.svg", "./manifest.webmanifest"];
+async function install() {
+  const cache = await caches.open(NAME);
+  await Promise.all(
+    FILES.map(async (url) => {
+      const old = await caches.match(url, { ignoreVary: true });
+      return old ? cache.put(url, old) : cache.add(url);
+    }),
   );
-});
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((k) => k.startsWith("atlas-") && k !== NAME)
-            .map((k) => caches.delete(k)),
-        ),
-      )
-      .then(() => self.clients.claim()),
-  );
-});
-const keep = (request, response) => {
-  if (response.ok) {
-    const copy = response.clone();
-    caches.open(NAME).then((c) => c.put(request, copy));
+  // Страницу берём мимо обычного кеша, иначе она может оказаться от прошлой версии.
+  await cache.addAll(FRESH.map((url) => new Request(url, { cache: "reload" })));
+  await self.skipWaiting();
+}
+async function activate() {
+  const keys = (await caches.keys()).filter((k) => k.startsWith("atlas-"));
+  // Одну прошлую версию оставляем: её файлы нужны вкладкам, открытым до обновления.
+  const past = keys.filter((k) => k !== NAME);
+  await Promise.all(past.slice(0, -1).map((k) => caches.delete(k)));
+  await self.clients.claim();
+}
+self.addEventListener("install", (e) => e.waitUntil(install()));
+self.addEventListener("activate", (e) => e.waitUntil(activate()));
+const find = (request) => caches.match(request, { ignoreVary: true });
+async function answer(request, url) {
+  const cache = await caches.open(NAME);
+  const home = new URL("./", self.registration.scope).pathname;
+  if (
+    request.mode === "navigate" &&
+    [home, home + "index.html"].includes(url.pathname)
+  )
+    return (await cache.match("./")) || fetch(request);
+  const hit =
+    (await cache.match(request, { ignoreVary: true })) || (await find(request));
+  if (hit) return hit;
+  try {
+    const response = await fetch(request);
+    if (response.ok && request.mode !== "navigate")
+      cache.put(request, response.clone());
+    return response;
+  } catch (e) {
+    if (request.mode === "navigate") {
+      const page = await cache.match("./");
+      if (page) return page;
+    }
+    return Response.error();
   }
-  return response;
-};
+}
 self.addEventListener("fetch", (e) => {
-  const { request } = e;
+  const { request } = e,
+    url = new URL(request.url);
   if (
     request.method !== "GET" ||
-    new URL(request.url).origin !== location.origin
+    url.origin !== location.origin ||
+    request.headers.has("range") ||
+    url.pathname.endsWith("/sw.js")
   )
     return;
-  if (/\/assets\/|\.woff2$/.test(request.url))
-    e.respondWith(
-      caches
-        .match(request, { ignoreVary: true })
-        .then((hit) => hit || fetch(request).then((r) => keep(request, r))),
-    );
-  else
-    e.respondWith(
-      fetch(request)
-        .then((r) => keep(request, r))
-        .catch(() =>
-          caches
-            .match(request, { ignoreVary: true })
-            .then(
-              (hit) =>
-                hit ||
-                (request.mode === "navigate"
-                  ? caches.match("./")
-                  : Response.error()),
-            ),
-        ),
-    );
+  e.respondWith(answer(request, url));
 });

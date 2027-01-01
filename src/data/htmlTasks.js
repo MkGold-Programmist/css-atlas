@@ -1,4 +1,4 @@
-import { htmlProblems } from "../utils/diagnose.js";
+import { htmlProblems } from "../utils/markup.js";
 // Задания по разметке. Каждая проверка: [что видит ученик, функция(документ, исходный код)].
 const has =
   (sel, n = 1) =>

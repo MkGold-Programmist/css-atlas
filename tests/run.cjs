@@ -9,7 +9,7 @@ const { resolve } = require("node:path");
     const ATLAS_URL = server.resolvedUrls.local[0];
     // Наборы не зависят друг от друга, поэтому идут одновременно.
     const results = await Promise.allSettled(
-      ["html", "quests", "lab", "workshop", "special", "cards", "study"].map(
+      ["html", "quests", "lab", "workshop", "special", "cards", "study", "atlas4"].map(
         (suite) =>
           new Promise((done, fail) => {
             const worker = spawn(

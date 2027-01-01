@@ -1,7 +1,7 @@
 import { groupedURL, contextFor, displayURL } from "../utils/workshop";
 import { Rail } from "../components/catalog/Rail";
 import { basics, group, belongs, synonyms } from "../data/browse";
-import { Sprout, Bookmark, History, Sparkles } from "lucide-react";
+import { Dices, Sprout, Bookmark, History, Sparkles } from "lucide-react";
 import { CalendarHeart, Palette } from "lucide-react";
 
 import { taskURL } from "../utils/routes";
@@ -27,8 +27,7 @@ import { Badge, Select, Save } from "../components/common/Controls.jsx";
 import { Art } from "../components/catalog/Art.jsx";
 import { levels, types, db, byName } from "../data/catalog.js";
 import { optionsFor } from "../utils/lessonOptions.js";
-import { lessonLink } from "../utils/lesson.js";
-import { articleURL } from "../utils/routes.js";
+import { articleURL, lessonLink } from "../utils/routes.js";
 const icons = {
   all: Layers,
   properties: Braces,
@@ -41,6 +40,7 @@ import { currentTags, tagByName, tagURL } from "../data/htmlTags.js";
 import { matchTags } from "../utils/matchTags.js";
 import { Library } from "../components/lessons/Library";
 import { sections, bySection } from "../data/sections.js";
+import { Air } from "../components/catalog/Air.jsx";
 import { Sections } from "../components/catalog/Sections.jsx";
 export function Catalog({ favorites, query }) {
   const { recent, setRecent, saved, journey, words } = useApp(),
@@ -183,6 +183,14 @@ export function Catalog({ favorites, query }) {
   const tabs = { all: "Все", ...types };
   const [open, show] = useState(false),
     [cursor, highlight] = useState(0);
+  // Не знаете, с чего начать: откроется одно из нужных свойств или тегов.
+  function surprise() {
+    const pool = [
+      ...[...popularProperties].map(byName).filter(Boolean).map(articleURL),
+      ...currentTags.filter((t) => t.level < 2).map(tagURL),
+    ];
+    location.hash = pool[Math.floor(Math.random() * pool.length)];
+  }
   const find = (q) => {
     change({ q });
     show(true);
@@ -238,6 +246,7 @@ export function Catalog({ favorites, query }) {
     <>
       {favorites && <Library />}
       <section className={"hero " + (favorites ? "compact" : "dusk")}>
+        {!favorites && <Air />}
         <div>
           <h1>
             {favorites ? (
@@ -422,6 +431,10 @@ export function Catalog({ favorites, query }) {
             <Sparkles />
             Примеры
           </a>
+          <button onClick={surprise}>
+            <Dices />
+            Случайное
+          </button>
           <a href="#/play?mode=gradient">
             <Palette />
             Градиенты и тени

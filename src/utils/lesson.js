@@ -9,11 +9,10 @@ import {
 } from "../data/companions.js";
 import { cssKey, canUse, optionsFor } from "./lessonOptions.js";
 import { describe } from "../data/lessonHelp.js";
-import { articleURL } from "./routes.js";
+import { lessonLink } from "./routes.js";
+export { lessonLink };
 import { cascade } from "../data/lessonValues.js";
 
-export const lessonLink = (a, v) =>
-  articleURL(a) + "?value=" + encodeURIComponent(v);
 export const trainingId = (a, v, step = 1) =>
   "lesson:" + a.n + ":" + step + ":" + v;
 const item = ".box > :nth-child(2)";

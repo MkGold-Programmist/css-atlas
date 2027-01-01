@@ -1,0 +1,84 @@
+/* Один логотип, четыре места: ночь, весна, море и офис.
+   В «Сумерках» логотип уже нарисован на dusk.webp, в остальных темах он лежит
+   отдельным слоем stack.webp. Картинки лежат в src/assets/themes: сборка даёт им
+   уникальные имена, поэтому браузер скачивает каждую один раз. */
+/* Логотип на узком экране выходит за край карточки, страницу он расширять не должен. */
+.hero.dusk {
+  overflow-x: clip;
+}
+[data-theme="dawn"] .hero.dusk {
+  background:
+    linear-gradient(95deg, #f8f2f7 12%, #f8f2f7e0 34%, transparent 58%),
+    url(../assets/themes/morning.webp) center / cover no-repeat,
+    #f0ebff;
+}
+[data-theme="aqua"] .hero.dusk {
+  background:
+    linear-gradient(95deg, #052436 12%, #052436d9 34%, transparent 58%),
+    url(../assets/themes/sea.webp) center / cover no-repeat,
+    #062a38;
+}
+[data-theme="strict"] .hero.dusk {
+  background:
+    linear-gradient(95deg, #f7f9fb 12%, #f7f9fbe0 34%, transparent 58%),
+    url(../assets/themes/office.webp) center / cover no-repeat,
+    #e7eff9;
+}
+:is([data-theme="dawn"], [data-theme="aqua"], [data-theme="strict"])
+  .hero.dusk:after {
+  content: "";
+  position: absolute;
+  inset: 11% auto auto 69.8%;
+  height: 70%;
+  aspect-ratio: 540 / 470;
+  translate: -50% 0;
+  background: url(../assets/themes/stack.webp) center / contain no-repeat;
+  transform: none;
+  pointer-events: none;
+  animation: stack-float 7s ease-in-out infinite alternate;
+}
+[data-theme="dawn"] .hero.dusk:after {
+  filter: drop-shadow(0 16px 18px #6a4a9a3d);
+}
+[data-theme="aqua"] .hero.dusk:after {
+  filter: drop-shadow(0 14px 22px #03304e66);
+}
+[data-theme="strict"] .hero.dusk:after {
+  filter: saturate(0.82) drop-shadow(0 16px 16px #1f33503d);
+}
+@keyframes stack-float {
+  to {
+    transform: translateY(5%);
+  }
+}
+@media (max-width: 740px) {
+  [data-theme="dawn"] .hero.dusk {
+    background:
+      linear-gradient(95deg, #f8f2f7f0 5%, #f8f2f799),
+      url(../assets/themes/morning.webp) 76% center / cover;
+  }
+  [data-theme="aqua"] .hero.dusk {
+    background:
+      linear-gradient(90deg, #052436ea, #05243673),
+      url(../assets/themes/sea.webp) 76% center / cover;
+  }
+  [data-theme="strict"] .hero.dusk {
+    background:
+      linear-gradient(95deg, #f7f9fbf0 5%, #f7f9fb99),
+      url(../assets/themes/office.webp) 76% center / cover,
+      #e7eff9;
+  }
+  /* На телефоне логотип уходит за текст, как и в тёмной теме. */
+  :is([data-theme="dawn"], [data-theme="aqua"], [data-theme="strict"])
+    .hero.dusk:after {
+    display: block;
+    inset: 15% auto auto 76%;
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is([data-theme="dawn"], [data-theme="aqua"], [data-theme="strict"])
+    .hero.dusk:after {
+    animation: none;
+  }
+}

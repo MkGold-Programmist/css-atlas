@@ -229,6 +229,8 @@ const pw = require("playwright-core"),
       await p.getByText("Показать ответ").click();
       await p.getByRole("button", { name: /^Помню/ }).click();
     }
+    // «10 из 10» видно и на последней карточке, поэтому ждём экран итогов.
+    await p.getByText("Сменить режим").waitFor();
     await p.getByText("10 из 10").waitFor();
     assert.equal(Object.keys(await stored("atlas-words")).length, 11);
     await p.getByText("Сменить режим").click();
